@@ -647,9 +647,9 @@
         </div>
     </div>
 
-    <!-- Stock Log Modal (Production / Transfer / Damaged) -->
+    <!-- Stock Log Modal (Production / Transfer / Damaged) - Multi-item Batch -->
     <div id="stockLogModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center pb-14 sm:pb-0">
-        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[88vh] flex flex-col">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] flex flex-col">
             <div class="flex items-center justify-between mb-3 pb-2 border-b shrink-0">
                 <h3 id="stockLogModalTitle" class="font-bold text-base text-gray-800">កត់ត្រាចលនាស្តុក</h3>
                 <button onclick="closeStockLogModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center">
@@ -661,19 +661,34 @@
             <div class="space-y-3 overflow-y-auto flex-1 pr-0.5">
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
-                        <label class="block text-xs font-medium text-gray-600">ចុចរើសផលិតផល (មានរូបភាព) *</label>
-                        <span id="stockLogSelectedLabel" class="text-[11px] font-bold text-emerald-700 truncate max-w-[160px]">មិនទាន់រើស</span>
+                        <label class="block text-xs font-medium text-gray-600">១. ចុចរើសផលិតផល *</label>
+                        <span id="stockLogSelectedLabel" class="text-[11px] font-bold text-emerald-700 truncate max-w-[170px]">មិនទាន់រើស</span>
                     </div>
-                    <div id="stockLogProductGrid" class="grid grid-cols-3 gap-2 max-h-56 overflow-y-auto p-1 bg-gray-50 rounded-2xl border border-gray-200"></div>
+                    <div id="stockLogProductGrid" class="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto p-1 bg-gray-50 rounded-2xl border border-gray-200"></div>
                 </div>
-                <div>
-                    <label class="block text-xs font-medium text-gray-600 mb-1">ចំនួន (ដប/ឯកតា) *</label>
-                    <input type="number" id="stockLogQty" inputmode="numeric" placeholder="ឧ. 50" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                <div class="flex items-end gap-2">
+                    <div class="flex-1">
+                        <label class="block text-xs font-medium text-gray-600 mb-1">២. ចំនួន (ដប/ឯកតា) *</label>
+                        <input type="number" id="stockLogQty" inputmode="numeric" placeholder="ឧ. 25" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <button type="button" onclick="addStockLogToQueue()" class="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs shadow-sm whitespace-nowrap shrink-0 flex items-center gap-1 transition">
+                        <i class="fa-solid fa-plus"></i> បន្ថែមចូលបញ្ជី
+                    </button>
                 </div>
                 <div id="stockLogReasonGroup">
                     <label class="block text-xs font-medium text-gray-600 mb-1.5">ចំណាំ / មូលហេតុ (ចុចរើស ឬវាយបន្ថែម)</label>
                     <div id="stockLogQuickNotes" class="flex flex-wrap gap-1.5 mb-2"></div>
                     <input type="text" id="stockLogNote" placeholder="ឧ. ផលិតព្រឹកនេះ / បែកដប / យកទៅពិព័រណ៍..." class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                <!-- Pending Queue List -->
+                <div id="stockLogQueueSection" class="hidden bg-emerald-50/60 border border-emerald-200 rounded-2xl p-2.5">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-emerald-900">
+                            <i class="fa-solid fa-list-check mr-1"></i> បញ្ជីត្រៀមរក្សាទុក (<span id="stockLogQueueCount">0</span> មុខ)
+                        </span>
+                        <button type="button" onclick="clearStockLogQueue()" class="text-[10px] font-bold text-red-500 hover:underline">លុបទាំងអស់</button>
+                    </div>
+                    <div id="stockLogQueueList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
                 </div>
             </div>
             <button onclick="saveStockLog()" id="btnSaveStockLog" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-md mt-3 shrink-0 transition">
@@ -717,6 +732,7 @@
         const DEFAULT_SHOPS = ['Lucky Supermarket', 'Chip Mong Supermarket', 'FairPlus', 'Makro Cambodia', 'Big C Cambodia', 'Olympic Super Mart', 'Plus Mart (L Residence)'];
         let shopList = JSON.parse(localStorage.getItem('skhf_shop_list') || 'null') || [...DEFAULT_SHOPS];
         let stockLogs = [];
+        let stockLogQueue = []; // Batch queue for multi-item stock logs
         let currentUser = JSON.parse(localStorage.getItem('skhf_user') || 'null');
         let products = [];
         let sales = [];
@@ -1538,6 +1554,8 @@
                 titleEl.textContent = '💔 កត់ត្រាទំនិញខូច / ប្តូរ (- ដក)';
                 btn.className = 'w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl shadow-md mt-2 transition';
             }
+            stockLogQueue = [];
+            renderStockLogQueue();
             document.getElementById('stockLogProduct').value = '';
             const lbl = document.getElementById('stockLogSelectedLabel');
             if (lbl) lbl.textContent = 'មិនទាន់រើស';
@@ -1609,56 +1627,163 @@
             document.getElementById('stockLogModal').classList.add('hidden');
         };
 
-        window.saveStockLog = async () => {
-            const type = document.getElementById('stockLogType').value;
+        function renderStockLogQueue() {
+            const section = document.getElementById('stockLogQueueSection');
+            const listEl = document.getElementById('stockLogQueueList');
+            const countEl = document.getElementById('stockLogQueueCount');
+            const saveBtn = document.getElementById('btnSaveStockLog');
+            if (!section || !listEl || !countEl) return;
+
+            countEl.textContent = stockLogQueue.length;
+            section.classList.toggle('hidden', stockLogQueue.length === 0);
+
+            listEl.innerHTML = stockLogQueue.map((item, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-xl border border-emerald-100 text-xs">
+                    <div class="min-w-0 flex-1">
+                        <p class="font-bold text-gray-800 truncate">${item.productName}</p>
+                        ${item.note ? `<p class="text-[10px] text-gray-500 truncate">${item.note}</p>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="font-bold text-emerald-700">${item.qty}</span>
+                        <button type="button" onclick="removeStockLogQueueItem(${idx})" class="w-6 h-6 rounded-full bg-red-50 text-red-500 flex items-center justify-center text-xs font-bold">&times;</button>
+                    </div>
+                </div>
+            `).join('');
+
+            if (saveBtn) {
+                saveBtn.textContent = stockLogQueue.length > 0
+                    ? `រក្សាទុកទាំងអស់ (${stockLogQueue.length} មុខ)`
+                    : 'រក្សាទុក';
+            }
+        }
+
+        window.addStockLogToQueue = () => {
             const prodId = document.getElementById('stockLogProduct').value;
             const qty = Number(document.getElementById('stockLogQty').value);
             const note = document.getElementById('stockLogNote').value.trim();
             const p = products.find(x => x.id === prodId);
             if (!p || isNaN(qty) || qty <= 0) {
+                showToast("សូមចុចរើសផលិតផល និងវាយចំនួនឱ្យបានត្រឹមត្រូវ!", true);
+                return;
+            }
+            const existingIdx = stockLogQueue.findIndex(item => item.productId === p.id && item.note === note);
+            if (existingIdx >= 0) {
+                stockLogQueue[existingIdx].qty += qty;
+            } else {
+                stockLogQueue.push({
+                    productId: p.id,
+                    productName: p.name,
+                    qty,
+                    note
+                });
+            }
+            // Clear product and qty for fast next entry, keep note for convenience
+            document.getElementById('stockLogProduct').value = '';
+            document.getElementById('stockLogQty').value = '';
+            const lbl = document.getElementById('stockLogSelectedLabel');
+            if (lbl) lbl.textContent = 'មិនទាន់រើស';
+            renderStockLogProductGrid();
+            renderStockLogQueue();
+            showToast(`➕ បានបន្ថែម ${p.name} (${qty}) ចូលបញ្ជី`);
+        };
+
+        window.removeStockLogQueueItem = (idx) => {
+            stockLogQueue.splice(idx, 1);
+            renderStockLogQueue();
+        };
+
+        window.clearStockLogQueue = () => {
+            stockLogQueue = [];
+            renderStockLogQueue();
+        };
+
+        window.saveStockLog = async () => {
+            const type = document.getElementById('stockLogType').value;
+            const prodId = document.getElementById('stockLogProduct').value;
+            const qty = Number(document.getElementById('stockLogQty').value);
+            const note = document.getElementById('stockLogNote').value.trim();
+
+            // Build final list: all queued items + current form input if filled
+            const itemsToSave = [...stockLogQueue];
+            if (prodId && !isNaN(qty) && qty > 0) {
+                const pCur = products.find(x => x.id === prodId);
+                if (pCur) {
+                    const existingIdx = itemsToSave.findIndex(item => item.productId === pCur.id && item.note === note);
+                    if (existingIdx >= 0) itemsToSave[existingIdx].qty += qty;
+                    else itemsToSave.push({ productId: pCur.id, productName: pCur.name, qty, note });
+                }
+            }
+
+            if (itemsToSave.length === 0) {
                 showToast("សូមជ្រើសរើសផលិតផល និងចំនួនឱ្យបានត្រឹមត្រូវ!", true);
                 return;
             }
+
             const btn = document.getElementById('btnSaveStockLog');
             btn.disabled = true;
+            const nowMs = Date.now();
+            const dateStr = new Date().toISOString().split('T')[0];
+            const byName = currentUser?.name || 'Admin';
 
-            const logPayload = {
-                type,
-                productId: p.id,
-                productName: p.name,
-                qty,
-                note,
-                byName: currentUser?.name || 'Admin',
-                dateStr: new Date().toISOString().split('T')[0],
-                localTime: Date.now(),
-                createdAt: serverTimestamp()
-            };
-
-            let delta = 0;
-            if (type === 'production') delta = qty;
-            if (type === 'damaged') delta = -qty;
+            // Track stock changes cumulatively per product
+            const stockMap = {};
+            products.forEach(p => { stockMap[p.id] = p.stock || 0; });
 
             if (!navigator.onLine) {
-                // Offline: queue writes in Firestore local cache without blocking the UI
-                if (delta !== 0) {
-                    const newStock = (p.stock || 0) + delta;
-                    updateDoc(doc(db, "products", p.id), { stock: newStock, updatedAt: Date.now() }).catch(console.error);
-                }
-                addDoc(collection(db, "stockLogs"), logPayload).catch(console.error);
+                itemsToSave.forEach((item, idx) => {
+                    let delta = 0;
+                    if (type === 'production') delta = item.qty;
+                    if (type === 'damaged') delta = -item.qty;
+                    if (delta !== 0) {
+                        stockMap[item.productId] = (stockMap[item.productId] || 0) + delta;
+                        updateDoc(doc(db, "products", item.productId), { stock: stockMap[item.productId], updatedAt: nowMs }).catch(console.error);
+                    }
+                    addDoc(collection(db, "stockLogs"), {
+                        type,
+                        productId: item.productId,
+                        productName: item.productName,
+                        qty: item.qty,
+                        note: item.note || '',
+                        byName,
+                        dateStr,
+                        localTime: nowMs + idx,
+                        createdAt: serverTimestamp()
+                    }).catch(console.error);
+                });
+                stockLogQueue = [];
+                renderStockLogQueue();
                 closeStockLogModal();
                 btn.disabled = false;
-                showToast("✅ បានរក្សាទុក (Offline) — នឹង Sync ពេលមានសេវា!");
+                showToast(`✅ បានរក្សាទុក ${itemsToSave.length} មុខ (Offline) — នឹង Sync ពេលមានសេវា!`);
                 return;
             }
 
             try {
-                if (delta !== 0) {
-                    const newStock = (p.stock || 0) + delta;
-                    await updateDoc(doc(db, "products", p.id), { stock: newStock, updatedAt: Date.now() });
+                for (let i = 0; i < itemsToSave.length; i++) {
+                    const item = itemsToSave[i];
+                    let delta = 0;
+                    if (type === 'production') delta = item.qty;
+                    if (type === 'damaged') delta = -item.qty;
+                    if (delta !== 0) {
+                        stockMap[item.productId] = (stockMap[item.productId] || 0) + delta;
+                        await updateDoc(doc(db, "products", item.productId), { stock: stockMap[item.productId], updatedAt: nowMs });
+                    }
+                    await addDoc(collection(db, "stockLogs"), {
+                        type,
+                        productId: item.productId,
+                        productName: item.productName,
+                        qty: item.qty,
+                        note: item.note || '',
+                        byName,
+                        dateStr,
+                        localTime: nowMs + i,
+                        createdAt: serverTimestamp()
+                    });
                 }
-                await addDoc(collection(db, "stockLogs"), logPayload);
+                stockLogQueue = [];
+                renderStockLogQueue();
                 closeStockLogModal();
-                showToast("✅ បានកត់ត្រាចលនាស្តុកជោគជ័យ!");
+                showToast(`✅ បានកត់ត្រាចលនាស្តុក ${itemsToSave.length} មុខជោគជ័យ!`);
             } catch (err) {
                 console.error(err);
                 showToast("មិនអាចកត់ត្រាបានទេ!", true);
