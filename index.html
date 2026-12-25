@@ -450,12 +450,21 @@
                 <div id="dashStaffList" class="space-y-2 text-xs"></div>
             </div>
 
-            <!-- Daily Stock Logs (Production / Damaged) -->
+            <!-- Daily Stock Logs (Production / Transfer / Damaged) -->
             <div class="bg-white rounded-2xl p-4 shadow-sm">
-                <h3 class="font-bold text-sm text-gray-800 mb-3 flex items-center gap-2">
-                    <i class="fa-solid fa-clipboard-list text-emerald-600"></i> ចលនាស្តុក (ផលិត / ផ្ទេរ / ខូច)
-                </h3>
-                <div id="dashStockLogList" class="space-y-2 text-xs"></div>
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <h3 class="font-bold text-sm text-gray-800 flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-list text-emerald-600"></i> ចលនាស្តុក (ផលិត / ផ្ទេរ / ខូច)
+                    </h3>
+                    <span id="dashStockLogCount" class="text-[10px] font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">0</span>
+                </div>
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar mb-3">
+                    <button type="button" onclick="setDashStockLogFilter('all')" id="logFilter-all" class="log-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white whitespace-nowrap transition">ទាំងអស់</button>
+                    <button type="button" onclick="setDashStockLogFilter('production')" id="logFilter-production" class="log-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap transition">🏭 ផលិត</button>
+                    <button type="button" onclick="setDashStockLogFilter('transfer')" id="logFilter-transfer" class="log-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap transition">🚚 ផ្ទេរ</button>
+                    <button type="button" onclick="setDashStockLogFilter('damaged')" id="logFilter-damaged" class="log-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap transition">💔 ខូច</button>
+                </div>
+                <div id="dashStockLogList" class="space-y-2 text-xs max-h-96 overflow-y-auto pr-0.5"></div>
             </div>
 
             <!-- Low Stock Alert -->
@@ -719,6 +728,7 @@
         let currentProductImage = ''; // Base64 compressed image
         let storeLogo = localStorage.getItem('skhf_logo') || '';
         let dashPeriod = 'day'; // 'day' | 'month' | 'year'
+        let dashStockLogFilter = 'all'; // 'all' | 'production' | 'transfer' | 'damaged'
         let topProductsChartInstance = null;
         let categoryPieChartInstance = null;
 
@@ -1611,26 +1621,42 @@
             }
             const btn = document.getElementById('btnSaveStockLog');
             btn.disabled = true;
+
+            const logPayload = {
+                type,
+                productId: p.id,
+                productName: p.name,
+                qty,
+                note,
+                byName: currentUser?.name || 'Admin',
+                dateStr: new Date().toISOString().split('T')[0],
+                localTime: Date.now(),
+                createdAt: serverTimestamp()
+            };
+
+            let delta = 0;
+            if (type === 'production') delta = qty;
+            if (type === 'damaged') delta = -qty;
+
+            if (!navigator.onLine) {
+                // Offline: queue writes in Firestore local cache without blocking the UI
+                if (delta !== 0) {
+                    const newStock = (p.stock || 0) + delta;
+                    updateDoc(doc(db, "products", p.id), { stock: newStock, updatedAt: Date.now() }).catch(console.error);
+                }
+                addDoc(collection(db, "stockLogs"), logPayload).catch(console.error);
+                closeStockLogModal();
+                btn.disabled = false;
+                showToast("✅ បានរក្សាទុក (Offline) — នឹង Sync ពេលមានសេវា!");
+                return;
+            }
+
             try {
-                // Only production adds and damaged subtracts from main stock; transfer logs movement
-                let delta = 0;
-                if (type === 'production') delta = qty;
-                if (type === 'damaged') delta = -qty;
                 if (delta !== 0) {
                     const newStock = (p.stock || 0) + delta;
                     await updateDoc(doc(db, "products", p.id), { stock: newStock, updatedAt: Date.now() });
                 }
-                await addDoc(collection(db, "stockLogs"), {
-                    type,
-                    productId: p.id,
-                    productName: p.name,
-                    qty,
-                    note,
-                    byName: currentUser?.name || 'Admin',
-                    dateStr: new Date().toISOString().split('T')[0],
-                    localTime: Date.now(),
-                    createdAt: serverTimestamp()
-                });
+                await addDoc(collection(db, "stockLogs"), logPayload);
                 closeStockLogModal();
                 showToast("✅ បានកត់ត្រាចលនាស្តុកជោគជ័យ!");
             } catch (err) {
@@ -2111,6 +2137,26 @@
             renderDashboard();
         };
 
+        window.setDashStockLogFilter = (filterType) => {
+            dashStockLogFilter = filterType;
+            const styles = {
+                all: 'bg-emerald-600 text-white',
+                production: 'bg-emerald-600 text-white',
+                transfer: 'bg-purple-600 text-white',
+                damaged: 'bg-red-600 text-white'
+            };
+            ['all', 'production', 'transfer', 'damaged'].forEach(t => {
+                const btn = document.getElementById(`logFilter-${t}`);
+                if (!btn) return;
+                if (t === filterType) {
+                    btn.className = `log-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${styles[t]}`;
+                } else {
+                    btn.className = 'log-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap transition';
+                }
+            });
+            renderDashboard();
+        };
+
         window.setDashPeriod = (period) => {
             dashPeriod = period;
             ['day', 'month', 'year'].forEach(p => {
@@ -2325,20 +2371,50 @@
                 dashOverdueBadge.classList.toggle('hidden', overdueCount === 0);
             }
 
-            // Daily Stock Logs
+            // Daily Stock Logs (with Staff Name, Time, Reason/Note, and Filter)
             const logListEl = document.getElementById('dashStockLogList');
+            const logCountEl = document.getElementById('dashStockLogCount');
             if (logListEl) {
-                const recentLogs = stockLogs.slice(0, 10);
+                const filteredLogs = dashStockLogFilter === 'all'
+                    ? stockLogs
+                    : stockLogs.filter(l => l.type === dashStockLogFilter);
+                const recentLogs = filteredLogs.slice(0, 50);
+                if (logCountEl) logCountEl.textContent = `${filteredLogs.length} ប្រតិបត្តិការ`;
                 logListEl.innerHTML = recentLogs.length
                     ? recentLogs.map(l => {
-                        const icon = l.type === 'production' ? '🏭 ផលិត' : (l.type === 'transfer' ? '🚚 ផ្ទេរ' : '💔 ខូច');
-                        const color = l.type === 'production' ? 'text-emerald-700' : (l.type === 'transfer' ? 'text-purple-700' : 'text-red-600');
-                        return `<div class="flex justify-between py-1.5 border-b border-gray-100 last:border-0">
-                            <span class="text-gray-700">${icon}: <strong>${l.productName}</strong> (${l.dateStr || ''})</span>
-                            <span class="font-bold ${color}">${l.type === 'damaged' ? '-' : '+'}${l.qty}</span>
+                        const isProd = l.type === 'production';
+                        const isTrans = l.type === 'transfer';
+                        const badgeText = isProd ? '🏭 ផលិត' : (isTrans ? '🚚 ផ្ទេរ' : '💔 ខូច');
+                        const badgeClass = isProd
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : (isTrans ? 'bg-purple-100 text-purple-800' : 'bg-red-100 text-red-700');
+                        const qtyColor = isProd ? 'text-emerald-700' : (isTrans ? 'text-purple-700' : 'text-red-600');
+                        const timeStr = l.localTime
+                            ? new Date(l.localTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+                            : '';
+                        const byName = l.byName || '—';
+                        const noteHtml = l.note
+                            ? `<p class="text-[11px] text-gray-600 mt-1 bg-white/80 px-2 py-0.5 rounded-lg border border-gray-100"><i class="fa-regular fa-comment-dots mr-1 text-gray-400"></i>${l.note}</p>`
+                            : '';
+                        return `<div class="p-2.5 rounded-xl bg-gray-50 border border-gray-100">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeClass}">${badgeText}</span>
+                                        <span class="font-bold text-gray-800 truncate">${l.productName || ''}</span>
+                                    </div>
+                                    <p class="text-[10px] text-gray-500">
+                                        <i class="fa-regular fa-user mr-1"></i><strong>${byName}</strong>
+                                        ${l.dateStr ? ` • ${l.dateStr}` : ''}
+                                        ${timeStr ? ` • ${timeStr}` : ''}
+                                    </p>
+                                    ${noteHtml}
+                                </div>
+                                <span class="font-bold text-sm shrink-0 ${qtyColor}">${l.type === 'damaged' ? '-' : '+'}${l.qty}</span>
+                            </div>
                         </div>`;
                     }).join('')
-                    : `<p class="text-gray-400 text-center py-2">មិនទាន់មានកំណត់ត្រាចលនាស្តុកទេ</p>`;
+                    : `<p class="text-gray-400 text-center py-3">មិនទាន់មានកំណត់ត្រាចលនាស្តុកទេ</p>`;
             }
 
             // Low Stock Alert
