@@ -514,6 +514,17 @@
                 <div id="dashStockLogList" class="space-y-2 text-xs max-h-96 overflow-y-auto pr-0.5"></div>
             </div>
 
+            <!-- Price Override / Bargain Log (Admin Only) -->
+            <div id="dashPriceOverrideCard" class="bg-white rounded-2xl p-4 shadow-sm border-l-4 border-amber-500">
+                <div class="flex items-center justify-between mb-2.5">
+                    <h3 class="font-bold text-sm text-gray-800 flex items-center gap-2">
+                        <i class="fa-solid fa-tag text-amber-500"></i> ប្រវត្តិកែតម្លៃ / តថ្លៃ (Price Override Log)
+                    </h3>
+                    <span id="dashPriceOverrideCount" class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">0</span>
+                </div>
+                <div id="dashPriceOverrideList" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
+            </div>
+
             <!-- Voided Sales Audit Log (Admin Only) -->
             <div id="dashVoidedCard" class="bg-white rounded-2xl p-4 shadow-sm border-l-4 border-red-500">
                 <div class="flex items-center justify-between mb-2.5">
@@ -686,7 +697,7 @@
                 </button>
             </div>
             <input type="hidden" id="editSaleId">
-            <div class="space-y-4">
+            <div class="space-y-3 max-h-[70vh] overflow-y-auto pr-0.5">
                 <div>
                     <p class="text-xs font-medium text-gray-600 mb-1.5">វិធីទូទាត់</p>
                     <select id="editSalePayment" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
@@ -702,6 +713,14 @@
                         <option value="កន្លែងផលិត/ផ្ទះ">🏠 កន្លែងផលិត/ផ្ទះ</option>
                         <option value="ពិព័រណ៍">🎪 កន្លែងពិព័រណ៍</option>
                     </select>
+                </div>
+                <div>
+                    <p class="text-xs font-medium text-gray-600 mb-1.5">កែតម្លៃមុខទំនិញក្នុងវិក្កយបត្រនេះ</p>
+                    <div id="editSaleItemsContainer" class="space-y-2"></div>
+                    <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl mt-2">
+                        <span class="text-xs font-medium text-emerald-900">សរុបទឹកប្រាក់ថ្មី</span>
+                        <span id="editSaleTotalDisplay" class="text-sm font-bold text-emerald-700">0 ៛</span>
+                    </div>
                 </div>
                 <button onclick="saveEditSale()" id="btnSaveEditSale" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-md transition">
                     រក្សាទុកការកែប្រែ
@@ -2378,6 +2397,89 @@
         }
 
         // Edit / Delete Sale (Admin Only)
+        let editSaleDraftItems = [];
+
+        function renderEditSaleItems() {
+            const container = document.getElementById('editSaleItemsContainer');
+            const totalEl = document.getElementById('editSaleTotalDisplay');
+            if (!container) return;
+            let grandTotal = 0;
+            container.innerHTML = editSaleDraftItems.map((item, idx) => {
+                const orig = Number(item.originalPrice || item.price || 0);
+                const curPrice = Number(item.price || 0);
+                const qty = Number(item.qty || 1);
+                const sub = curPrice * qty;
+                grandTotal += sub;
+                const isChanged = curPrice !== orig;
+                return `
+                    <div class="bg-gray-50 p-2.5 rounded-xl border ${isChanged ? 'border-amber-300 bg-amber-50/40' : 'border-gray-200'}">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-bold text-xs text-gray-800 truncate">${item.name} × ${qty}</span>
+                            <span id="edit-sale-sub-${idx}" class="font-bold text-xs text-emerald-700 shrink-0">${formatKHR(sub)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] text-gray-500">តម្លៃ/ឯកតា:</span>
+                            ${currentUser?.role === 'admin' ? `
+                                <input type="number" inputmode="numeric" value="${curPrice}"
+                                    oninput="updateEditSaleItemPrice(${idx}, this.value)"
+                                    class="w-24 px-2 py-1 rounded-lg border ${isChanged ? 'border-amber-400 bg-white text-amber-800' : 'border-gray-300 bg-white text-emerald-700'} text-xs font-bold focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <span class="text-[10px] text-gray-400">៛</span>
+                            ` : `
+                                <span class="text-xs font-bold text-emerald-700">${formatKHR(curPrice)}</span>
+                                <span class="text-[9px] text-gray-400 ml-1">(កែបានតែមុនគិតលុយ)</span>
+                            `}
+                            ${isChanged ? `<span class="text-[10px] text-amber-600 ml-auto">(ដើម ${formatKHR(orig)})</span>` : ''}
+                        </div>
+                        <div id="edit-sale-reason-box-${idx}" class="${isChanged ? '' : 'hidden'} mt-1.5 pt-1.5 border-t border-amber-200/70">
+                            <div class="flex flex-wrap gap-1 mb-1">
+                                ${priceReasons.map(r => {
+                                    const activeR = (item.priceReason || '') === r;
+                                    const safeR = r.replace(/'/g, "\\'");
+                                    return `<button type="button" onclick="setEditSaleItemReason(${idx}, '${safeR}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${activeR ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-gray-700 border-gray-300 hover:bg-amber-50'}">${r}</button>`;
+                                }).join('')}
+                            </div>
+                            <input type="text" id="edit-sale-reason-inp-${idx}" value="${(item.priceReason || '').replace(/"/g, '&quot;')}"
+                                oninput="inputEditSaleItemReason(${idx}, this.value)"
+                                placeholder="ឬវាយមូលហេតុកែតម្លៃ..."
+                                class="w-full px-2 py-1 rounded-lg border border-amber-300 bg-white text-[10px] focus:ring-2 focus:ring-amber-400 outline-none">
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            if (totalEl) totalEl.textContent = formatKHR(grandTotal);
+        }
+
+        window.updateEditSaleItemPrice = (idx, rawVal) => {
+            const val = Number(rawVal);
+            if (isNaN(val) || val < 0 || !editSaleDraftItems[idx]) return;
+            editSaleDraftItems[idx].price = val;
+            editSaleDraftItems[idx].subtotal = val * Number(editSaleDraftItems[idx].qty || 1);
+            const orig = Number(editSaleDraftItems[idx].originalPrice || 0);
+            const isChanged = val !== orig;
+            const subEl = document.getElementById(`edit-sale-sub-${idx}`);
+            if (subEl) subEl.textContent = formatKHR(editSaleDraftItems[idx].subtotal);
+            const rBox = document.getElementById(`edit-sale-reason-box-${idx}`);
+            if (rBox) rBox.classList.toggle('hidden', !isChanged);
+            const totalEl = document.getElementById('editSaleTotalDisplay');
+            if (totalEl) {
+                const gt = editSaleDraftItems.reduce((acc, it) => acc + (Number(it.price || 0) * Number(it.qty || 1)), 0);
+                totalEl.textContent = formatKHR(gt);
+            }
+        };
+
+        window.setEditSaleItemReason = (idx, reason) => {
+            if (!editSaleDraftItems[idx]) return;
+            editSaleDraftItems[idx].priceReason = reason;
+            const inp = document.getElementById(`edit-sale-reason-inp-${idx}`);
+            if (inp) inp.value = reason;
+            renderEditSaleItems();
+        };
+
+        window.inputEditSaleItemReason = (idx, val) => {
+            if (!editSaleDraftItems[idx]) return;
+            editSaleDraftItems[idx].priceReason = val;
+        };
+
         window.openEditSaleModal = (saleId) => {
             const s = sales.find(x => x.id === saleId);
             if (!s) return;
@@ -2392,6 +2494,15 @@
             document.getElementById('editSaleId').value = saleId;
             document.getElementById('editSalePayment').value = s.paymentMethod || 'សាច់ប្រាក់';
             document.getElementById('editSaleLocation').value = s.location === 'ពិព័រណ៍' ? 'ពិព័រណ៍' : 'កន្លែងផលិត/ផ្ទះ';
+            editSaleDraftItems = (s.items || []).map(it => ({
+                ...it,
+                originalPrice: Number(it.originalPrice || it.price || 0),
+                price: Number(it.price || 0),
+                qty: Number(it.qty || 1),
+                subtotal: Number(it.subtotal || (Number(it.price || 0) * Number(it.qty || 1))),
+                priceReason: it.priceReason || ''
+            }));
+            renderEditSaleItems();
             document.getElementById('editSaleModal').classList.remove('hidden');
         };
 
@@ -2406,8 +2517,41 @@
             const btn = document.getElementById('btnSaveEditSale');
             btn.disabled = true;
             btn.textContent = "កំពុងរក្សាទុក...";
+
+            const finalItems = editSaleDraftItems.map(it => {
+                const orig = Number(it.originalPrice || it.price || 0);
+                const curP = Number(it.price || 0);
+                const q = Number(it.qty || 1);
+                const effectivePrice = currentUser?.role === 'admin' ? curP : Number(it.price || orig);
+                return {
+                    ...it,
+                    price: effectivePrice,
+                    originalPrice: orig,
+                    priceReason: effectivePrice !== orig ? (it.priceReason || '') : '',
+                    qty: q,
+                    subtotal: effectivePrice * q
+                };
+            });
+            const newTotalAmount = finalItems.reduce((acc, it) => acc + it.subtotal, 0);
+            const payload = {
+                paymentMethod,
+                location,
+                items: finalItems,
+                totalAmount: newTotalAmount,
+                updatedAt: Date.now()
+            };
+
+            if (!navigator.onLine) {
+                updateDoc(doc(db, "sales", saleId), payload).catch(console.error);
+                closeEditSaleModal();
+                btn.disabled = false;
+                btn.textContent = "រក្សាទុកការកែប្រែ";
+                showToast("✅ បានកែប្រែវិក្កយបត្រ (Offline) — នឹង Sync ពេលមានសេវា!");
+                return;
+            }
+
             try {
-                await updateDoc(doc(db, "sales", saleId), { paymentMethod, location, updatedAt: Date.now() });
+                await updateDoc(doc(db, "sales", saleId), payload);
                 closeEditSaleModal();
                 showToast("✅ បានកែប្រែវិក្កយបត្រជោគជ័យ!");
             } catch (err) {
@@ -3067,6 +3211,60 @@
                         </div>`;
                     }).join('')
                     : `<p class="text-gray-400 text-center py-3">គ្មានកំណត់ត្រាចលនាស្តុកក្នុង${label}ទេ</p>`;
+            }
+
+            // Price Override / Bargain Audit Log
+            const overrideEntries = [];
+            sales.filter(s => s.status !== 'voided' && (!curPrefix || (s.dateStr || '').startsWith(curPrefix))).forEach(s => {
+                (s.items || []).forEach(it => {
+                    const orig = Number(it.originalPrice || 0);
+                    const curP = Number(it.price || 0);
+                    const qty = Number(it.qty || 1);
+                    if (orig > 0 && curP !== orig) {
+                        const diffPerUnit = curP - orig;
+                        const totalDiff = diffPerUnit * qty;
+                        overrideEntries.push({
+                            txId: s.txId,
+                            sellerName: s.sellerName || '—',
+                            paymentMethod: s.paymentMethod || '—',
+                            itemName: it.name,
+                            qty,
+                            orig,
+                            curP,
+                            totalDiff,
+                            reason: it.priceReason || 'មិនបានបញ្ជាក់មូលហេតុ',
+                            localTime: s.localTime || 0
+                        });
+                    }
+                });
+            });
+
+            const overrideListEl = document.getElementById('dashPriceOverrideList');
+            const overrideCountEl = document.getElementById('dashPriceOverrideCount');
+            if (overrideCountEl) overrideCountEl.textContent = `${overrideEntries.length}`;
+            if (overrideListEl) {
+                overrideListEl.innerHTML = overrideEntries.length
+                    ? overrideEntries.map(ov => {
+                        const tStr = ov.localTime ? new Date(ov.localTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
+                        const diffSign = ov.totalDiff > 0 ? `+${formatKHR(ov.totalDiff)}` : formatKHR(ov.totalDiff);
+                        const diffColor = ov.totalDiff < 0 ? 'text-red-600' : 'text-emerald-700';
+                        return `<div class="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200">
+                            <div class="flex justify-between items-start gap-2">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="font-bold text-gray-800">${ov.sellerName}</span>
+                                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-amber-200 text-amber-800 font-bold">${ov.paymentMethod}</span>
+                                        ${tStr ? `<span class="text-[10px] text-gray-400">${tStr}</span>` : ''}
+                                    </div>
+                                    <p class="text-xs font-bold text-gray-800 mt-0.5">${ov.itemName} × ${ov.qty}</p>
+                                    <p class="text-[11px] text-gray-600 mt-0.5">តម្លៃដើម: <span class="line-through">${formatKHR(ov.orig)}</span> → លក់: <strong class="text-amber-800">${formatKHR(ov.curP)}</strong></p>
+                                    <p class="text-[10px] text-amber-800 mt-1"><strong>មូលហេតុ៖</strong> ${ov.reason}</p>
+                                </div>
+                                <span class="font-bold text-xs shrink-0 ${diffColor}">${diffSign}</span>
+                            </div>
+                        </div>`;
+                    }).join('')
+                    : `<p class="text-emerald-600 text-center py-2">គ្មានការកែតម្លៃ/តថ្លៃក្នុង${label}ទេ</p>`;
             }
 
             // Voided Sales Audit Log
