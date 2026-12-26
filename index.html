@@ -2291,7 +2291,11 @@
                 location: currentUser.location || 'កន្លែងផលិត/ផ្ទះ',
                 shopName: currentUser.location === 'ដឹកឱ្យហាង' ? (document.getElementById('checkoutShopSelect')?.value || '') : '',
                 paymentStatus: selectedPayment === 'ជំពាក់' ? 'unpaid' : 'paid',
-                dateStr: new Date().toISOString().split('T')[0],
+                dateStr: (() => {
+                    const n = new Date();
+                    const p = (x) => String(x).padStart(2, '0');
+                    return `${n.getFullYear()}-${p(n.getMonth() + 1)}-${p(n.getDate())}`;
+                })(),
                 createdAt: serverTimestamp(),
                 localTime: Date.now()
             };
@@ -2312,13 +2316,16 @@
                         transaction.set(saleRef, saleData);
                     });
                 } else {
-                    setDoc(doc(db, "sales", txId), saleData).catch(console.error);
+                    sales.unshift({ id: txId, ...saleData });
                     for (const item of items) {
                         const p = products.find(x => x.id === item.id);
                         if (p) {
-                            updateDoc(doc(db, "products", item.id), { stock: (p.stock || 0) - item.qty }).catch(console.error);
+                            p.stock = (p.stock || 0) - item.qty;
+                            updateDoc(doc(db, "products", item.id), { stock: p.stock }).catch(console.error);
                         }
                     }
+                    setDoc(doc(db, "sales", txId), saleData).catch(console.error);
+                    renderHistory();
                 }
 
                 cart = {};
@@ -2339,7 +2346,11 @@
         // Render Sales History
         function renderHistory() {
             const list = document.getElementById('salesHistoryList');
-            const today = new Date().toISOString().split('T')[0];
+            const today = (() => {
+                const n = new Date();
+                const p = (x) => String(x).padStart(2, '0');
+                return `${n.getFullYear()}-${p(n.getMonth() + 1)}-${p(n.getDate())}`;
+            })();
             let visibleSales = sales.filter(s => s.dateStr === today);
             if (currentUser?.role !== 'admin') {
                 visibleSales = visibleSales.filter(s => s.sellerName === currentUser?.name);
@@ -2542,6 +2553,12 @@
             };
 
             if (!navigator.onLine) {
+                const idx = sales.findIndex(x => x.id === saleId);
+                if (idx >= 0) {
+                    sales[idx] = { ...sales[idx], ...payload };
+                    renderHistory();
+                    if (currentUser?.role === 'admin') renderDashboard();
+                }
                 updateDoc(doc(db, "sales", saleId), payload).catch(console.error);
                 closeEditSaleModal();
                 btn.disabled = false;
