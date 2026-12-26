@@ -2006,8 +2006,7 @@
         window.bulkImportShops = async () => {
             const raw = prompt("បញ្ចូលឈ្មោះហាង ឬសាខាច្រើនព្រមគ្នា (ចែកដោយក្បៀស , ឬចុះបន្ទាត់ថ្មី)៖\nឧ. Lucky #01, Lucky #02, ជីបម៉ុង ២៧១");
             if (!raw) return;
-            const parts = raw.split(/[,
-]+/).map(s => s.trim()).filter(Boolean);
+            const parts = raw.split(/[,\n]+/).map(s => s.trim()).filter(Boolean);
             if (!parts.length) return;
             const merged = Array.from(new Set([...shopList, ...parts]));
             const addedCount = merged.length - shopList.length;
