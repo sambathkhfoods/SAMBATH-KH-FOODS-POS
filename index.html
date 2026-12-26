@@ -310,6 +310,38 @@
                 </div>
             </div>
 
+            <!-- Price Override Reasons Management Card (Admin Only) -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm">
+                <div class="flex items-center justify-between mb-2.5">
+                    <h3 class="font-bold text-xs text-gray-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-tag text-amber-500"></i> មូលហេតុកែតម្លៃ (Price Override Reasons)
+                    </h3>
+                </div>
+                <div id="adminPriceReasonTags" class="flex flex-wrap gap-1.5 mb-2.5"></div>
+                <div class="flex gap-2">
+                    <input type="text" id="newPriceReasonInput" placeholder="បន្ថែមមូលហេតុកែតម្លៃថ្មី..." class="flex-1 px-3 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+                    <button onclick="addNewPriceReason()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shrink-0 transition">
+                        + បន្ថែម
+                    </button>
+                </div>
+            </div>
+
+            <!-- Void Reasons Management Card (Admin Only) -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm">
+                <div class="flex items-center justify-between mb-2.5">
+                    <h3 class="font-bold text-xs text-gray-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-ban text-red-500"></i> មូលហេតុបោះបង់វិក្កយបត្រ (Void Reasons)
+                    </h3>
+                </div>
+                <div id="adminVoidReasonTags" class="flex flex-wrap gap-1.5 mb-2.5"></div>
+                <div class="flex gap-2">
+                    <input type="text" id="newVoidReasonInput" placeholder="បន្ថែមមូលហេតុ Void ថ្មី..." class="flex-1 px-3 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-red-500 outline-none">
+                    <button onclick="addNewVoidReason()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shrink-0 transition">
+                        + បន្ថែម
+                    </button>
+                </div>
+            </div>
+
             <!-- Category Management Card -->
             <div class="bg-white rounded-2xl p-3.5 shadow-sm">
                 <div class="flex items-center justify-between mb-2.5">
@@ -681,6 +713,30 @@
         </div>
     </div>
 
+    <!-- Void Sale Reason Modal -->
+    <div id="voidSaleModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center pb-14 sm:pb-0">
+        <div class="bg-white w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-5">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b">
+                <h3 class="font-bold text-base text-red-600 flex items-center gap-1.5">
+                    <i class="fa-solid fa-ban"></i> បោះបង់វិក្កយបត្រ (Void)
+                </h3>
+                <button onclick="closeVoidSaleModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <input type="hidden" id="voidSaleId">
+            <p id="voidSaleSummary" class="text-xs text-gray-600 bg-red-50/70 border border-red-100 px-3 py-2 rounded-xl mb-3"></p>
+            <div class="mb-3">
+                <label class="block text-xs font-medium text-gray-600 mb-1.5">ជ្រើសរើសមូលហេតុ (ចុចរើសភ្លាមៗ)៖</label>
+                <div id="voidQuickReasons" class="flex flex-wrap gap-1.5 mb-2.5"></div>
+                <input type="text" id="voidReasonInput" placeholder="ឬវាយមូលហេតុផ្សេងៗ..." class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-red-500 outline-none">
+            </div>
+            <button onclick="confirmVoidSale()" id="btnConfirmVoidSale" class="w-full bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-bold py-3 rounded-xl shadow-md text-sm transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-ban"></i> បញ្ជាក់បោះបង់ &amp; សងស្តុកវិញ
+            </button>
+        </div>
+    </div>
+
     <!-- Stock Log Modal (Production / Transfer / Damaged) - Multi-item Batch -->
     <div id="stockLogModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center pb-14 sm:pb-0 sm:p-4">
         <div class="bg-white w-full max-w-md sm:max-w-2xl md:max-w-3xl rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] sm:max-h-[94vh] flex flex-col">
@@ -793,6 +849,10 @@
         let staffList = JSON.parse(localStorage.getItem('skhf_staff_list') || '[]');
         const DEFAULT_SHOPS = ['Lucky Supermarket', 'Chip Mong Supermarket', 'FairPlus', 'Makro Cambodia', 'Big C Cambodia', 'Olympic Super Mart', 'Plus Mart (L Residence)'];
         let shopList = JSON.parse(localStorage.getItem('skhf_shop_list') || 'null') || [...DEFAULT_SHOPS];
+        const DEFAULT_PRICE_REASONS = ['ភ្ញៀវតថ្លៃ', 'ភ្ញៀវប្រចាំ', 'ទិញច្រើន/លក់ដុំ', 'ប្រូម៉ូសិន', 'ទំនិញជិតផុតកំណត់'];
+        let priceReasons = JSON.parse(localStorage.getItem('skhf_price_reasons') || 'null') || [...DEFAULT_PRICE_REASONS];
+        const DEFAULT_VOID_REASONS = ['ចុចខុសមុខទំនិញ', 'ចុចខុសចំនួន', 'ភ្ញៀវដូរចិត្ត / លែងទិញ', 'ចុចលើសដង (ស្ទួន)', 'ចុចខុសវិធីទូទាត់'];
+        let voidReasons = JSON.parse(localStorage.getItem('skhf_void_reasons') || 'null') || [...DEFAULT_VOID_REASONS];
         let stockLogs = [];
         let stockLogQueue = []; // Batch queue for multi-item stock logs
         let stockLogSelectedProducers = []; // Multiple producers/staff selected for current stock log
@@ -800,6 +860,8 @@
         let products = [];
         let sales = [];
         let cart = {}; // { productId: qty }
+        let cartPrices = {}; // { productId: customUnitPrice }
+        let cartPriceReasons = {}; // { productId: reasonText }
         let selectedCategory = 'ទាំងអស់';
         let selectedPayment = 'សាច់ប្រាក់';
         let loginRole = 'staff';
@@ -1245,6 +1307,8 @@
             localStorage.removeItem('skhf_user');
             currentUser = null;
             cart = {};
+            cartPrices = {};
+            cartPriceReasons = {};
             document.getElementById('loginScreen').classList.remove('hidden');
             document.getElementById('adminPinInput').value = '';
         };
@@ -1332,6 +1396,7 @@
             if (tab === 'history') renderHistory();
             if (tab === 'inventory') {
                 renderShopsUI();
+                renderReasonsUI();
                 renderCategoriesUI();
                 renderStaffUI();
                 renderInventory();
@@ -1413,6 +1478,24 @@
                     renderShopsUI();
                 }
             }, (err) => console.error("Shops listener error:", err));
+
+            // Price Reasons Listener
+            onSnapshot(doc(db, "settings", "priceReasons"), (docSnap) => {
+                if (docSnap.exists() && Array.isArray(docSnap.data().list)) {
+                    priceReasons = docSnap.data().list;
+                    localStorage.setItem('skhf_price_reasons', JSON.stringify(priceReasons));
+                    renderReasonsUI();
+                }
+            }, (err) => console.error("Price reasons listener error:", err));
+
+            // Void Reasons Listener
+            onSnapshot(doc(db, "settings", "voidReasons"), (docSnap) => {
+                if (docSnap.exists() && Array.isArray(docSnap.data().list)) {
+                    voidReasons = docSnap.data().list;
+                    localStorage.setItem('skhf_void_reasons', JSON.stringify(voidReasons));
+                    renderReasonsUI();
+                }
+            }, (err) => console.error("Void reasons listener error:", err));
 
             // Stock Logs Listener
             const stockLogsQuery = query(collection(db, "stockLogs"), orderBy("localTime", "desc"), limit(500));
@@ -1506,11 +1589,40 @@
             const newQty = (cart[productId] || 0) + delta;
             if (newQty <= 0) {
                 delete cart[productId];
+                delete cartPrices[productId];
+                delete cartPriceReasons[productId];
             } else {
                 cart[productId] = newQty;
             }
             renderPOSProducts();
             renderCheckoutItems();
+        };
+
+        window.updateCartItemPrice = (productId, rawVal) => {
+            const val = Number(rawVal);
+            if (isNaN(val) || val < 0) return;
+            cartPrices[productId] = val;
+            const p = products.find(x => x.id === productId);
+            const origPrice = p ? Number(p.price || 0) : 0;
+            const isChanged = val !== origPrice;
+            const { totalAmount } = getCartSummary();
+            document.getElementById('modalTotalAmount').textContent = formatKHR(totalAmount);
+            const subEl = document.getElementById(`checkout-sub-${productId}`);
+            if (subEl) subEl.textContent = formatKHR(val * (cart[productId] || 0));
+            const reasonBox = document.getElementById(`checkout-reason-box-${productId}`);
+            if (reasonBox) reasonBox.classList.toggle('hidden', !isChanged);
+            updateCartBar();
+        };
+
+        window.setCartItemPriceReason = (productId, reason) => {
+            cartPriceReasons[productId] = reason;
+            const inp = document.getElementById(`checkout-reason-input-${productId}`);
+            if (inp && inp.value !== reason) inp.value = reason;
+            renderCheckoutItems();
+        };
+
+        window.inputCartItemPriceReason = (productId, val) => {
+            cartPriceReasons[productId] = val;
         };
 
         function getCartSummary() {
@@ -1520,9 +1632,10 @@
             for (const [id, qty] of Object.entries(cart)) {
                 const p = products.find(x => x.id === id);
                 if (p && qty > 0) {
+                    const unitPrice = (cartPrices[id] !== undefined && !isNaN(cartPrices[id])) ? Number(cartPrices[id]) : Number(p.price || 0);
                     totalQty += qty;
-                    totalAmount += (p.price * qty);
-                    items.push({ id: p.id, name: p.name, price: p.price, qty, subtotal: p.price * qty });
+                    totalAmount += (unitPrice * qty);
+                    items.push({ id: p.id, name: p.name, price: unitPrice, originalPrice: Number(p.price || 0), priceReason: (unitPrice !== Number(p.price || 0)) ? (cartPriceReasons[id] || '') : '', qty, subtotal: unitPrice * qty });
                 }
             }
             return { totalQty, totalAmount, items };
@@ -1541,6 +1654,113 @@
         }
 
         // Shop List UI & Management
+        function renderReasonsUI() {
+            const adminPriceTags = document.getElementById('adminPriceReasonTags');
+            if (adminPriceTags) {
+                adminPriceTags.innerHTML = priceReasons.length
+                    ? priceReasons.map(r => `
+                        <span class="inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-full text-xs font-medium">
+                            ${r}
+                            <button onclick="deletePriceReason('${r.replace(/'/g, "\\'")}')" class="text-amber-600 hover:text-red-500 font-bold leading-none ml-0.5">&times;</button>
+                        </span>
+                    `).join('')
+                    : `<span class="text-[11px] text-gray-400">មិនទាន់មានជម្រើសទេ</span>`;
+            }
+
+            const adminVoidTags = document.getElementById('adminVoidReasonTags');
+            if (adminVoidTags) {
+                adminVoidTags.innerHTML = voidReasons.length
+                    ? voidReasons.map(r => `
+                        <span class="inline-flex items-center gap-1.5 bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded-full text-xs font-medium">
+                            ${r}
+                            <button onclick="deleteVoidReason('${r.replace(/'/g, "\\'")}')" class="text-red-500 hover:text-red-700 font-bold leading-none ml-0.5">&times;</button>
+                        </span>
+                    `).join('')
+                    : `<span class="text-[11px] text-gray-400">មិនទាន់មានជម្រើសទេ</span>`;
+            }
+
+            const voidQuick = document.getElementById('voidQuickReasons');
+            if (voidQuick) {
+                voidQuick.innerHTML = voidReasons.map(r => `
+                    <button type="button" onclick="selectVoidReason('${r.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-gray-100 hover:bg-red-100 hover:text-red-700 border border-gray-200 text-gray-700 transition">${r}</button>
+                `).join('');
+            }
+        }
+
+        window.addNewPriceReason = async () => {
+            const input = document.getElementById('newPriceReasonInput');
+            const name = input.value.trim();
+            if (!name) return;
+            if (priceReasons.includes(name)) {
+                showToast("ជម្រើសនេះមានរួចហើយ!", true);
+                return;
+            }
+            const updated = [...priceReasons, name];
+            try {
+                await setDoc(doc(db, "settings", "priceReasons"), { list: updated, updatedAt: Date.now() });
+                priceReasons = updated;
+                localStorage.setItem('skhf_price_reasons', JSON.stringify(priceReasons));
+                renderReasonsUI();
+                input.value = '';
+                showToast(`✅ បានបន្ថែមមូលហេតុកែតម្លៃ "${name}"!`);
+            } catch (err) {
+                console.error(err);
+                showToast("មិនអាចបន្ថែមបានទេ!", true);
+            }
+        };
+
+        window.deletePriceReason = async (name) => {
+            if (!confirm(`តើអ្នកចង់លុបមូលហេតុកែតម្លៃ "${name}" មែនទេ?`)) return;
+            const updated = priceReasons.filter(r => r !== name);
+            try {
+                await setDoc(doc(db, "settings", "priceReasons"), { list: updated, updatedAt: Date.now() });
+                priceReasons = updated;
+                localStorage.setItem('skhf_price_reasons', JSON.stringify(priceReasons));
+                renderReasonsUI();
+                showToast(`🗑️ បានលុប "${name}"`);
+            } catch (err) {
+                console.error(err);
+                showToast("មិនអាចលុបបានទេ!", true);
+            }
+        };
+
+        window.addNewVoidReason = async () => {
+            const input = document.getElementById('newVoidReasonInput');
+            const name = input.value.trim();
+            if (!name) return;
+            if (voidReasons.includes(name)) {
+                showToast("ជម្រើសនេះមានរួចហើយ!", true);
+                return;
+            }
+            const updated = [...voidReasons, name];
+            try {
+                await setDoc(doc(db, "settings", "voidReasons"), { list: updated, updatedAt: Date.now() });
+                voidReasons = updated;
+                localStorage.setItem('skhf_void_reasons', JSON.stringify(voidReasons));
+                renderReasonsUI();
+                input.value = '';
+                showToast(`✅ បានបន្ថែមមូលហេតុ Void "${name}"!`);
+            } catch (err) {
+                console.error(err);
+                showToast("មិនអាចបន្ថែមបានទេ!", true);
+            }
+        };
+
+        window.deleteVoidReason = async (name) => {
+            if (!confirm(`តើអ្នកចង់លុបមូលហេតុ Void "${name}" មែនទេ?`)) return;
+            const updated = voidReasons.filter(r => r !== name);
+            try {
+                await setDoc(doc(db, "settings", "voidReasons"), { list: updated, updatedAt: Date.now() });
+                voidReasons = updated;
+                localStorage.setItem('skhf_void_reasons', JSON.stringify(voidReasons));
+                renderReasonsUI();
+                showToast(`🗑️ បានលុប "${name}"`);
+            } catch (err) {
+                console.error(err);
+                showToast("មិនអាចលុបបានទេ!", true);
+            }
+        };
+
         function renderShopsUI() {
             const adminTags = document.getElementById('adminShopTags');
             if (adminTags) {
@@ -1981,19 +2201,41 @@
                 return;
             }
             document.getElementById('modalTotalAmount').textContent = formatKHR(totalAmount);
-            document.getElementById('checkoutItemsList').innerHTML = items.map(item => `
-                <div class="flex items-center justify-between bg-gray-50 p-2.5 rounded-xl">
-                    <div class="flex-1 min-w-0 pr-2">
+            document.getElementById('checkoutItemsList').innerHTML = items.map(item => {
+                const isDiscounted = item.price !== item.originalPrice;
+                return `
+                <div class="flex items-center justify-between bg-gray-50 p-2.5 rounded-xl gap-2">
+                    <div class="flex-1 min-w-0">
                         <p class="font-bold text-xs text-gray-800 truncate">${item.name}</p>
-                        <p class="text-[11px] text-emerald-700">${formatKHR(item.price)} x ${item.qty}</p>
+                        <div class="flex items-center gap-1.5 mt-1">
+                            <span class="text-[10px] text-gray-500">តម្លៃ/ឯកតា:</span>
+                            <input type="number" inputmode="numeric" value="${item.price}"
+                                oninput="updateCartItemPrice('${item.id}', this.value)"
+                                class="w-24 px-2 py-1 rounded-lg border ${isDiscounted ? 'border-amber-400 bg-amber-50 text-amber-800' : 'border-gray-300 bg-white text-emerald-700'} text-xs font-bold focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <span class="text-[10px] text-gray-400">៛</span>
+                        </div>
+                        <p class="text-[10px] text-gray-500 mt-0.5">សរុបមុខនេះ: <strong id="checkout-sub-${item.id}" class="text-emerald-700">${formatKHR(item.subtotal)}</strong>${isDiscounted ? ` <span class="text-amber-600">(ដើម ${formatKHR(item.originalPrice)})</span>` : ''}</p>
+                        <div id="checkout-reason-box-${item.id}" class="${isDiscounted ? '' : 'hidden'} mt-1.5 pt-1.5 border-t border-amber-200/70">
+                            <p class="text-[10px] font-semibold text-amber-800 mb-1">មូលហេតុកែតម្លៃ (ចុចរើស ឬវាយបន្ថែម)៖</p>
+                            <div class="flex flex-wrap gap-1 mb-1">
+                                ${priceReasons.map(r => {
+                                    const activeR = (cartPriceReasons[item.id] || '') === r;
+                                    return `<button type="button" onclick="setCartItemPriceReason('${item.id}', '${r}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${activeR ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-gray-700 border-gray-300 hover:bg-amber-50'}">${r}</button>`;
+                                }).join('')}
+                            </div>
+                            <input type="text" id="checkout-reason-input-${item.id}" value="${(cartPriceReasons[item.id] || '').replace(/"/g, '&quot;')}"
+                                oninput="inputCartItemPriceReason('${item.id}', this.value)"
+                                placeholder="ឬវាយមូលហេតុផ្សេង..."
+                                class="w-full px-2 py-1 rounded-lg border border-amber-300 bg-white text-[10px] focus:ring-2 focus:ring-amber-400 outline-none">
+                        </div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         <button onclick="changeCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-gray-300 text-gray-700 font-bold">-</button>
                         <span class="w-5 text-center text-xs font-bold">${item.qty}</span>
                         <button onclick="changeCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold">+</button>
                     </div>
-                </div>
-            `).join('');
+                </div>`;
+            }).join('');
         }
 
         window.selectPayment = (method) => {
@@ -2061,6 +2303,8 @@
                 }
 
                 cart = {};
+                cartPrices = {};
+                cartPriceReasons = {};
                 closeCheckoutModal();
                 renderPOSProducts();
                 showToast(navigator.onLine ? `✅ លក់ជោគជ័យ (${selectedPayment})!` : `✅ លក់ជោគជ័យ (Offline) — នឹង Sync ពេលមានសេវា!`);
@@ -2112,7 +2356,7 @@
                         </div>
                         ${voidInfoHtml}
                         <div class="text-xs text-gray-600 space-y-0.5 mb-2 ${isVoided ? 'line-through text-gray-400' : ''}">
-                            ${(s.items || []).map(i => `<div class="flex justify-between"><span>${i.name} × ${i.qty}</span><span>${formatKHR(i.subtotal)}</span></div>`).join('')}
+                            ${(s.items || []).map(i => { const disc = (i.originalPrice && Number(i.price) !== Number(i.originalPrice)) ? ` <span class="text-[10px] text-amber-600">(ដើម ${formatKHR(i.originalPrice)}${i.priceReason ? ` • ${i.priceReason}` : ''})</span>` : ''; return `<div class="flex justify-between"><span>${i.name} × ${i.qty}${disc}</span><span>${formatKHR(i.subtotal)}</span></div>`; }).join('')}
                         </div>
                         <div class="pt-2 border-t border-gray-100 flex justify-between items-center gap-2">
                             <span class="text-[10px] text-gray-400 truncate">${s.txId}</span>
@@ -2182,7 +2426,7 @@
             voidSale(saleId);
         };
 
-        window.voidSale = async (saleId) => {
+        window.voidSale = (saleId) => {
             const s = sales.find(x => x.id === saleId);
             if (!s) return;
             if (s.status === 'voided') {
@@ -2197,14 +2441,35 @@
                     return;
                 }
             }
-            const reason = prompt(`សូមវាយមូលហេតុបោះបង់វិក្កយបត្រ ${s.txId} (${formatKHR(s.totalAmount)})៖
-(ឧ. ចុចខុសមុខទំនិញ, ភ្ញៀវដូរចិត្ត, ចុចលើសដង...)`);
-            if (reason === null) return;
-            const cleanReason = reason.trim();
+            document.getElementById('voidSaleId').value = saleId;
+            document.getElementById('voidReasonInput').value = '';
+            document.getElementById('voidSaleSummary').textContent = `${s.txId} • ${formatKHR(s.totalAmount)}`;
+            renderReasonsUI();
+            document.getElementById('voidSaleModal').classList.remove('hidden');
+        };
+
+        window.closeVoidSaleModal = () => {
+            document.getElementById('voidSaleModal').classList.add('hidden');
+        };
+
+        window.selectVoidReason = (txt) => {
+            const inp = document.getElementById('voidReasonInput');
+            if (inp) inp.value = txt;
+        };
+
+        window.confirmVoidSale = async () => {
+            const saleId = document.getElementById('voidSaleId').value;
+            const s = sales.find(x => x.id === saleId);
+            if (!s) return;
+            const cleanReason = document.getElementById('voidReasonInput').value.trim();
             if (!cleanReason) {
-                showToast("សូមវាយមូលហេតុជាមុនសិន មុននឹងបោះបង់!", true);
+                showToast("សូមចុចរើស ឬវាយមូលហេតុជាមុនសិន!", true);
                 return;
             }
+
+            const btn = document.getElementById('btnConfirmVoidSale');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> កំពុងបោះបង់...`;
 
             const voidPayload = {
                 status: 'voided',
@@ -2236,10 +2501,14 @@
                         }
                     }
                 }
+                closeVoidSaleModal();
                 showToast(navigator.onLine ? "✅ បានបោះបង់វិក្កយបត្រ និងសងស្តុកវិញរួចរាល់!" : "✅ បានបោះបង់ (Offline) — នឹង Sync ពេលមានសេវា!");
             } catch (err) {
                 console.error(err);
                 showToast("មិនអាចបោះបង់វិក្កយបត្របានទេ!", true);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-ban"></i> បញ្ជាក់បោះបង់ &amp; សងស្តុកវិញ`;
             }
         };
 
@@ -2891,6 +3160,7 @@
         // Initialize
         renderStoreLogo();
         renderShopsUI();
+        renderReasonsUI();
         renderStaffUI();
         initAppUI();
     </script>
