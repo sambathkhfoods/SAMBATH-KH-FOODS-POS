@@ -307,6 +307,9 @@
                     <button onclick="addNewShopName()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shrink-0 transition">
                         + បន្ថែម
                     </button>
+                    <button type="button" onclick="bulkImportShops()" title="បញ្ចូលឈ្មោះហាង/សាខាច្រើនព្រមគ្នា" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold px-2.5 py-2 rounded-xl shrink-0 transition">
+                        <i class="fa-solid fa-file-import"></i>
+                    </button>
                 </div>
             </div>
 
@@ -559,9 +562,13 @@
             <div id="checkoutItemsList" class="overflow-y-auto flex-1 space-y-2 mb-4 max-h-52"></div>
 
             <!-- Shop Selector (shown ONLY for 'ដឹកឱ្យហាង') -->
-            <div id="checkoutShopGroup" class="hidden mb-3">
-                <label class="block text-xs font-semibold text-gray-600 mb-1.5">ជ្រើសរើសឈ្មោះហាង *</label>
-                <select id="checkoutShopSelect" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-blue-500 outline-none"></select>
+            <div id="checkoutShopGroup" class="hidden mb-3 bg-blue-50/50 border border-blue-200 rounded-2xl p-2.5">
+                <div class="flex items-center justify-between mb-1.5">
+                    <label class="block text-xs font-bold text-blue-900">ជ្រើសរើសឈ្មោះហាង / សាខា *</label>
+                    <span id="checkoutShopCountBadge" class="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">0 ហាង</span>
+                </div>
+                <input type="text" id="checkoutShopSearch" oninput="filterCheckoutShops(this.value)" placeholder="🔍 ស្វែងរកឈ្មោះហាង ឬសាខា..." class="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs mb-1.5 focus:ring-2 focus:ring-blue-500 outline-none">
+                <select id="checkoutShopSelect" onchange="onCheckoutShopChanged()" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-blue-500 outline-none"></select>
             </div>
 
             <!-- Payment Method Selection -->
@@ -642,18 +649,62 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium text-gray-600 mb-1">តម្លៃ (រៀល) *</label>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">តម្លៃលក់រាយ (រៀល) *</label>
                         <input type="number" id="prodPrice" inputmode="numeric" placeholder="4000" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-600 mb-1">ចំនួនស្តុក *</label>
-                        <input type="number" id="prodStock" inputmode="numeric" placeholder="50" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        <label class="block text-xs font-medium text-gray-600 mb-1">តម្លៃបោះដុំ / ដាក់ហាង (រៀល)</label>
+                        <input type="number" id="prodWholesalePrice" inputmode="numeric" placeholder="ដូចរាយ បើទុកទទេ" class="w-full px-3 py-2.5 rounded-xl border border-blue-200 bg-blue-50/40 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">ចំនួនស្តុក *</label>
+                    <input type="number" id="prodStock" inputmode="numeric" placeholder="50" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
                 </div>
                 <button onclick="saveProduct()" id="btnSaveProduct" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-md mt-2 transition">
                     រក្សាទុកផលិតផល
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- Shop Profile Modal (Currency KHR/USD & Custom Prices per Shop - Admin Only) -->
+    <div id="shopProfileModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center pb-14 sm:pb-0">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] flex flex-col">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b shrink-0">
+                <div>
+                    <h3 id="shopProfileModalTitle" class="font-bold text-base text-gray-800">កំណត់លក្ខខណ្ឌហាង</h3>
+                    <p id="shopProfileSubtitle" class="text-[11px] text-gray-500">រូបិយប័ណ្ណ និងតម្លៃពិសេសតាមហាង</p>
+                </div>
+                <button onclick="closeShopProfileModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <input type="hidden" id="shopProfileName">
+            <div class="space-y-3 overflow-y-auto flex-1 pr-0.5">
+                <div class="bg-blue-50/60 border border-blue-200 rounded-2xl p-3 space-y-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-blue-900 mb-1">រូបិយប័ណ្ណរបស់ហាងនេះ</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="selectShopProfileCurrency('KHR')" id="shopCur-KHR" class="py-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 text-xs font-bold transition">🇰🇭 ប្រាក់រៀល (៛)</button>
+                            <button type="button" onclick="selectShopProfileCurrency('USD')" id="shopCur-USD" class="py-2 rounded-xl border-2 border-gray-200 bg-white text-gray-700 text-xs font-bold transition">🇺🇸 ដុល្លារ ($)</button>
+                        </div>
+                    </div>
+                    <div id="shopRateGroup" class="hidden">
+                        <label class="block text-xs font-medium text-gray-700 mb-1">អត្រាប្តូរប្រាក់ (១$ = ប៉ុន្មានរៀល) សម្រាប់បំប្លែងតម្លៃដើម</label>
+                        <input type="number" id="shopProfileRate" inputmode="numeric" value="4000" placeholder="4000" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-xs font-bold focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-bold text-gray-700">តម្លៃពិសេសតាមមុខទំនិញ (ទុកទទេ បើប្រើតម្លៃដុំ/រាយធម្មតា)</label>
+                    </div>
+                    <div id="shopProfileProductsList" class="space-y-2"></div>
+                </div>
+            </div>
+            <button onclick="saveShopProfile()" id="btnSaveShopProfile" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-md mt-3 shrink-0 transition">
+                រក្សាទុកការកំណត់ហាង
+            </button>
         </div>
     </div>
 
@@ -868,6 +919,8 @@
         let staffList = JSON.parse(localStorage.getItem('skhf_staff_list') || '[]');
         const DEFAULT_SHOPS = ['Lucky Supermarket', 'Chip Mong Supermarket', 'FairPlus', 'Makro Cambodia', 'Big C Cambodia', 'Olympic Super Mart', 'Plus Mart (L Residence)'];
         let shopList = JSON.parse(localStorage.getItem('skhf_shop_list') || 'null') || [...DEFAULT_SHOPS];
+        // shopProfiles: { [shopName]: { currency: 'KHR' | 'USD', rate: number, customPrices: { [productId]: number } } }
+        let shopProfiles = JSON.parse(localStorage.getItem('skhf_shop_profiles') || '{}');
         const DEFAULT_PRICE_REASONS = ['ភ្ញៀវតថ្លៃ', 'ភ្ញៀវប្រចាំ', 'ទិញច្រើន/លក់ដុំ', 'ប្រូម៉ូសិន', 'ទំនិញជិតផុតកំណត់'];
         let priceReasons = JSON.parse(localStorage.getItem('skhf_price_reasons') || 'null') || [...DEFAULT_PRICE_REASONS];
         const DEFAULT_VOID_REASONS = ['ចុចខុសមុខទំនិញ', 'ចុចខុសចំនួន', 'ភ្ញៀវដូរចិត្ត / លែងទិញ', 'ចុចលើសដង (ស្ទួន)', 'ចុចខុសវិធីទូទាត់'];
@@ -1489,11 +1542,18 @@
                 showToast("មានបញ្ហាក្នុងការទាញផលិតផល", true);
             });
 
-            // Shops List Listener
+            // Shops List & Profiles Listener
             onSnapshot(doc(db, "settings", "shops"), (docSnap) => {
-                if (docSnap.exists() && Array.isArray(docSnap.data().list)) {
-                    shopList = docSnap.data().list;
-                    localStorage.setItem('skhf_shop_list', JSON.stringify(shopList));
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if (Array.isArray(data.list)) {
+                        shopList = data.list;
+                        localStorage.setItem('skhf_shop_list', JSON.stringify(shopList));
+                    }
+                    if (data.profiles && typeof data.profiles === 'object') {
+                        shopProfiles = data.profiles;
+                        localStorage.setItem('skhf_shop_profiles', JSON.stringify(shopProfiles));
+                    }
                     renderShopsUI();
                 }
             }, (err) => console.error("Shops listener error:", err));
@@ -1570,7 +1630,7 @@
                     </div>
                 ` : `
                     <div class="mt-2 pt-2 border-t border-gray-100 flex items-end justify-between">
-                        <span class="font-bold text-emerald-700 text-sm">${formatKHR(p.price)}</span>
+                        <span class="font-bold text-emerald-700 text-sm">${formatKHR(getEffectiveUnitPrice(p, currentUser?.location))}</span>
                         <span class="text-[11px] font-medium ${(p.stock || 0) <= 10 ? 'text-red-500' : 'text-gray-400'}">ស្តុក: ${p.stock || 0}</span>
                     </div>
                 `;
@@ -1627,7 +1687,10 @@
             const { totalAmount } = getCartSummary();
             document.getElementById('modalTotalAmount').textContent = formatKHR(totalAmount);
             const subEl = document.getElementById(`checkout-sub-${productId}`);
-            if (subEl) subEl.textContent = formatKHR(val * (cart[productId] || 0));
+            const uProf = getSelectedShopProfile();
+            const uCur = uProf?.currency || 'KHR';
+            document.getElementById('modalTotalAmount').textContent = formatMoneyByCurrency(totalAmount, uCur);
+            if (subEl) subEl.textContent = formatMoneyByCurrency(val * (cart[productId] || 0), uCur);
             const reasonBox = document.getElementById(`checkout-reason-box-${productId}`);
             if (reasonBox) reasonBox.classList.toggle('hidden', !isChanged);
             updateCartBar();
@@ -1644,6 +1707,132 @@
             cartPriceReasons[productId] = val;
         };
 
+        let draftShopCurrency = 'KHR';
+
+        function getSelectedShopProfile() {
+            if (currentUser?.location !== 'ដឹកឱ្យហាង') return null;
+            const shopName = document.getElementById('checkoutShopSelect')?.value || '';
+            if (!shopName || !shopProfiles[shopName]) return null;
+            return { shopName, ...shopProfiles[shopName] };
+        }
+
+        function formatMoneyByCurrency(amount, currency = 'KHR') {
+            if (currency === 'USD') {
+                const val = Number(amount) || 0;
+                return '$' + (Number.isInteger(val) ? val.toLocaleString('en-US') : val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+            }
+            return formatKHR(amount);
+        }
+
+        window.openShopProfileModal = (shopName) => {
+            const prof = shopProfiles[shopName] || { currency: 'KHR', rate: 4000, customPrices: {} };
+            document.getElementById('shopProfileName').value = shopName;
+            document.getElementById('shopProfileModalTitle').textContent = `កំណត់លក្ខខណ្ឌហាង`;
+            document.getElementById('shopProfileSubtitle').textContent = shopName;
+            selectShopProfileCurrency(prof.currency === 'USD' ? 'USD' : 'KHR');
+            document.getElementById('shopProfileRate').value = prof.rate || 4000;
+
+            const cPrices = prof.customPrices || {};
+            const listEl = document.getElementById('shopProfileProductsList');
+            if (listEl) {
+                listEl.innerHTML = products.map(p => {
+                    const baseWh = (Number(p.wholesalePrice) > 0) ? Number(p.wholesalePrice) : Number(p.price || 0);
+                    const curCustom = cPrices[p.id] !== undefined ? cPrices[p.id] : '';
+                    return `
+                        <div class="flex items-center justify-between gap-2 bg-gray-50 p-2 rounded-xl border border-gray-200 text-xs">
+                            <div class="min-w-0 flex-1">
+                                <p class="font-bold text-gray-800 truncate">${p.name}</p>
+                                <p class="text-[10px] text-gray-500">ដើម (ដុំ/រាយ): ${formatKHR(baseWh)}</p>
+                            </div>
+                            <input type="number" step="any" inputmode="decimal" data-prod-id="${p.id}" value="${curCustom}"
+                                placeholder="${baseWh}"
+                                class="shop-custom-price-inp w-24 px-2 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-bold text-blue-900 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                    `;
+                }).join('');
+            }
+            document.getElementById('shopProfileModal').classList.remove('hidden');
+        };
+
+        window.closeShopProfileModal = () => {
+            document.getElementById('shopProfileModal').classList.add('hidden');
+        };
+
+        window.selectShopProfileCurrency = (cur) => {
+            draftShopCurrency = cur === 'USD' ? 'USD' : 'KHR';
+            const btnKHR = document.getElementById('shopCur-KHR');
+            const btnUSD = document.getElementById('shopCur-USD');
+            const rateGrp = document.getElementById('shopRateGroup');
+            if (btnKHR) {
+                btnKHR.className = draftShopCurrency === 'KHR'
+                    ? 'py-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 text-xs font-bold transition'
+                    : 'py-2 rounded-xl border-2 border-gray-200 bg-white text-gray-700 text-xs font-bold transition';
+            }
+            if (btnUSD) {
+                btnUSD.className = draftShopCurrency === 'USD'
+                    ? 'py-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-800 text-xs font-bold transition'
+                    : 'py-2 rounded-xl border-2 border-gray-200 bg-white text-gray-700 text-xs font-bold transition';
+            }
+            if (rateGrp) rateGrp.classList.toggle('hidden', draftShopCurrency !== 'USD');
+        };
+
+        window.saveShopProfile = async () => {
+            const shopName = document.getElementById('shopProfileName').value;
+            if (!shopName) return;
+            const rate = Number(document.getElementById('shopProfileRate')?.value || 4000) || 4000;
+            const customPrices = {};
+            document.querySelectorAll('.shop-custom-price-inp').forEach(inp => {
+                const pid = inp.getAttribute('data-prod-id');
+                if (pid && inp.value.trim() !== '') {
+                    const num = Number(inp.value);
+                    if (!isNaN(num) && num >= 0) customPrices[pid] = num;
+                }
+            });
+            const updatedProfiles = {
+                ...shopProfiles,
+                [shopName]: {
+                    currency: draftShopCurrency,
+                    rate,
+                    customPrices
+                }
+            };
+            const btn = document.getElementById('btnSaveShopProfile');
+            btn.disabled = true;
+            btn.textContent = "កំពុងរក្សាទុក...";
+            try {
+                await setDoc(doc(db, "settings", "shops"), { list: shopList, profiles: updatedProfiles, updatedAt: Date.now() }, { merge: true });
+                shopProfiles = updatedProfiles;
+                localStorage.setItem('skhf_shop_profiles', JSON.stringify(shopProfiles));
+                renderShopsUI();
+                closeShopProfileModal();
+                showToast(`✅ បានរក្សាទុកលក្ខខណ្ឌហាង "${shopName}"!`);
+            } catch (err) {
+                console.error(err);
+                showToast("មិនអាចរក្សាទុកបានទេ!", true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "រក្សាទុកការកំណត់ហាង";
+            }
+        };
+
+        function getEffectiveUnitPrice(p, loc, shopName = '') {
+            const retail = Number(p?.price || 0);
+            const wholesale = Number(p?.wholesalePrice || 0);
+            if (loc === 'ដឹកឱ្យហាង') {
+                const prof = shopName ? shopProfiles[shopName] : null;
+                if (prof && prof.customPrices && prof.customPrices[p?.id] !== undefined) {
+                    return Number(prof.customPrices[p.id]);
+                }
+                const baseWh = wholesale > 0 ? wholesale : retail;
+                if (prof && prof.currency === 'USD') {
+                    const rate = Number(prof.rate || 4000) || 4000;
+                    return Number((baseWh / rate).toFixed(2));
+                }
+                return baseWh;
+            }
+            return retail;
+        }
+
         function getCartSummary() {
             let totalQty = 0;
             let totalAmount = 0;
@@ -1651,10 +1840,12 @@
             for (const [id, qty] of Object.entries(cart)) {
                 const p = products.find(x => x.id === id);
                 if (p && qty > 0) {
-                    const unitPrice = (cartPrices[id] !== undefined && !isNaN(cartPrices[id])) ? Number(cartPrices[id]) : Number(p.price || 0);
+                    const activeShop = currentUser?.location === 'ដឹកឱ្យហាង' ? (document.getElementById('checkoutShopSelect')?.value || '') : '';
+                    const basePrice = getEffectiveUnitPrice(p, currentUser?.location, activeShop);
+                    const unitPrice = (cartPrices[id] !== undefined && !isNaN(cartPrices[id])) ? Number(cartPrices[id]) : basePrice;
                     totalQty += qty;
                     totalAmount += (unitPrice * qty);
-                    items.push({ id: p.id, name: p.name, price: unitPrice, originalPrice: Number(p.price || 0), priceReason: (unitPrice !== Number(p.price || 0)) ? (cartPriceReasons[id] || '') : '', qty, subtotal: unitPrice * qty });
+                    items.push({ id: p.id, name: p.name, price: unitPrice, originalPrice: basePrice, priceReason: (unitPrice !== basePrice) ? (cartPriceReasons[id] || '') : '', qty, subtotal: unitPrice * qty });
                 }
             }
             return { totalQty, totalAmount, items };
@@ -1787,18 +1978,51 @@
                     ? shopList.map(name => `
                         <span class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-1 rounded-full text-xs font-medium">
                             ${name}
+                            <button onclick="openShopProfileModal('${name.replace(/'/g, "\\'")}')" title="កំណត់រូបិយប័ណ្ណ/តម្លៃហាង" class="text-blue-700 hover:text-emerald-700 text-[11px] leading-none"><i class="fa-solid fa-sliders"></i></button>
                             <button onclick="deleteShopName('${name.replace(/'/g, "\\'")}')" class="text-blue-600 hover:text-red-500 font-bold leading-none ml-0.5">&times;</button>
                         </span>
                     `).join('')
                     : `<span class="text-[11px] text-gray-400">មិនទាន់មានឈ្មោះហាងទេ</span>`;
             }
+            const badge = document.getElementById('checkoutShopCountBadge');
+            if (badge) badge.textContent = `${shopList.length} ហាង`;
+            const searchInp = document.getElementById('checkoutShopSearch');
+            const q = searchInp ? searchInp.value.trim().toLowerCase() : '';
+            const filteredShops = q ? shopList.filter(name => name.toLowerCase().includes(q)) : shopList;
             const sel = document.getElementById('checkoutShopSelect');
             if (sel) {
                 const prev = sel.value;
-                sel.innerHTML = shopList.map(name => `<option value="${name}">${name}</option>`).join('');
-                if (shopList.includes(prev)) sel.value = prev;
+                sel.innerHTML = filteredShops.length
+                    ? filteredShops.map(name => `<option value="${name}">${name}</option>`).join('')
+                    : `<option value="">— រកមិនឃើញ —</option>`;
+                if (filteredShops.includes(prev)) sel.value = prev;
             }
         }
+
+        window.filterCheckoutShops = () => {
+            renderShopsUI();
+        };
+
+        window.bulkImportShops = async () => {
+            const raw = prompt("បញ្ចូលឈ្មោះហាង ឬសាខាច្រើនព្រមគ្នា (ចែកដោយក្បៀស , ឬចុះបន្ទាត់ថ្មី)៖
+ឧ. Lucky #01, Lucky #02, ជីបម៉ុង ២៧១");
+            if (!raw) return;
+            const parts = raw.split(/[,
+]+/).map(s => s.trim()).filter(Boolean);
+            if (!parts.length) return;
+            const merged = Array.from(new Set([...shopList, ...parts]));
+            const addedCount = merged.length - shopList.length;
+            try {
+                await setDoc(doc(db, "settings", "shops"), { list: merged, updatedAt: Date.now() });
+                shopList = merged;
+                localStorage.setItem('skhf_shop_list', JSON.stringify(shopList));
+                renderShopsUI();
+                showToast(`✅ បានបញ្ចូលហាងថ្មី ${addedCount} កន្លែង!`);
+            } catch (err) {
+                console.error(err);
+                showToast("មិនអាចបញ្ចូលបញ្ជីហាងបានទេ!", true);
+            }
+        };
 
         window.addNewShopName = async () => {
             const input = document.getElementById('newShopInput');
@@ -2195,6 +2419,12 @@
         };
 
         // Checkout Modal
+        window.onCheckoutShopChanged = () => {
+            cartPrices = {};
+            cartPriceReasons = {};
+            renderCheckoutItems();
+        };
+
         window.openCheckoutModal = () => {
             const isShopMode = currentUser?.location === 'ដឹកឱ្យហាង';
             const shopGroup = document.getElementById('checkoutShopGroup');
@@ -2204,6 +2434,8 @@
             if (payCredit) payCredit.classList.toggle('hidden', !isShopMode);
             if (payGrid) payGrid.className = isShopMode ? 'grid grid-cols-5 gap-1' : 'grid grid-cols-4 gap-1.5';
             if (!isShopMode && selectedPayment === 'ជំពាក់') selectPayment('សាច់ប្រាក់');
+            cartPrices = {};
+            cartPriceReasons = {};
             renderShopsUI();
             renderCheckoutItems();
             document.getElementById('checkoutModal').classList.remove('hidden');
@@ -2219,7 +2451,10 @@
                 closeCheckoutModal();
                 return;
             }
-            document.getElementById('modalTotalAmount').textContent = formatKHR(totalAmount);
+            const curProf = getSelectedShopProfile();
+            const curCode = curProf?.currency || 'KHR';
+            const curSym = curCode === 'USD' ? '$' : '៛';
+            document.getElementById('modalTotalAmount').textContent = formatMoneyByCurrency(totalAmount, curCode);
             document.getElementById('checkoutItemsList').innerHTML = items.map(item => {
                 const isDiscounted = item.price !== item.originalPrice;
                 return `
@@ -2228,12 +2463,12 @@
                         <p class="font-bold text-xs text-gray-800 truncate">${item.name}</p>
                         <div class="flex items-center gap-1.5 mt-1">
                             <span class="text-[10px] text-gray-500">តម្លៃ/ឯកតា:</span>
-                            <input type="number" inputmode="numeric" value="${item.price}"
+                            <input type="number" step="any" inputmode="decimal" value="${item.price}"
                                 oninput="updateCartItemPrice('${item.id}', this.value)"
                                 class="w-24 px-2 py-1 rounded-lg border ${isDiscounted ? 'border-amber-400 bg-amber-50 text-amber-800' : 'border-gray-300 bg-white text-emerald-700'} text-xs font-bold focus:ring-2 focus:ring-emerald-500 outline-none">
-                            <span class="text-[10px] text-gray-400">៛</span>
+                            <span class="text-[10px] text-gray-400">${curSym}</span>
                         </div>
-                        <p class="text-[10px] text-gray-500 mt-0.5">សរុបមុខនេះ: <strong id="checkout-sub-${item.id}" class="text-emerald-700">${formatKHR(item.subtotal)}</strong>${isDiscounted ? ` <span class="text-amber-600">(ដើម ${formatKHR(item.originalPrice)})</span>` : ''}</p>
+                        <p class="text-[10px] text-gray-500 mt-0.5">សរុបមុខនេះ: <strong id="checkout-sub-${item.id}" class="text-emerald-700">${formatMoneyByCurrency(item.subtotal, curCode)}</strong>${isDiscounted ? ` <span class="text-amber-600">(ដើម ${formatMoneyByCurrency(item.originalPrice, curCode)})</span>` : ''}</p>
                         <div id="checkout-reason-box-${item.id}" class="${isDiscounted ? '' : 'hidden'} mt-1.5 pt-1.5 border-t border-amber-200/70">
                             <p class="text-[10px] font-semibold text-amber-800 mb-1">មូលហេតុកែតម្លៃ (ចុចរើស ឬវាយបន្ថែម)៖</p>
                             <div class="flex flex-wrap gap-1 mb-1">
@@ -2290,6 +2525,7 @@
                 sellerRole: currentUser.role,
                 location: currentUser.location || 'កន្លែងផលិត/ផ្ទះ',
                 shopName: currentUser.location === 'ដឹកឱ្យហាង' ? (document.getElementById('checkoutShopSelect')?.value || '') : '',
+                currency: (currentUser.location === 'ដឹកឱ្យហាង' && shopProfiles[document.getElementById('checkoutShopSelect')?.value || '']?.currency === 'USD') ? 'USD' : 'KHR',
                 paymentStatus: selectedPayment === 'ជំពាក់' ? 'unpaid' : 'paid',
                 dateStr: (() => {
                     const n = new Date();
@@ -2386,7 +2622,7 @@
                         </div>
                         ${voidInfoHtml}
                         <div class="text-xs text-gray-600 space-y-0.5 mb-2 ${isVoided ? 'line-through text-gray-400' : ''}">
-                            ${(s.items || []).map(i => { const disc = (i.originalPrice && Number(i.price) !== Number(i.originalPrice)) ? ` <span class="text-[10px] text-amber-600">(ដើម ${formatKHR(i.originalPrice)}${i.priceReason ? ` • ${i.priceReason}` : ''})</span>` : ''; return `<div class="flex justify-between"><span>${i.name} × ${i.qty}${disc}</span><span>${formatKHR(i.subtotal)}</span></div>`; }).join('')}
+                            ${(s.items || []).map(i => { const disc = (i.originalPrice && Number(i.price) !== Number(i.originalPrice)) ? ` <span class="text-[10px] text-amber-600">(ដើម ${formatMoneyByCurrency(i.originalPrice, s.currency || 'KHR')}${i.priceReason ? ` • ${i.priceReason}` : ''})</span>` : ''; return `<div class="flex justify-between"><span>${i.name} × ${i.qty}${disc}</span><span>${formatMoneyByCurrency(i.subtotal, s.currency || 'KHR')}</span></div>`; }).join('')}
                         </div>
                         <div class="pt-2 border-t border-gray-100 flex justify-between items-center gap-2">
                             <span class="text-[10px] text-gray-400 truncate">${s.txId}</span>
@@ -2399,7 +2635,7 @@
                                 ${currentUser?.role === 'admin' ? `
                                     <button onclick="deleteSale('${s.id}')" title="លុបវិក្កយបត្រដាច់ (Admin Only)" class="w-7 h-7 rounded-lg bg-red-50 text-red-500 flex items-center justify-center text-xs"><i class="fa-solid fa-trash"></i></button>
                                 ` : ''}
-                                <span class="font-bold text-sm ${isVoided ? 'line-through text-red-400' : 'text-emerald-700'}">${formatKHR(s.totalAmount)}</span>
+                                <span class="font-bold text-sm ${isVoided ? 'line-through text-red-400' : 'text-emerald-700'}">${formatMoneyByCurrency(s.totalAmount, s.currency || 'KHR')}</span>
                             </div>
                         </div>
                     </div>
@@ -2726,7 +2962,7 @@
                         <span class="text-[10px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">${p.category || 'ផ្សេងៗ'}</span>
                         <h4 class="font-bold text-sm text-gray-800 mt-0.5 truncate">${p.name}</h4>
                         <div class="flex items-center gap-3 mt-0.5 text-xs">
-                            <span class="font-bold text-emerald-700">${formatKHR(p.price)}</span>
+                            <span class="font-bold text-emerald-700">រាយ: ${formatKHR(p.price)}</span>${p.wholesalePrice ? `<span class="font-bold text-blue-700">ដុំ: ${formatKHR(p.wholesalePrice)}</span>` : ``}
                             <span class="text-gray-500">ស្តុក: <strong class="${(p.stock || 0) <= 10 ? 'text-red-500' : 'text-gray-800'}">${p.stock || 0}</strong></span>
                         </div>
                     </div>
@@ -2772,6 +3008,7 @@
                 document.getElementById('prodName').value = p.name || '';
                 document.getElementById('prodCategory').value = categories.includes(p.category) ? p.category : categories[0];
                 document.getElementById('prodPrice').value = p.price || '';
+                document.getElementById('prodWholesalePrice').value = p.wholesalePrice || '';
                 document.getElementById('prodStock').value = p.stock ?? '';
                 currentProductImage = p.image || '';
                 updateImagePreview(currentProductImage);
@@ -2780,6 +3017,7 @@
                 document.getElementById('prodName').value = '';
                 document.getElementById('prodCategory').value = categories[0] || '';
                 document.getElementById('prodPrice').value = '';
+                document.getElementById('prodWholesalePrice').value = '';
                 document.getElementById('prodStock').value = '';
                 currentProductImage = '';
                 updateImagePreview('');
@@ -2796,6 +3034,7 @@
             const name = document.getElementById('prodName').value.trim();
             const category = document.getElementById('prodCategory').value;
             const price = Number(document.getElementById('prodPrice').value);
+            const wholesalePrice = Number(document.getElementById('prodWholesalePrice')?.value || 0);
             const stock = Number(document.getElementById('prodStock').value);
 
             if (!name || isNaN(price) || price <= 0 || isNaN(stock) || stock < 0) {
@@ -2812,6 +3051,7 @@
                     name, 
                     category, 
                     price, 
+                    wholesalePrice: (!isNaN(wholesalePrice) && wholesalePrice > 0) ? wholesalePrice : 0,
                     stock, 
                     image: currentProductImage || '',
                     updatedAt: Date.now() 
