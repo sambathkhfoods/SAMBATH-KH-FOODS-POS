@@ -2004,8 +2004,7 @@
         };
 
         window.bulkImportShops = async () => {
-            const raw = prompt("បញ្ចូលឈ្មោះហាង ឬសាខាច្រើនព្រមគ្នា (ចែកដោយក្បៀស , ឬចុះបន្ទាត់ថ្មី)៖
-ឧ. Lucky #01, Lucky #02, ជីបម៉ុង ២៧១");
+            const raw = prompt("បញ្ចូលឈ្មោះហាង ឬសាខាច្រើនព្រមគ្នា (ចែកដោយក្បៀស , ឬចុះបន្ទាត់ថ្មី)៖\nឧ. Lucky #01, Lucky #02, ជីបម៉ុង ២៧១");
             if (!raw) return;
             const parts = raw.split(/[,
 ]+/).map(s => s.trim()).filter(Boolean);
