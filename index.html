@@ -670,6 +670,12 @@
             <input type="hidden" id="stockLogType" value="production">
             <input type="hidden" id="stockLogProduct" value="">
             <div class="space-y-3 overflow-y-auto flex-1 pr-0.5">
+                <div class="flex items-center justify-between gap-2 bg-gray-50 px-3 py-2 rounded-xl border border-gray-200">
+                    <label for="stockLogDate" class="text-xs font-medium text-gray-700 whitespace-nowrap">
+                        <i class="fa-regular fa-calendar mr-1 text-emerald-600"></i> ថ្ងៃខែឆ្នាំកត់ត្រា៖
+                    </label>
+                    <input type="date" id="stockLogDate" class="px-2.5 py-1 rounded-lg border border-gray-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="block text-xs font-medium text-gray-600">១. ចុចរើសផលិតផល *</label>
@@ -1564,6 +1570,12 @@
             }
             stockLogQueue = [];
             renderStockLogQueue();
+            const dateInput = document.getElementById('stockLogDate');
+            if (dateInput) {
+                const now = new Date();
+                const pad = (n) => String(n).padStart(2, '0');
+                dateInput.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            }
             document.getElementById('stockLogProduct').value = '';
             const lbl = document.getElementById('stockLogSelectedLabel');
             if (lbl) lbl.textContent = 'មិនទាន់រើស';
@@ -1703,6 +1715,12 @@
         window.clearStockLogQueue = () => {
             stockLogQueue = [];
             renderStockLogQueue();
+            const dateInput = document.getElementById('stockLogDate');
+            if (dateInput) {
+                const now = new Date();
+                const pad = (n) => String(n).padStart(2, '0');
+                dateInput.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            }
         };
 
         window.saveStockLog = async () => {
@@ -1730,7 +1748,10 @@
             const btn = document.getElementById('btnSaveStockLog');
             btn.disabled = true;
             const nowMs = Date.now();
-            const dateStr = new Date().toISOString().split('T')[0];
+            const nowDateObj = new Date();
+            const pad2 = (n) => String(n).padStart(2, '0');
+            const todayLocal = `${nowDateObj.getFullYear()}-${pad2(nowDateObj.getMonth() + 1)}-${pad2(nowDateObj.getDate())}`;
+            const dateStr = document.getElementById('stockLogDate')?.value || todayLocal;
             const byName = currentUser?.name || 'Admin';
 
             // Track stock changes cumulatively per product
