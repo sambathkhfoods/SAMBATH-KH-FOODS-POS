@@ -162,14 +162,17 @@
                 <button onclick="filterCategory('ទាំងអស់')" class="cat-pill cat-pill-active px-3 py-1 rounded-full text-xs font-medium border border-gray-300 whitespace-nowrap transition">ទាំងអស់</button>
             </div>
 
-            <!-- Staff Quick Stock Actions (Transfer to Expo & Damaged/Return) -->
+            <!-- Staff Quick Stock Actions (Production / Transfer to Expo / Damaged/Return) -->
             <div id="staffStockQuickBar" class="bg-emerald-50/70 px-3 py-1.5 border-b border-emerald-100 flex items-center justify-between gap-2 shrink-0">
-                <span class="text-[11px] font-medium text-emerald-900"><i class="fa-solid fa-boxes-packing mr-1"></i> កត់ស្តុករហ័ស៖</span>
-                <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="openStockLogModal('transfer')" class="bg-purple-600 hover:bg-purple-700 active:scale-95 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1 transition">
+                <span class="text-[11px] font-medium text-emerald-900 shrink-0"><i class="fa-solid fa-boxes-packing mr-1"></i> កត់ស្តុក៖</span>
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <button type="button" onclick="openStockLogModal('production')" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1 whitespace-nowrap transition">
+                        <i class="fa-solid fa-industry"></i> ផលិតចូល
+                    </button>
+                    <button type="button" onclick="openStockLogModal('transfer')" class="bg-purple-600 hover:bg-purple-700 active:scale-95 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1 whitespace-nowrap transition">
                         <i class="fa-solid fa-truck-ramp-box"></i> ផ្ទេរពិព័រណ៍
                     </button>
-                    <button type="button" onclick="openStockLogModal('damaged')" class="bg-red-600 hover:bg-red-700 active:scale-95 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1 transition">
+                    <button type="button" onclick="openStockLogModal('damaged')" class="bg-red-600 hover:bg-red-700 active:scale-95 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1 whitespace-nowrap transition">
                         <i class="fa-solid fa-heart-crack"></i> ខូច / ប្តូរ
                     </button>
                 </div>
@@ -450,7 +453,7 @@
                 <div id="dashStaffList" class="space-y-2 text-xs"></div>
             </div>
 
-            <!-- Daily Stock Logs (Production / Transfer / Damaged) -->
+            <!-- Daily Stock Logs (Production / Transfer / Damaged) with Date/Month Summary -->
             <div class="bg-white rounded-2xl p-4 shadow-sm">
                 <div class="flex items-center justify-between gap-2 mb-2.5">
                     <h3 class="font-bold text-sm text-gray-800 flex items-center gap-2">
@@ -458,11 +461,19 @@
                     </h3>
                     <span id="dashStockLogCount" class="text-[10px] font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">0</span>
                 </div>
-                <div class="flex gap-1.5 overflow-x-auto no-scrollbar mb-3">
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar mb-2.5">
                     <button type="button" onclick="setDashStockLogFilter('all')" id="logFilter-all" class="log-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white whitespace-nowrap transition">ទាំងអស់</button>
                     <button type="button" onclick="setDashStockLogFilter('production')" id="logFilter-production" class="log-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap transition">🏭 ផលិត</button>
                     <button type="button" onclick="setDashStockLogFilter('transfer')" id="logFilter-transfer" class="log-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap transition">🚚 ផ្ទេរ</button>
                     <button type="button" onclick="setDashStockLogFilter('damaged')" id="logFilter-damaged" class="log-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap transition">💔 ខូច</button>
+                </div>
+                <!-- Summary by Product for Selected Period (Day/Month/Year from top picker) -->
+                <div id="dashStockLogSummary" class="hidden mb-3 bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 text-xs">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span id="dashStockLogSummaryTitle" class="font-bold text-emerald-900 text-[11px]">សរុបតាមផលិតផល</span>
+                        <span id="dashStockLogSummaryTotal" class="font-bold text-emerald-700 text-[11px]">0</span>
+                    </div>
+                    <div id="dashStockLogSummaryItems" class="space-y-1 max-h-40 overflow-y-auto"></div>
                 </div>
                 <div id="dashStockLogList" class="space-y-2 text-xs max-h-96 overflow-y-auto pr-0.5"></div>
             </div>
@@ -1352,7 +1363,7 @@
             }, (err) => console.error("Shops listener error:", err));
 
             // Stock Logs Listener
-            const stockLogsQuery = query(collection(db, "stockLogs"), orderBy("localTime", "desc"), limit(100));
+            const stockLogsQuery = query(collection(db, "stockLogs"), orderBy("localTime", "desc"), limit(500));
             onSnapshot(stockLogsQuery, (snapshot) => {
                 stockLogs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 if (currentUser?.role === 'admin') renderDashboard();
@@ -1537,10 +1548,7 @@
 
         // Stock Log Modal (Production / Transfer / Damaged)
         window.openStockLogModal = (type) => {
-            if (type === 'production' && currentUser?.role !== 'admin') {
-                showToast("សិទ្ធិនេះសម្រាប់តែ Admin / CEO ប៉ុណ្ណោះ!", true);
-                return;
-            }
+            // Production logging is now enabled for both staff and admin for real-time stock updates & batch traceability
             document.getElementById('stockLogType').value = type;
             const titleEl = document.getElementById('stockLogModalTitle');
             const btn = document.getElementById('btnSaveStockLog');
@@ -2496,14 +2504,50 @@
                 dashOverdueBadge.classList.toggle('hidden', overdueCount === 0);
             }
 
-            // Daily Stock Logs (with Staff Name, Time, Reason/Note, and Filter)
+            // Daily Stock Logs (Filtered by top Day/Month/Year picker + Type + Product)
             const logListEl = document.getElementById('dashStockLogList');
             const logCountEl = document.getElementById('dashStockLogCount');
+            const logSummaryBox = document.getElementById('dashStockLogSummary');
+            const logSummaryTitle = document.getElementById('dashStockLogSummaryTitle');
+            const logSummaryTotal = document.getElementById('dashStockLogSummaryTotal');
+            const logSummaryItems = document.getElementById('dashStockLogSummaryItems');
+
             if (logListEl) {
-                const filteredLogs = dashStockLogFilter === 'all'
-                    ? stockLogs
-                    : stockLogs.filter(l => l.type === dashStockLogFilter);
-                const recentLogs = filteredLogs.slice(0, 50);
+                const filteredLogs = stockLogs.filter(l => {
+                    if (curPrefix && !(l.dateStr || '').startsWith(curPrefix)) return false;
+                    if (dashStockLogFilter !== 'all' && l.type !== dashStockLogFilter) return false;
+                    if (prodFilter !== 'ទាំងអស់' && l.productId !== prodFilter) return false;
+                    if (catFilter !== 'ទាំងអស់') {
+                        const cat = getCategoryForProduct(l.productId, l.productName);
+                        if (cat !== catFilter) return false;
+                    }
+                    return true;
+                });
+
+                // Build summary by product for the selected period
+                if (logSummaryBox && logSummaryItems && logSummaryTitle && logSummaryTotal) {
+                    const summaryMap = {};
+                    let grandTotalQty = 0;
+                    filteredLogs.forEach(l => {
+                        const key = l.productName || 'ផ្សេងៗ';
+                        const q = Number(l.qty) || 0;
+                        summaryMap[key] = (summaryMap[key] || 0) + q;
+                        grandTotalQty += q;
+                    });
+                    const summaryEntries = Object.entries(summaryMap).sort((a, b) => b[1] - a[1]);
+                    const typeName = dashStockLogFilter === 'production' ? 'ផលិតបាន' : (dashStockLogFilter === 'transfer' ? 'ផ្ទេរទៅពិព័រណ៍' : (dashStockLogFilter === 'damaged' ? 'ខូច/ប្តូរ' : 'ចលនាស្តុក'));
+                    logSummaryTitle.textContent = `សរុប${typeName} (${label})`;
+                    logSummaryTotal.textContent = `សរុប ${grandTotalQty}`;
+                    logSummaryBox.classList.toggle('hidden', summaryEntries.length === 0);
+                    logSummaryItems.innerHTML = summaryEntries.map(([pName, q]) => `
+                        <div class="flex justify-between items-center py-0.5 border-b border-emerald-100/80 last:border-0 text-[11px]">
+                            <span class="text-gray-800 truncate pr-2">${pName}</span>
+                            <span class="font-bold text-emerald-700 shrink-0">${q}</span>
+                        </div>
+                    `).join('');
+                }
+
+                const recentLogs = filteredLogs.slice(0, 100);
                 if (logCountEl) logCountEl.textContent = `${filteredLogs.length} ប្រតិបត្តិការ`;
                 logListEl.innerHTML = recentLogs.length
                     ? recentLogs.map(l => {
@@ -2539,7 +2583,7 @@
                             </div>
                         </div>`;
                     }).join('')
-                    : `<p class="text-gray-400 text-center py-3">មិនទាន់មានកំណត់ត្រាចលនាស្តុកទេ</p>`;
+                    : `<p class="text-gray-400 text-center py-3">គ្មានកំណត់ត្រាចលនាស្តុកក្នុង${label}ទេ</p>`;
             }
 
             // Low Stock Alert
