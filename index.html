@@ -668,8 +668,8 @@
     </div>
 
     <!-- Stock Log Modal (Production / Transfer / Damaged) - Multi-item Batch -->
-    <div id="stockLogModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center pb-14 sm:pb-0">
-        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] flex flex-col">
+    <div id="stockLogModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center pb-14 sm:pb-0 sm:p-4">
+        <div class="bg-white w-full max-w-md sm:max-w-2xl md:max-w-3xl rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] sm:max-h-[94vh] flex flex-col">
             <div class="flex items-center justify-between mb-3 pb-2 border-b shrink-0">
                 <h3 id="stockLogModalTitle" class="font-bold text-base text-gray-800">កត់ត្រាចលនាស្តុក</h3>
                 <button onclick="closeStockLogModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center">
@@ -712,7 +712,7 @@
                         <label class="block text-xs font-medium text-gray-600">១. ចុចរើសផលិតផល *</label>
                         <span id="stockLogSelectedLabel" class="text-[11px] font-bold text-emerald-700 truncate max-w-[170px]">មិនទាន់រើស</span>
                     </div>
-                    <div id="stockLogProductGrid" class="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto p-1 bg-gray-50 rounded-2xl border border-gray-200"></div>
+                    <div id="stockLogProductGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5 max-h-64 sm:max-h-80 overflow-y-auto p-2 bg-gray-50 rounded-2xl border border-gray-200"></div>
                 </div>
                 <div class="flex items-end gap-2">
                     <div class="flex-1">
@@ -736,7 +736,7 @@
                         </span>
                         <button type="button" onclick="clearStockLogQueue()" class="text-[10px] font-bold text-red-500 hover:underline">លុបទាំងអស់</button>
                     </div>
-                    <div id="stockLogQueueList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+                    <div id="stockLogQueueList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
                 </div>
             </div>
             <button onclick="saveStockLog()" id="btnSaveStockLog" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-md mt-3 shrink-0 transition">
@@ -1694,8 +1694,8 @@
                             ${imgHtml}
                             ${isSelected ? `<span class="absolute top-1 right-1 bg-emerald-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-[10px] shadow"><i class="fa-solid fa-check"></i></span>` : ''}
                         </div>
-                        <span class="text-[10px] font-bold text-gray-800 leading-tight line-clamp-2">${p.name}</span>
-                        <span class="text-[9px] font-semibold ${(p.stock || 0) <= 0 ? 'text-red-500' : 'text-gray-500'}">ស្តុក: ${p.stock || 0}</span>
+                        <span class="text-[11px] sm:text-xs font-bold text-gray-800 leading-tight line-clamp-2">${p.name}</span>
+                        <span class="text-[10px] sm:text-[11px] font-semibold ${(p.stock || 0) <= 0 ? 'text-red-500' : 'text-gray-500'}">ស្តុក: ${p.stock || 0}</span>
                     </button>
                 `;
             }).join('');
