@@ -407,7 +407,7 @@
             </div>
 
             <!-- Payment Method Breakdown -->
-            <div class="grid grid-cols-3 gap-2">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <div class="bg-white p-3 rounded-2xl shadow-sm border-l-4 border-emerald-500">
                     <p class="text-[11px] text-gray-500 font-medium">💵 សាច់ប្រាក់</p>
                     <p id="dashCashTotal" class="text-sm font-bold text-gray-800 mt-1">0 ៛</p>
@@ -419,6 +419,10 @@
                 <div class="bg-white p-3 rounded-2xl shadow-sm border-l-4 border-amber-500">
                     <p class="text-[11px] text-gray-500 font-medium">🟡 ទាន់ចិត្ត</p>
                     <p id="dashToanChetTotal" class="text-sm font-bold text-gray-800 mt-1">0 ៛</p>
+                </div>
+                <div class="bg-white p-3 rounded-2xl shadow-sm border-l-4 border-orange-500">
+                    <p class="text-[11px] text-gray-500 font-medium">🟠 LOLC</p>
+                    <p id="dashLolcTotal" class="text-sm font-bold text-gray-800 mt-1">0 ៛</p>
                 </div>
             </div>
 
@@ -521,6 +525,10 @@
                     <button onclick="selectPayment('ទាន់ចិត្ត')" id="pay-toanchet" class="pay-btn border-2 border-gray-200 bg-white text-gray-600 rounded-xl py-2.5 px-1 flex flex-col items-center gap-1 text-[11px] font-bold transition">
                         <span class="text-base">🟡</span>
                         <span>ទាន់ចិត្ត</span>
+                    </button>
+                    <button onclick="selectPayment('LOLC')" id="pay-lolc" class="pay-btn border-2 border-gray-200 bg-white text-gray-600 rounded-xl py-2.5 px-1 flex flex-col items-center gap-1 text-[11px] font-bold transition">
+                        <span class="text-base">🟠</span>
+                        <span>LOLC</span>
                     </button>
                     <button onclick="selectPayment('ជំពាក់')" id="pay-credit" class="hidden pay-btn border-2 border-gray-200 bg-white text-gray-600 rounded-xl py-2.5 px-1 flex flex-col items-center gap-1 text-[10px] font-bold transition">
                         <span class="text-base">⏳</span>
@@ -642,6 +650,7 @@
                         <option value="សាច់ប្រាក់">💵 សាច់ប្រាក់</option>
                         <option value="ABA">🔵 ABA</option>
                         <option value="ទាន់ចិត្ត">🟡 ទាន់ចិត្ត</option>
+                        <option value="LOLC">🟠 LOLC</option>
                     </select>
                 </div>
                 <div>
@@ -1823,9 +1832,9 @@
 
         // Mark credit sale as paid
         window.markSalePaid = async (saleId) => {
-            const method = prompt("ជ្រើសរើសវិធីទូទាត់ដែលហាងបានសង៖\nវាយ: ABA, ទាន់ចិត្ត, ឬ សាច់ប្រាក់", "ABA");
+            const method = prompt("ជ្រើសរើសវិធីទូទាត់ដែលហាងបានសង៖\nវាយ: ABA, ទាន់ចិត្ត, LOLC, ឬ សាច់ប្រាក់", "ABA");
             if (!method) return;
-            const clean = ['ABA', 'ទាន់ចិត្ត', 'សាច់ប្រាក់'].includes(method.trim()) ? method.trim() : 'សាច់ប្រាក់';
+            const clean = ['ABA', 'ទាន់ចិត្ត', 'LOLC', 'សាច់ប្រាក់'].includes(method.trim()) ? method.trim() : 'សាច់ប្រាក់';
             try {
                 await updateDoc(doc(db, "sales", saleId), {
                     paymentMethod: clean,
@@ -1847,7 +1856,7 @@
             const payGrid = document.getElementById('paymentGrid');
             if (shopGroup) shopGroup.classList.toggle('hidden', !isShopMode);
             if (payCredit) payCredit.classList.toggle('hidden', !isShopMode);
-            if (payGrid) payGrid.className = isShopMode ? 'grid grid-cols-4 gap-1.5' : 'grid grid-cols-3 gap-2';
+            if (payGrid) payGrid.className = isShopMode ? 'grid grid-cols-5 gap-1' : 'grid grid-cols-4 gap-1.5';
             if (!isShopMode && selectedPayment === 'ជំពាក់') selectPayment('សាច់ប្រាក់');
             renderShopsUI();
             renderCheckoutItems();
@@ -1882,7 +1891,7 @@
 
         window.selectPayment = (method) => {
             selectedPayment = method;
-            const map = { 'សាច់ប្រាក់': 'pay-cash', 'ABA': 'pay-aba', 'ទាន់ចិត្ត': 'pay-toanchet', 'ជំពាក់': 'pay-credit' };
+            const map = { 'សាច់ប្រាក់': 'pay-cash', 'ABA': 'pay-aba', 'ទាន់ចិត្ត': 'pay-toanchet', 'LOLC': 'pay-lolc', 'ជំពាក់': 'pay-credit' };
             document.querySelectorAll('.pay-btn').forEach(btn => {
                 btn.className = "pay-btn border-2 border-gray-200 bg-white text-gray-600 rounded-xl py-2.5 px-1 flex flex-col items-center gap-1 text-[11px] font-bold transition";
             });
@@ -1890,6 +1899,7 @@
             if (method === 'សាច់ប្រាក់' && active) active.className = "pay-btn border-2 border-emerald-600 bg-emerald-50 text-emerald-800 rounded-xl py-2.5 px-1 flex flex-col items-center gap-1 text-[11px] font-bold transition";
             if (method === 'ABA' && active) active.className = "pay-btn border-2 border-blue-600 bg-blue-50 text-blue-800 rounded-xl py-2.5 px-1 flex flex-col items-center gap-1 text-[11px] font-bold transition";
             if (method === 'ទាន់ចិត្ត' && active) active.className = "pay-btn border-2 border-amber-500 bg-amber-50 text-amber-800 rounded-xl py-2.5 px-1 flex flex-col items-center gap-1 text-[11px] font-bold transition";
+            if (method === 'LOLC' && active) active.className = "pay-btn border-2 border-orange-500 bg-orange-50 text-orange-800 rounded-xl py-2.5 px-1 flex flex-col items-center gap-1 text-[11px] font-bold transition";
             if (method === 'ជំពាក់' && active) active.className = "pay-btn border-2 border-red-500 bg-red-50 text-red-700 rounded-xl py-2.5 px-1 flex flex-col items-center gap-1 text-[11px] font-bold transition";
         };
 
@@ -1978,7 +1988,7 @@
             list.innerHTML = visibleSales.map(s => {
                 const time = s.localTime ? new Date(s.localTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
                 const isUnpaid = s.paymentMethod === 'ជំពាក់' || s.paymentStatus === 'unpaid';
-                const badgeColor = isUnpaid ? 'bg-red-100 text-red-700' : (s.paymentMethod === 'ABA' ? 'bg-blue-100 text-blue-700' : (s.paymentMethod === 'ទាន់ចិត្ត' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'));
+                const badgeColor = isUnpaid ? 'bg-red-100 text-red-700' : (s.paymentMethod === 'ABA' ? 'bg-blue-100 text-blue-700' : (s.paymentMethod === 'ទាន់ចិត្ត' ? 'bg-amber-100 text-amber-700' : (s.paymentMethod === 'LOLC' ? 'bg-orange-100 text-orange-700' : 'bg-emerald-100 text-emerald-700')));
                 const locLabel = s.location === 'ពិព័រណ៍' ? '🎪 ពិព័រណ៍' : (s.location === 'ដឹកឱ្យហាង' ? `🚚 ${s.shopName || 'ដឹកឱ្យហាង'}` : '🏠 ផ្ទះ');
                 return `
                     <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${isUnpaid ? 'border-red-200 bg-red-50/20' : 'border-gray-100'}">
@@ -2404,7 +2414,7 @@
             document.getElementById('dashPeriodLabel').textContent = `ទិន្នន័យ${label} • ធៀប${prevName}`;
 
             const filterSaleItems = (saleList, prefix) => {
-                let totalSales = 0, totalItems = 0, cash = 0, aba = 0, toanchet = 0, homeTotal = 0, expoTotal = 0;
+                let totalSales = 0, totalItems = 0, cash = 0, aba = 0, toanchet = 0, lolc = 0, homeTotal = 0, expoTotal = 0;
                 const orderIds = new Set();
                 const byStaff = {};
                 const byProduct = {};
@@ -2440,6 +2450,7 @@
 
                         if (s.paymentMethod === 'ABA') aba += amtUse;
                         else if (s.paymentMethod === 'ទាន់ចិត្ត') toanchet += amtUse;
+                        else if (s.paymentMethod === 'LOLC') lolc += amtUse;
                         else cash += amtUse;
 
                         if (s.location === 'ពិព័រណ៍') expoTotal += amtUse;
@@ -2449,7 +2460,7 @@
                     }
                 });
 
-                return { totalSales, totalOrders: orderIds.size, totalItems, cash, aba, toanchet, homeTotal, expoTotal, byStaff, byProduct, byCategory };
+                return { totalSales, totalOrders: orderIds.size, totalItems, cash, aba, toanchet, lolc, homeTotal, expoTotal, byStaff, byProduct, byCategory };
             };
 
             const cur = filterSaleItems(sales, curPrefix);
@@ -2461,6 +2472,8 @@
             document.getElementById('dashCashTotal').textContent = formatKHR(cur.cash);
             document.getElementById('dashAbaTotal').textContent = formatKHR(cur.aba);
             document.getElementById('dashToanChetTotal').textContent = formatKHR(cur.toanchet);
+            const dashLolcEl = document.getElementById('dashLolcTotal');
+            if (dashLolcEl) dashLolcEl.textContent = formatKHR(cur.lolc);
             document.getElementById('dashHomeTotal').textContent = formatKHR(cur.homeTotal);
             document.getElementById('dashExpoTotal').textContent = formatKHR(cur.expoTotal);
 
