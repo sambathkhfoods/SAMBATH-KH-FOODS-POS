@@ -552,11 +552,15 @@
     <!-- Checkout Modal -->
     <div id="checkoutModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center pb-14 sm:pb-0">
         <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between mb-3 pb-2 border-b">
-                <h3 class="font-bold text-base text-gray-800">បញ្ជាក់ការលក់ និងទូទាត់</h3>
-                <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+            <div class="flex items-center justify-between mb-2.5 pb-2 border-b gap-2">
+                <h3 class="font-bold text-base text-gray-800 shrink-0">បញ្ជាក់ការលក់ និងទូទាត់</h3>
+                <div class="flex items-center gap-1.5">
+                    <label for="checkoutSaleDate" class="text-[10px] font-semibold text-gray-600">ថ្ងៃលក់:</label>
+                    <input type="date" id="checkoutSaleDate" class="px-2 py-1 rounded-lg border border-gray-300 bg-gray-50 text-[11px] font-bold text-gray-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
             </div>
 
             <div class="mb-2.5 bg-emerald-50/70 border border-emerald-200 rounded-2xl p-2.5">
@@ -699,17 +703,32 @@
                             <button type="button" onclick="selectShopProfileCurrency('USD')" id="shopCur-USD" class="py-2 rounded-xl border-2 border-gray-200 bg-white text-gray-700 text-xs font-bold transition">🇺🇸 ដុល្លារ ($)</button>
                         </div>
                     </div>
-                    <div id="shopRateGroup" class="hidden space-y-1.5">
+                    <div id="shopRateGroup" class="hidden space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <label class="block text-xs font-medium text-gray-700">អត្រាប្តូរប្រាក់ (១$ = ប៉ុន្មានរៀល)</label>
                             <button type="button" onclick="syncNbcRate(true)" id="btnSyncNbcRate" class="bg-white hover:bg-blue-100 text-blue-700 border border-blue-200 text-[10px] font-bold px-2 py-1 rounded-lg flex items-center gap-1 transition">
                                 <i class="fa-solid fa-rotate"></i> ទាញ NBC
                             </button>
                         </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <div>
+                                <span class="block text-[10px] text-gray-500 mb-0.5">ថ្ងៃធ្វើការ / កាលបរិច្ឆេទ</span>
+                                <input type="date" id="nbcRateDateInput" onchange="onNbcRateDateChanged()" class="w-full px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-[11px] font-semibold focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <span class="block text-[10px] text-gray-500 mb-0.5">រើសពីថ្ងៃធ្វើការដែលធ្លាប់កត់</span>
+                                <select id="nbcRateHistorySelect" onchange="onSelectSavedWorkingDayRate(this.value)" class="w-full px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-[11px] font-semibold focus:ring-2 focus:ring-blue-500 outline-none">
+                                    <option value="">— ជ្រើសថ្ងៃធ្វើការ —</option>
+                                </select>
+                            </div>
+                        </div>
                         <input type="number" id="shopProfileRate" inputmode="numeric" value="4000" placeholder="4000" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-xs font-bold focus:ring-2 focus:ring-blue-500 outline-none">
-                        <div class="flex items-center justify-between text-[10px] text-gray-500 px-0.5">
-                            <span id="nbcRateStatus">ប្រភព៖ ធនាគារជាតិ (NBC) / កំណត់ដោយដៃ</span>
-                            <button type="button" onclick="useDefaultFixedRate4000()" class="text-blue-700 font-semibold hover:underline">ប្រើ 4,000 ៛</button>
+                        <div class="flex items-center justify-between gap-2 text-[10px] text-gray-500 px-0.5">
+                            <span id="nbcRateStatus" class="truncate">ប្រភព៖ ធនាគារជាតិ (NBC) / ថ្ងៃធ្វើការ</span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" onclick="applyLatestWorkingDayRate()" class="text-emerald-700 font-semibold hover:underline">ថ្ងៃចុងក្រោយ</button>
+                                <button type="button" onclick="useDefaultFixedRate4000()" class="text-blue-700 font-semibold hover:underline">4,000 ៛</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1570,6 +1589,12 @@
                         localStorage.setItem('skhf_nbc_rate', String(nbcDailyRate));
                         localStorage.setItem('skhf_nbc_rate_date', nbcRateDate);
                     }
+                    if (rData.workingDayRates && typeof rData.workingDayRates === 'object') {
+                        nbcWorkingDayRates = { ...nbcWorkingDayRates, ...rData.workingDayRates };
+                        localStorage.setItem('skhf_nbc_working_rates', JSON.stringify(nbcWorkingDayRates));
+                        const curD = document.getElementById('nbcRateDateInput')?.value || '';
+                        renderWorkingDayRateDropdown(curD);
+                    }
                 }
             }, (err) => console.error("Exchange rate listener error:", err));
 
@@ -1743,11 +1768,97 @@
 
         let nbcDailyRate = Number(localStorage.getItem('skhf_nbc_rate') || 0) || 0;
         let nbcRateDate = localStorage.getItem('skhf_nbc_rate_date') || '';
+        let nbcWorkingDayRates = JSON.parse(localStorage.getItem('skhf_nbc_working_rates') || '{}');
+
+        function toLocalIsoDate(dObj) {
+            const p = (n) => String(n).padStart(2, '0');
+            return `${dObj.getFullYear()}-${p(dObj.getMonth() + 1)}-${p(dObj.getDate())}`;
+        }
+
+        function getLatestWorkingDayStr(fromDateStr = '') {
+            let dt = new Date();
+            if (fromDateStr && /^\d{4}-\d{2}-\d{2}$/.test(fromDateStr)) {
+                const [yy, mm, dd] = fromDateStr.split('-').map(Number);
+                dt = new Date(yy, mm - 1, dd);
+            }
+            while (dt.getDay() === 0 || dt.getDay() === 6) {
+                dt.setDate(dt.getDate() - 1);
+            }
+            return toLocalIsoDate(dt);
+        }
+
+        function recordWorkingDayRate(dateStr, rateVal) {
+            const cleanDate = dateStr || getLatestWorkingDayStr();
+            const numRate = Number(rateVal);
+            if (!cleanDate || isNaN(numRate) || numRate <= 0) return;
+            nbcWorkingDayRates = {
+                ...nbcWorkingDayRates,
+                [cleanDate]: Math.round(numRate * 100) / 100
+            };
+            localStorage.setItem('skhf_nbc_working_rates', JSON.stringify(nbcWorkingDayRates));
+            renderWorkingDayRateDropdown(cleanDate);
+        }
+
+        function renderWorkingDayRateDropdown(selectedDate = '') {
+            const sel = document.getElementById('nbcRateHistorySelect');
+            if (!sel) return;
+            const entries = Object.entries(nbcWorkingDayRates).sort((a, b) => b[0].localeCompare(a[0]));
+            sel.innerHTML = `<option value="">— ជ្រើសថ្ងៃធ្វើការ —</option>` +
+                entries.map(([dStr, rVal]) => `<option value="${dStr}">${dStr} (${Number(rVal).toLocaleString('en-US')} ៛)</option>`).join('');
+            if (selectedDate && nbcWorkingDayRates[selectedDate] !== undefined) {
+                sel.value = selectedDate;
+            }
+        }
 
         function updateNbcRateStatusText(msg) {
             const el = document.getElementById('nbcRateStatus');
             if (el) el.textContent = msg;
         }
+
+        window.onNbcRateDateChanged = () => {
+            const dateInp = document.getElementById('nbcRateDateInput');
+            const rateInp = document.getElementById('shopProfileRate');
+            if (!dateInp) return;
+            const chosen = dateInp.value;
+            if (!chosen) return;
+            const dt = new Date(chosen + 'T00:00:00');
+            const isWeekend = dt.getDay() === 0 || dt.getDay() === 6;
+            const effectiveWorkDate = getLatestWorkingDayStr(chosen);
+            if (nbcWorkingDayRates[chosen] !== undefined) {
+                if (rateInp) rateInp.value = String(nbcWorkingDayRates[chosen]);
+                updateNbcRateStatusText(`ថ្ងៃ ${chosen}: ${Number(nbcWorkingDayRates[chosen]).toLocaleString('en-US')} ៛/$`);
+            } else if (isWeekend && nbcWorkingDayRates[effectiveWorkDate] !== undefined) {
+                if (rateInp) rateInp.value = String(nbcWorkingDayRates[effectiveWorkDate]);
+                updateNbcRateStatusText(`ថ្ងៃសម្រាក → ថ្ងៃធ្វើការ ${effectiveWorkDate}: ${Number(nbcWorkingDayRates[effectiveWorkDate]).toLocaleString('en-US')} ៛/$`);
+            } else {
+                updateNbcRateStatusText(`កំណត់អត្រាសម្រាប់ថ្ងៃ ${chosen} (វាយ ឬចុច «ទាញ NBC»)`);
+            }
+            renderWorkingDayRateDropdown(chosen);
+        };
+
+        window.onSelectSavedWorkingDayRate = (dateStr) => {
+            if (!dateStr || nbcWorkingDayRates[dateStr] === undefined) return;
+            const dateInp = document.getElementById('nbcRateDateInput');
+            const rateInp = document.getElementById('shopProfileRate');
+            if (dateInp) dateInp.value = dateStr;
+            if (rateInp) rateInp.value = String(nbcWorkingDayRates[dateStr]);
+            updateNbcRateStatusText(`ថ្ងៃធ្វើការ ${dateStr}: ${Number(nbcWorkingDayRates[dateStr]).toLocaleString('en-US')} ៛/$`);
+        };
+
+        window.applyLatestWorkingDayRate = () => {
+            const workDate = getLatestWorkingDayStr();
+            const dateInp = document.getElementById('nbcRateDateInput');
+            const rateInp = document.getElementById('shopProfileRate');
+            if (dateInp) dateInp.value = workDate;
+            const savedRate = nbcWorkingDayRates[workDate] || nbcDailyRate;
+            if (savedRate > 0 && rateInp) {
+                rateInp.value = String(savedRate);
+                updateNbcRateStatusText(`ថ្ងៃធ្វើការចុងក្រោយ (${workDate}): ${Number(savedRate).toLocaleString('en-US')} ៛/$`);
+                renderWorkingDayRateDropdown(workDate);
+            } else {
+                syncNbcRate(true);
+            }
+        };
 
         window.useDefaultFixedRate4000 = () => {
             const inp = document.getElementById('shopProfileRate');
@@ -1757,20 +1868,24 @@
 
         window.syncNbcRate = async (force = false) => {
             const btn = document.getElementById('btnSyncNbcRate');
-            const todayKey = new Date().toISOString().slice(0, 10);
-            if (!force && nbcDailyRate > 0 && nbcRateDate === todayKey) {
+            const latestWorkDay = getLatestWorkingDayStr();
+            const dateInp = document.getElementById('nbcRateDateInput');
+            const targetDate = (dateInp && dateInp.value) ? dateInp.value : latestWorkDay;
+
+            if (!force && nbcDailyRate > 0 && nbcRateDate === latestWorkDay) {
                 const inp = document.getElementById('shopProfileRate');
                 if (inp && (!inp.value || Number(inp.value) === 4000)) inp.value = String(nbcDailyRate);
-                updateNbcRateStatusText(`NBC (${nbcRateDate}): ${nbcDailyRate.toLocaleString('en-US')} ៛/$`);
+                if (dateInp && !dateInp.value) dateInp.value = latestWorkDay;
+                recordWorkingDayRate(latestWorkDay, nbcDailyRate);
+                updateNbcRateStatusText(`NBC (${latestWorkDay}): ${nbcDailyRate.toLocaleString('en-US')} ៛/$`);
                 return nbcDailyRate;
             }
             if (btn) {
                 btn.disabled = true;
                 btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> NBC';
             }
-            updateNbcRateStatusText('កំពុងទាញអត្រាប្តូរប្រាក់ពី NBC...');
+            updateNbcRateStatusText(`កំពុងទាញអត្រាប្តូរប្រាក់ (ថ្ងៃធ្វើការ ${latestWorkDay})...`);
             try {
-                // Public FX/NBC exchange rate endpoints with clean fallback
                 const endpoints = [
                     'https://open.er-api.com/v6/latest/USD',
                     'https://api.exchangerate-api.com/v4/latest/USD'
@@ -1792,30 +1907,34 @@
                 }
                 if (fetchedRate > 0) {
                     nbcDailyRate = fetchedRate;
-                    nbcRateDate = todayKey;
+                    nbcRateDate = latestWorkDay;
                     localStorage.setItem('skhf_nbc_rate', String(nbcDailyRate));
                     localStorage.setItem('skhf_nbc_rate_date', nbcRateDate);
+                    recordWorkingDayRate(targetDate || latestWorkDay, fetchedRate);
                     setDoc(doc(db, "settings", "exchangeRate"), {
                         usdToKhr: nbcDailyRate,
                         source: 'NBC',
                         date: nbcRateDate,
+                        workingDayRates: nbcWorkingDayRates,
                         updatedAt: Date.now()
                     }, { merge: true }).catch(() => {});
                     const inp = document.getElementById('shopProfileRate');
                     if (inp) inp.value = String(nbcDailyRate);
-                    updateNbcRateStatusText(`NBC (${nbcRateDate}): ${nbcDailyRate.toLocaleString('en-US')} ៛/$`);
-                    showToast(`✅ អត្រា NBC បច្ចុប្បន្ន: ${nbcDailyRate.toLocaleString('en-US')} ៛/$`);
+                    if (dateInp) dateInp.value = latestWorkDay;
+                    updateNbcRateStatusText(`NBC (${latestWorkDay}): ${nbcDailyRate.toLocaleString('en-US')} ៛/$`);
+                    showToast(`✅ អត្រា NBC (${latestWorkDay}): ${nbcDailyRate.toLocaleString('en-US')} ៛/$`);
                     return nbcDailyRate;
                 }
                 throw new Error('No rate returned');
             } catch (err) {
-                if (nbcDailyRate > 0) {
-                    updateNbcRateStatusText(`ប្រើអត្រាចុងក្រោយ (${nbcRateDate || 'Cached'}): ${nbcDailyRate.toLocaleString('en-US')} ៛/$`);
+                const fallbackRate = nbcWorkingDayRates[targetDate] || nbcWorkingDayRates[latestWorkDay] || nbcDailyRate;
+                if (fallbackRate > 0) {
+                    updateNbcRateStatusText(`ថ្ងៃធ្វើការ (${latestWorkDay}): ${Number(fallbackRate).toLocaleString('en-US')} ៛/$`);
                 } else {
-                    updateNbcRateStatusText('មិនអាចទាញអត្រាអនឡាញបាន — អាចបញ្ចូលអត្រា NBC ដោយដៃ');
+                    updateNbcRateStatusText('មិនអាចទាញអត្រាអនឡាញបាន — រើសថ្ងៃធ្វើការ ឬវាយដោយដៃ');
                 }
                 if (force) showToast("មិនអាចទាញអត្រា NBC ស្វ័យប្រវត្តិបានទេ — អាចវាយបញ្ចូលដោយដៃ", true);
-                return nbcDailyRate || 4000;
+                return fallbackRate || 4000;
             } finally {
                 if (btn) {
                     btn.disabled = false;
@@ -1848,12 +1967,17 @@
             document.getElementById('shopProfileSubtitle').textContent = shopName;
             const isUsd = prof.currency === 'USD';
             selectShopProfileCurrency(isUsd ? 'USD' : 'KHR');
-            const initialRate = prof.rate || (nbcDailyRate > 0 ? nbcDailyRate : 4000);
+            const latestWorkDay = getLatestWorkingDayStr();
+            const dateInp = document.getElementById('nbcRateDateInput');
+            const activeDate = prof.rateDate || latestWorkDay;
+            if (dateInp) dateInp.value = activeDate;
+            renderWorkingDayRateDropdown(activeDate);
+            const initialRate = prof.rate || nbcWorkingDayRates[activeDate] || (nbcDailyRate > 0 ? nbcDailyRate : 4000);
             document.getElementById('shopProfileRate').value = initialRate;
             if (nbcDailyRate > 0) {
-                updateNbcRateStatusText(`NBC (${nbcRateDate || 'ថ្ងៃនេះ'}): ${nbcDailyRate.toLocaleString('en-US')} ៛/$`);
+                updateNbcRateStatusText(`NBC (${nbcRateDate || latestWorkDay}): ${nbcDailyRate.toLocaleString('en-US')} ៛/$`);
             } else {
-                updateNbcRateStatusText('ចុច «ទាញ NBC» ដើម្បីទាញអត្រាប្រចាំថ្ងៃ ឬវាយដោយដៃ');
+                updateNbcRateStatusText(`ថ្ងៃធ្វើការចុងក្រោយ៖ ${latestWorkDay} (ចុច «ទាញ NBC» ឬវាយដោយដៃ)`);
             }
             if (isUsd) syncNbcRate(false);
 
@@ -1906,6 +2030,8 @@
             const shopName = document.getElementById('shopProfileName').value;
             if (!shopName) return;
             const rate = Number(document.getElementById('shopProfileRate')?.value || 4000) || 4000;
+            const rateDate = document.getElementById('nbcRateDateInput')?.value || getLatestWorkingDayStr();
+            recordWorkingDayRate(rateDate, rate);
             const customPrices = {};
             document.querySelectorAll('.shop-custom-price-inp').forEach(inp => {
                 const pid = inp.getAttribute('data-prod-id');
@@ -1919,6 +2045,7 @@
                 [shopName]: {
                     currency: draftShopCurrency,
                     rate,
+                    rateDate,
                     customPrices
                 }
             };
@@ -2620,6 +2747,12 @@
             if (prodSearch) prodSearch.value = '';
             cartPrices = {};
             cartPriceReasons = {};
+            const dInp = document.getElementById('checkoutSaleDate');
+            if (dInp) {
+                const n = new Date();
+                const p = (x) => String(x).padStart(2, '0');
+                dInp.value = `${n.getFullYear()}-${p(n.getMonth() + 1)}-${p(n.getDate())}`;
+            }
             renderShopsUI();
             renderCheckoutItems();
             renderCheckoutQuickProducts();
@@ -2713,12 +2846,23 @@
                 currency: (currentUser.location === 'ដឹកឱ្យហាង' && shopProfiles[document.getElementById('checkoutShopSelect')?.value || '']?.currency === 'USD') ? 'USD' : 'KHR',
                 paymentStatus: selectedPayment === 'ជំពាក់' ? 'unpaid' : 'paid',
                 dateStr: (() => {
+                    const chosen = document.getElementById('checkoutSaleDate')?.value;
+                    if (chosen && /^\d{4}-\d{2}-\d{2}$/.test(chosen)) return chosen;
                     const n = new Date();
                     const p = (x) => String(x).padStart(2, '0');
                     return `${n.getFullYear()}-${p(n.getMonth() + 1)}-${p(n.getDate())}`;
                 })(),
                 createdAt: serverTimestamp(),
-                localTime: Date.now()
+                localTime: (() => {
+                    const chosen = document.getElementById('checkoutSaleDate')?.value;
+                    if (chosen && /^\d{4}-\d{2}-\d{2}$/.test(chosen)) {
+                        const [yy, mm, dd] = chosen.split('-').map(Number);
+                        const now = new Date();
+                        const dObj = new Date(yy, mm - 1, dd, now.getHours(), now.getMinutes(), now.getSeconds());
+                        if (!isNaN(dObj.getTime())) return dObj.getTime();
+                    }
+                    return Date.now();
+                })()
             };
 
             try {
