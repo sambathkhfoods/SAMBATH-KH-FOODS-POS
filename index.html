@@ -164,6 +164,10 @@
             <i class="fa-solid fa-boxes-stacked text-base"></i>
             <span>ស្តុក/ផលិតផល</span>
         </button>
+        <button onclick="switchTab('expenses')" id="tab-expenses" class="flex-1 py-2.5 text-xs font-semibold text-gray-500 flex flex-col items-center gap-0.5 transition">
+            <i class="fa-solid fa-wallet text-base"></i>
+            <span>ចំណាយ</span>
+        </button>
         <button onclick="switchTab('dashboard')" id="tab-dashboard" class="admin-only hidden flex-1 py-2.5 text-xs font-semibold text-gray-500 flex flex-col items-center gap-0.5 transition">
             <div class="relative inline-block">
                 <i class="fa-solid fa-chart-pie text-base"></i>
@@ -443,6 +447,31 @@
                 </div>
             </div>
 
+            <!-- Expense & Profit/Loss Comparison Card (Dashboard) -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-bold text-sm text-gray-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-scale-balanced text-emerald-600"></i> ប្រៀបធៀប ចំណូល – ចំណាយ – ចំណេញ/ខាត
+                    </h3>
+                    <span id="dashNetPnlBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700">—</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2">
+                        <p class="text-[10px] text-emerald-800 font-medium">ចំណូលលក់</p>
+                        <p id="dashPnlRevenue" class="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5">0 ៛</p>
+                    </div>
+                    <div class="bg-red-50/70 border border-red-200 rounded-xl p-2">
+                        <p class="text-[10px] text-red-800 font-medium">ចំណាយសរុប</p>
+                        <p id="dashPnlExpense" class="text-xs sm:text-sm font-bold text-red-600 mt-0.5">0 ៛</p>
+                    </div>
+                    <div id="dashPnlNetBox" class="bg-gray-50 border border-gray-200 rounded-xl p-2">
+                        <p id="dashPnlNetLabel" class="text-[10px] text-gray-700 font-medium">ចំណេញ/ខាត</p>
+                        <p id="dashPnlNetAmount" class="text-xs sm:text-sm font-bold text-gray-800 mt-0.5">0 ៛</p>
+                    </div>
+                </div>
+                <div id="dashPnlSectionBreakdown" class="space-y-1 pt-1 border-t border-gray-100 text-xs"></div>
+            </div>
+
             <!-- Charts Section -->
             <div class="bg-white rounded-2xl p-4 shadow-sm">
                 <h3 class="font-bold text-sm text-gray-800 mb-3 flex items-center gap-2">
@@ -450,6 +479,15 @@
                 </h3>
                 <div class="relative h-56 w-full">
                     <canvas id="topProductsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm">
+                <h3 class="font-bold text-sm text-gray-800 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-bar text-blue-600"></i> ក្រាហ្វប្រៀបធៀប ចំណូល និង ចំណាយ (Revenue vs Expense)
+                </h3>
+                <div class="relative h-56 w-full">
+                    <canvas id="revExpenseChart"></canvas>
                 </div>
             </div>
 
@@ -570,7 +608,168 @@
         </section>
     </main>
 
-    <!-- Checkout Modal -->
+        <!-- 5. DAILY EXPENSES & PROFIT/LOSS VIEW -->
+        <section id="view-expenses" class="hidden p-3 pb-32 space-y-3">
+            <!-- Quick Entry Card -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-gray-100">
+                    <div>
+                        <h2 class="font-bold text-sm text-gray-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bolt text-amber-500"></i> បញ្ចូលចំណាយប្រចាំថ្ងៃរហ័ស
+                        </h2>
+                        <p class="text-[11px] text-gray-500">ទាញបញ្ជី ៦២ មុខពី Daily Expand Dec 2026 + កត់ចំណាយថ្មី</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="text-[10px] font-semibold text-gray-500">អត្រា:</span>
+                        <input type="number" id="expFxRateInput" step="any" inputmode="numeric" value="4100" onchange="saveExpenseFxRate()" class="w-16 px-2 py-1 rounded-lg border border-gray-300 bg-gray-50 text-xs font-bold text-gray-800 text-center focus:ring-2 focus:ring-emerald-500 outline-none">
+                        <span class="text-[10px] text-gray-400">៛/$</span>
+                        <button type="button" onclick="exportExpensesCSV()" title="ទាញយកទិន្នន័យចំណាយជា File CSV" class="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg shadow-sm flex items-center gap-1 whitespace-nowrap transition">
+                            <i class="fa-solid fa-file-csv"></i> CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Section Pills -->
+                <div id="expSectionPills" class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                    <button type="button" onclick="selectExpenseSection('ទាំងអស់')" id="expSec-ទាំងអស់" class="exp-sec-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white whitespace-nowrap transition">ទាំងអស់ (62)</button>
+                    <button type="button" onclick="selectExpenseSection('វត្ថុធាតុដើមភេសជ្ជៈ')" id="expSec-វត្ថុធាតុដើមភេសជ្ជៈ" class="exp-sec-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap transition">🥤 ភេសជ្ជៈ/គ្រាប់/ផ្លែ</button>
+                    <button type="button" onclick="selectExpenseSection('គ្រឿងម្ជូរនិងអាហារ')" id="expSec-គ្រឿងម្ជូរនិងអាហារ" class="exp-sec-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap transition">🦀 ម្ជូរ/អាហារ/គ្រឿងទេស</button>
+                    <button type="button" onclick="selectExpenseSection('វេចខ្ចប់និងអនាម័យ')" id="expSec-វេចខ្ចប់និងអនាម័យ" class="exp-sec-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap transition">📦 ដប/កំប៉ុង/វេចខ្ចប់</button>
+                    <button type="button" onclick="selectExpenseSection('ដឹកជញ្ជូននិងប្រតិបត្តិការ')" id="expSec-ដឹកជញ្ជូននិងប្រតិបត្តិការ" class="exp-sec-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap transition">🚚 ដឹក/ហ្គាស/ផ្សេងៗ</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="expDateInput" class="block text-[10px] font-medium text-gray-600 mb-1">ថ្ងៃខែឆ្នាំចំណាយ</label>
+                        <input type="date" id="expDateInput" onchange="renderExpensesView()" class="w-full px-2.5 py-2 rounded-xl border border-gray-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="expSectionSelect" class="block text-[10px] font-medium text-gray-600 mb-1">ផ្នែកចំណាយ</label>
+                        <select id="expSectionSelect" onchange="onExpenseSectionDropdownChange(this.value)" class="w-full px-2.5 py-2 rounded-xl border border-gray-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <option value="វត្ថុធាតុដើមភេសជ្ជៈ">វត្ថុធាតុដើមភេសជ្ជៈ</option>
+                            <option value="គ្រឿងម្ជូរនិងអាហារ">គ្រឿងម្ជូរនិងអាហារ</option>
+                            <option value="វេចខ្ចប់និងអនាម័យ">វេចខ្ចប់និងអនាម័យ</option>
+                            <option value="ដឹកជញ្ជូននិងប្រតិបត្តិការ">ដឹកជញ្ជូននិងប្រតិបត្តិការ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Raw Material Dropdown + Custom Name Option -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="expMaterialSelect" class="text-[11px] font-bold text-gray-700">ឈ្មោះមុខទំនិញ / ចំណាយ *</label>
+                        <button type="button" onclick="toggleCustomExpenseName()" id="btnToggleCustomExp" class="text-[10px] font-bold text-blue-600 hover:underline">+ វាយឈ្មោះថ្មី</button>
+                    </div>
+                    <select id="expMaterialSelect" onchange="onExpenseMaterialSelected()" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-xs font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none"></select>
+                    <input type="text" id="expCustomNameInput" placeholder="វាយឈ្មោះចំណាយថ្មី (ឧ. ថ្លៃជួលទីតាំង, ភ្លើង/ទឹក...)" class="hidden mt-1.5 w-full px-3 py-2 rounded-xl border border-blue-300 bg-blue-50/40 text-xs font-semibold focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+
+                <!-- Qty, Unit, Unit Price, Currency -->
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label for="expQtyInput" class="block text-[10px] font-medium text-gray-600 mb-1">ចំនួន *</label>
+                        <input type="number" id="expQtyInput" step="any" inputmode="decimal" oninput="updateExpenseLinePreview()" placeholder="ឧ. 5" class="w-full px-2.5 py-2 rounded-xl border border-gray-300 text-xs font-bold focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="expUnitInput" class="block text-[10px] font-medium text-gray-600 mb-1">ឯកតា</label>
+                        <input type="text" id="expUnitInput" placeholder="បាវ / គីឡូ / ដប" class="w-full px-2.5 py-2 rounded-xl border border-gray-300 text-xs font-semibold bg-gray-50 focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="expCurrencySelect" class="block text-[10px] font-medium text-gray-600 mb-1">រូបិយប័ណ្ណ</label>
+                        <select id="expCurrencySelect" onchange="updateExpenseLinePreview()" class="w-full px-2 py-2 rounded-xl border border-gray-300 text-xs font-bold bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <option value="KHR">រៀល (៛)</option>
+                            <option value="USD">ដុល្លារ ($)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="expUnitPriceInput" class="block text-[10px] font-medium text-gray-600 mb-1">តម្លៃរាយ *</label>
+                        <input type="number" id="expUnitPriceInput" step="any" inputmode="decimal" oninput="updateExpenseLinePreview()" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="expProductLinkSelect" class="block text-[10px] font-medium text-gray-600 mb-1">ភ្ជាប់ទៅផលិតផលលក់ (ស្រេចចិត្ត)</label>
+                        <select id="expProductLinkSelect" onchange="renderExpensesView()" class="w-full px-2.5 py-2 rounded-xl border border-gray-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <option value="">— ចំណាយរួម / ទូទៅ —</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="expNoteInput" class="block text-[10px] font-medium text-gray-600 mb-1">កំណត់ចំណាំ / អ្នកផ្គត់ផ្គង់</label>
+                    <input type="text" id="expNoteInput" placeholder="ស្រេចចិត្ត..." class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+
+                <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl text-xs">
+                    <span class="font-semibold text-emerald-900">តម្លៃសរុបមុខនេះ៖</span>
+                    <strong id="expLinePreviewTotal" class="text-sm font-bold text-emerald-700">0 ៛</strong>
+                </div>
+
+                <button type="button" onclick="saveDailyExpense()" id="btnSaveExpense" class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-md text-sm flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-plus-circle"></i> រក្សាទុកចំណាយ
+                </button>
+            </div>
+
+            <!-- Profit / Loss vs Sales Comparison Card -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-bold text-sm text-gray-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-scale-balanced text-emerald-600"></i> ប្រៀបធៀប ចំណាយ – ចំណេញ – ខាត
+                    </h3>
+                    <span id="expNetStatusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700">—</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2">
+                        <p class="text-[10px] text-emerald-800 font-medium">ចំណូលលក់ (ថ្ងៃនេះ)</p>
+                        <p id="expCompareRevenue" class="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5">0 ៛</p>
+                    </div>
+                    <div class="bg-red-50/70 border border-red-200 rounded-xl p-2">
+                        <p class="text-[10px] text-red-800 font-medium">ចំណាយសរុប (ថ្ងៃនេះ)</p>
+                        <p id="expCompareExpense" class="text-xs sm:text-sm font-bold text-red-600 mt-0.5">0 ៛</p>
+                    </div>
+                    <div id="expCompareNetBox" class="bg-gray-50 border border-gray-200 rounded-xl p-2">
+                        <p id="expCompareNetLabel" class="text-[10px] text-gray-700 font-medium">លទ្ធផលសុទ្ធ</p>
+                        <p id="expCompareNetAmount" class="text-xs sm:text-sm font-bold text-gray-800 mt-0.5">0 ៛</p>
+                    </div>
+                </div>
+                <p id="expCompareRatioText" class="text-[11px] text-gray-500">សមាមាត្រចំណាយធៀបចំណូល៖ 0.0% • ចំណាយខែនេះ៖ 0 ៛</p>
+            </div>
+
+            <!-- Section Summary Breakdown -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm space-y-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-xs text-gray-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-layer-group text-blue-600"></i> សង្ខេបចំណាយតាមផ្នែក (ថ្ងៃដែលបានរើស)
+                    </h3>
+                    <span id="expDayTotalBadge" class="text-xs font-bold text-red-600">0 ៛</span>
+                </div>
+                <div id="expSectionSummaryList" class="space-y-1.5 text-xs"></div>
+            </div>
+
+            <!-- Per-Product Cost vs Revenue Breakdown (e.g., ទឹកសណ្តែកស, ចាហួយ...) -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-blue-100 space-y-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-xs text-gray-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-bottle-droplet text-emerald-600"></i> ប្រៀបធៀប ចំណាយ – ចំណូល – ចំណេញ/ខាត តាមមុខផលិតផល
+                    </h3>
+                    <span class="text-[10px] font-semibold text-gray-500">ថ្ងៃដែលបានរើស</span>
+                </div>
+                <div id="expProductPnlList" class="space-y-2 text-xs"></div>
+            </div>
+
+            <!-- Expense Entries List -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm space-y-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-xs text-gray-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-list text-emerald-600"></i> បញ្ជីចំណាយប្រចាំថ្ងៃ
+                    </h3>
+                    <span id="expEntriesCountBadge" class="text-[10px] font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">0 មុខ</span>
+                </div>
+                <div id="expEntriesList" class="space-y-2 text-xs"></div>
+            </div>
+        </section>
+
+            <!-- Checkout Modal -->
     <div id="checkoutModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center pb-14 sm:pb-0">
         <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] flex flex-col">
             <div class="flex items-center justify-between mb-2.5 pb-2 border-b gap-2">
@@ -1135,6 +1334,75 @@
         const DEFAULT_VOID_REASONS = ['ចុចខុសមុខទំនិញ', 'ចុចខុសចំនួន', 'ភ្ញៀវដូរចិត្ត / លែងទិញ', 'ចុចលើសដង (ស្ទួន)', 'ចុចខុសវិធីទូទាត់'];
         let voidReasons = JSON.parse(localStorage.getItem('skhf_void_reasons') || 'null') || [...DEFAULT_VOID_REASONS];
         let stockLogs = [];
+        let dailyExpenses = [];
+        let expenseFxRate = Number(localStorage.getItem('skhf_exp_fx_rate') || 4100) || 4100;
+        let selectedExpenseSection = 'ទាំងអស់';
+        let isCustomExpenseMode = false;
+
+        const RAW_MATERIAL_CATALOG = [
+            { name: 'ស្ករ', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'បាវ' },
+            { name: 'ស្ករត្នោត', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'គីឡូ' },
+            { name: 'ទឹកដោះគោស្រស់(ធំ)', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'ដប' },
+            { name: 'ទឹកដោះគោស្រស់(តូច)', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'ដប' },
+            { name: 'ទឹកដោះគោខាប់', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'កេស' },
+            { name: 'ម្ស៉ៅចាហួយ', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'គីឡូ' },
+            { name: 'ចានចាហួយ', section: 'វេចខ្ចប់និងអនាម័យ', unit: 'កេស/ដុំ' },
+            { name: 'ទឹកត្នោត', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'ឈុត' },
+            { name: 'សាច់ត្នោត', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'ឈុត' },
+            { name: 'ទឹកឃ្មុំ', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'លីត្រ' },
+            { name: 'សណ្តែកសៀង', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'គីឡូក្រាម' },
+            { name: 'សណ្តែកខៀវ', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'គីឡូក្រាម' },
+            { name: 'សណ្តែកក្រហម', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'គីឡូក្រាម' },
+            { name: 'ស្លឹកតយ', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'គីឡូក្រាម' },
+            { name: 'ល្ពៅ', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'គីឡូក្រាម' },
+            { name: 'ពោត', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'ថង់/បាវ' },
+            { name: 'ត្រាវ', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'គីឡូ' },
+            { name: 'ដំឡូងស្វាយ', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'គីឡូក្រាម' },
+            { name: 'ម្ជូរព្រឹក', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'គីឡូក្រាម' },
+            { name: 'សំរ៉ង', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'គីឡូក្រាម' },
+            { name: 'គ្រាប់ជី', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'គីឡូក្រាម' },
+            { name: 'ខ្ទិះដូង', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'គីឡូក្រាម' },
+            { name: 'ក្តាមប្រៃ', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'គីឡូក្រាម' },
+            { name: 'ស្តឺកគ្រៃរំដេង', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'ឈុត' },
+            { name: 'ស្វាយខ្ចី', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'គីឡូ' },
+            { name: 'អំពិលបករួច', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'គីឡូក្រាម' },
+            { name: 'ម្តេញស្រស់', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'គីឡូក្រាម' },
+            { name: 'ទំពាំងស្រស់', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'គីឡូក្រាម' },
+            { name: 'ទំពាំងព្រិច', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'គីឡូក្រាម' },
+            { name: 'ម្ស៉ៅអង្ករ', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'ប៊េ' },
+            { name: 'ម្ស៉ៅមី', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'ប៊េ' },
+            { name: 'ប៊ឺ', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'គីឡូក្រាម' },
+            { name: 'ក្លិនវ៉ានីឡា', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'ដប' },
+            { name: 'ពងមាន់', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'គ្រាប់' },
+            { name: 'ទឹកត្រី', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'លីត្រ' },
+            { name: 'អំបិលម៉ត់', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'គីឡូក្រាម' },
+            { name: 'ប៊ីចេង', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'គីឡូក្រាម' },
+            { name: 'ក្រូចឆ្មា', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'គីឡូក្រាម' },
+            { name: 'ខ្ទឹមស', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'គីឡូក្រាម' },
+            { name: 'ខ្ទឹមបារាំង', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'គីឡូក្រាម' },
+            { name: 'ម្ទេសហឹរ', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'គីឡូក្រាម' },
+            { name: 'ម្តេសខៀវ', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'គីឡូក្រាម' },
+            { name: 'ម្ទេសស', section: 'គ្រឿងម្ជូរនិងអាហារ', unit: 'គីឡូក្រាម' },
+            { name: 'កំប៉ុងនំ', section: 'វេចខ្ចប់និងអនាម័យ', unit: 'បាវ' },
+            { name: 'កំប៉ុងក្តាម', section: 'វេចខ្ចប់និងអនាម័យ', unit: 'បាវ' },
+            { name: 'កំប៉ុងទំពាំង', section: 'វេចខ្ចប់និងអនាម័យ', unit: 'បាវ' },
+            { name: 'ថង់ប្លាស្ទិច', section: 'វេចខ្ចប់និងអនាម័យ', unit: 'គីឡូ' },
+            { name: 'កំប៉ុងអំបិល', section: 'វេចខ្ចប់និងអនាម័យ', unit: 'បាវ' },
+            { name: 'ប្រអប់ម្ជូរ', section: 'វេចខ្ចប់និងអនាម័យ', unit: 'កេស' },
+            { name: 'អាល់កុល', section: 'វេចខ្ចប់និងអនាម័យ', unit: 'កាន' },
+            { name: 'ស្រោមដៃ', section: 'វេចខ្ចប់និងអនាម័យ', unit: 'ប្រអប់' },
+            { name: 'ម៉ាស', section: 'វេចខ្ចប់និងអនាម័យ', unit: 'ប្រអប់' },
+            { name: 'មួក', section: 'វេចខ្ចប់និងអនាម័យ', unit: 'ដុំ' },
+            { name: 'ទឹកកក', section: 'ដឹកជញ្ជូននិងប្រតិបត្តិការ', unit: 'បាវ' },
+            { name: 'ដបជ័រ', section: 'វេចខ្ចប់និងអនាម័យ', unit: 'ដប' },
+            { name: 'ស្ទីកឃឺ', section: 'វេចខ្ចប់និងអនាម័យ', unit: 'ការ៉េ' },
+            { name: 'កេសស្នោរ', section: 'វេចខ្ចប់និងអនាម័យ', unit: 'កេស' },
+            { name: 'ក្រដាស', section: 'វេចខ្ចប់និងអនាម័យ', unit: 'ដុំធំ' },
+            { name: 'ថ្លៃដឹកអីវ៉ាន់', section: 'ដឹកជញ្ជូននិងប្រតិបត្តិការ', unit: 'កេស' },
+            { name: 'ហ្គាសធំ', section: 'ដឹកជញ្ជូននិងប្រតិបត្តិការ', unit: 'លីត្រ' },
+            { name: 'ហ្គាសកង់បី', section: 'ដឹកជញ្ជូននិងប្រតិបត្តិការ', unit: 'លីត្រ' },
+            { name: 'ផ្សេងៗ', section: 'ដឹកជញ្ជូននិងប្រតិបត្តិការ', unit: 'ឯកតា' }
+        ];
         let stockLogQueue = []; // Batch queue for multi-item stock logs
         let stockLogSelectedProducers = []; // Multiple producers/staff selected for current stock log
         let currentUser = JSON.parse(localStorage.getItem('skhf_user') || 'null');
@@ -1154,6 +1422,7 @@
         let dashStockLogFilter = 'all'; // 'all' | 'production' | 'transfer' | 'damaged'
         let topProductsChartInstance = null;
         let categoryPieChartInstance = null;
+        let revExpenseChartInstance = null;
 
         // Render Store Logo
         function renderStoreLogo() {
@@ -1585,6 +1854,8 @@
             }
             localStorage.setItem('skhf_user', JSON.stringify(currentUser));
             renderStoreLogo();
+        populateExpenseMaterialSelect();
+        renderExpensesView();
         initAppUI();
         };
 
@@ -1675,7 +1946,7 @@
 
         // Tabs
         window.switchTab = (tab) => {
-            ['pos', 'history', 'inventory', 'dashboard'].forEach(t => {
+            ['pos', 'history', 'inventory', 'expenses', 'dashboard'].forEach(t => {
                 document.getElementById(`view-${t}`).classList.add('hidden');
                 const btn = document.getElementById(`tab-${t}`);
                 btn.classList.remove('active-tab', 'text-emerald-700');
@@ -1694,6 +1965,9 @@
                 renderCategoriesUI();
                 renderStaffUI();
                 renderInventory();
+            }
+            if (tab === 'expenses') {
+                renderExpensesView();
             }
         };
 
@@ -1823,6 +2097,16 @@
                 stockLogs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 if (currentUser?.role === 'admin') renderDashboard();
             }, (err) => console.error("Stock logs listener error:", err));
+
+            // Daily Expenses Listener
+            const expensesQuery = query(collection(db, "expenses"), orderBy("localTime", "desc"), limit(1000));
+            onSnapshot(expensesQuery, (snapshot) => {
+                dailyExpenses = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                if (!document.getElementById('view-expenses')?.classList.contains('hidden')) {
+                    renderExpensesView();
+                }
+                if (currentUser?.role === 'admin') renderDashboard();
+            }, (err) => console.error("Expenses listener error:", err));
 
             // Sales Listener
             const salesQuery = query(collection(db, "sales"), orderBy("createdAt", "desc"), limit(1000));
@@ -3947,6 +4231,67 @@
             };
 
             const cur = filterSaleItems(sales, curPrefix);
+
+            const rateDash = getExpenseRate();
+            const periodRevKHR = sales
+                .filter(s => s.status !== 'voided' && (s.dateStr || '').startsWith(curPrefix))
+                .reduce((acc, s) => acc + getSaleAmountInKHR(s, rateDash), 0);
+            const periodExpenses = dailyExpenses.filter(e => (e.dateStr || '').startsWith(curPrefix));
+            const periodExpKHR = periodExpenses.reduce((acc, e) => acc + (Number(e.totalKHR) || (e.currency === 'USD' ? Math.round((Number(e.totalNative) || 0) * rateDash) : Math.round(Number(e.totalNative) || 0))), 0);
+            const periodNetKHR = periodRevKHR - periodExpKHR;
+
+            const pnlRevEl = document.getElementById('dashPnlRevenue');
+            const pnlExpEl = document.getElementById('dashPnlExpense');
+            const pnlNetEl = document.getElementById('dashPnlNetAmount');
+            const pnlNetLbl = document.getElementById('dashPnlNetLabel');
+            const pnlNetBox = document.getElementById('dashPnlNetBox');
+            const pnlBadge = document.getElementById('dashNetPnlBadge');
+            const pnlSecEl = document.getElementById('dashPnlSectionBreakdown');
+
+            if (pnlRevEl) pnlRevEl.textContent = formatKHR(periodRevKHR);
+            if (pnlExpEl) pnlExpEl.textContent = formatKHR(periodExpKHR);
+            if (pnlNetEl && pnlNetLbl && pnlNetBox && pnlBadge) {
+                if (periodNetKHR > 0) {
+                    pnlNetLbl.textContent = 'ចំណេញសុទ្ធ';
+                    pnlNetEl.textContent = `+${formatKHR(periodNetKHR)}`;
+                    pnlNetEl.className = 'text-xs sm:text-sm font-bold text-emerald-700 mt-0.5';
+                    pnlNetBox.className = 'bg-emerald-50 border border-emerald-300 rounded-xl p-2';
+                    pnlBadge.textContent = '✅ ចំណេញ';
+                    pnlBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                } else if (periodNetKHR < 0) {
+                    pnlNetLbl.textContent = 'ខាតសុទ្ធ';
+                    pnlNetEl.textContent = `-${formatKHR(Math.abs(periodNetKHR))}`;
+                    pnlNetEl.className = 'text-xs sm:text-sm font-bold text-red-600 mt-0.5';
+                    pnlNetBox.className = 'bg-red-50 border border-red-300 rounded-xl p-2';
+                    pnlBadge.textContent = '⚠️ ខាត';
+                    pnlBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700';
+                } else {
+                    pnlNetLbl.textContent = 'ស្មើដើម';
+                    pnlNetEl.textContent = '0 ៛';
+                    pnlNetEl.className = 'text-xs sm:text-sm font-bold text-gray-800 mt-0.5';
+                    pnlNetBox.className = 'bg-gray-50 border border-gray-200 rounded-xl p-2';
+                    pnlBadge.textContent = 'ស្មើគ្នា';
+                    pnlBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700';
+                }
+            }
+            if (pnlSecEl) {
+                const pSecMap = {
+                    'វត្ថុធាតុដើមភេសជ្ជៈ': 0,
+                    'គ្រឿងម្ជូរនិងអាហារ': 0,
+                    'វេចខ្ចប់និងអនាម័យ': 0,
+                    'ដឹកជញ្ជូននិងប្រតិបត្តិការ': 0
+                };
+                periodExpenses.forEach(e => {
+                    const k = pSecMap[e.section] !== undefined ? e.section : 'ដឹកជញ្ជូននិងប្រតិបត្តិការ';
+                    pSecMap[k] += Number(e.totalKHR) || (e.currency === 'USD' ? Math.round((Number(e.totalNative) || 0) * rateDash) : Math.round(Number(e.totalNative) || 0));
+                });
+                pnlSecEl.innerHTML = Object.entries(pSecMap).map(([sn, sa]) => `
+                    <div class="flex justify-between py-0.5 text-[11px]">
+                        <span class="text-gray-600">${sn}</span>
+                        <span class="font-semibold text-gray-800">${formatKHR(sa)}</span>
+                    </div>
+                `).join('');
+            }
             const prev = filterSaleItems(sales, prevPrefix);
 
             document.getElementById('dashTotalSales').textContent = formatKHR(cur.totalSales);
@@ -4248,6 +4593,33 @@
                         }
                     });
                 }
+
+                // Revenue vs Expense Bar Chart
+                const revExpCtx = document.getElementById('revExpenseChart');
+                if (revExpCtx) {
+                    if (revExpenseChartInstance) revExpenseChartInstance.destroy();
+                    revExpenseChartInstance = new Chart(revExpCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['ចំណូលលក់ (Revenue)', 'ចំណាយសរុប (Expense)', periodNetKHR >= 0 ? 'ចំណេញសុទ្ធ (Profit)' : 'ខាតសុទ្ធ (Loss)'],
+                            datasets: [{
+                                label: 'ទឹកប្រាក់ (រៀល)',
+                                data: [periodRevKHR, periodExpKHR, Math.abs(periodNetKHR)],
+                                backgroundColor: ['#059669', '#dc2626', periodNetKHR >= 0 ? '#0284c7' : '#d97706'],
+                                borderRadius: 6
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                y: { beginAtZero: true, ticks: { font: { size: 10 } } },
+                                x: { ticks: { font: { size: 10 } } }
+                            }
+                        }
+                    });
+                }
             }
         }
 
@@ -4385,6 +4757,416 @@
         window.triggerInvoicePrint = () => {
             setInvoicePaperSize(document.getElementById('invoicePaperSize')?.value || invoicePaperSize);
             window.print();
+        };
+
+        function getExpenseRate() {
+            const inp = document.getElementById('expFxRateInput');
+            const v = Number(inp?.value || expenseFxRate || 4100);
+            return (!isNaN(v) && v > 0) ? v : 4100;
+        }
+
+        window.saveExpenseFxRate = () => {
+            expenseFxRate = getExpenseRate();
+            localStorage.setItem('skhf_exp_fx_rate', String(expenseFxRate));
+            updateExpenseLinePreview();
+            renderExpensesView();
+        };
+
+        window.selectExpenseSection = (sec) => {
+            selectedExpenseSection = sec || 'ទាំងអស់';
+            document.querySelectorAll('.exp-sec-btn').forEach(btn => {
+                btn.className = 'exp-sec-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap transition';
+            });
+            const activeBtn = document.getElementById(`expSec-${selectedExpenseSection}`);
+            if (activeBtn) {
+                activeBtn.className = 'exp-sec-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white whitespace-nowrap transition';
+            }
+            const drop = document.getElementById('expSectionSelect');
+            if (drop && selectedExpenseSection !== 'ទាំងអស់') {
+                drop.value = selectedExpenseSection;
+            }
+            populateExpenseMaterialSelect();
+        };
+
+        window.onExpenseSectionDropdownChange = (secVal) => {
+            if (selectedExpenseSection !== 'ទាំងអស់') {
+                selectExpenseSection(secVal);
+            } else {
+                populateExpenseMaterialSelect(secVal);
+            }
+        };
+
+        function populateExpenseMaterialSelect(preferredSec = '') {
+            const sel = document.getElementById('expMaterialSelect');
+            if (!sel) return;
+            const filterSec = (selectedExpenseSection !== 'ទាំងអស់') ? selectedExpenseSection : '';
+            const list = filterSec
+                ? RAW_MATERIAL_CATALOG.filter(m => m.section === filterSec)
+                : RAW_MATERIAL_CATALOG;
+            sel.innerHTML = list.map(m => `<option value="${m.name}" data-unit="${m.unit}" data-section="${m.section}">${m.name} (${m.unit})</option>`).join('');
+            if (preferredSec && document.getElementById('expSectionSelect')) {
+                document.getElementById('expSectionSelect').value = preferredSec;
+            }
+            onExpenseMaterialSelected();
+        }
+
+        window.onExpenseMaterialSelected = () => {
+            const sel = document.getElementById('expMaterialSelect');
+            const unitInp = document.getElementById('expUnitInput');
+            const secDrop = document.getElementById('expSectionSelect');
+            const priceInp = document.getElementById('expUnitPriceInput');
+            if (!sel) return;
+            const opt = sel.options[sel.selectedIndex];
+            if (opt) {
+                if (unitInp) unitInp.value = opt.getAttribute('data-unit') || '';
+                const mSec = opt.getAttribute('data-section');
+                if (secDrop && mSec) secDrop.value = mSec;
+                const matName = sel.value;
+                // Auto-fill last recorded unit price for this material if available
+                const lastEntry = dailyExpenses.find(e => e.materialName === matName && Number(e.unitPrice) > 0);
+                if (lastEntry && priceInp && !priceInp.value) {
+                    priceInp.value = String(lastEntry.unitPrice);
+                }
+            }
+            updateExpenseLinePreview();
+        };
+
+        window.toggleCustomExpenseName = () => {
+            isCustomExpenseMode = !isCustomExpenseMode;
+            const customInp = document.getElementById('expCustomNameInput');
+            const sel = document.getElementById('expMaterialSelect');
+            const btn = document.getElementById('btnToggleCustomExp');
+            if (customInp) customInp.classList.toggle('hidden', !isCustomExpenseMode);
+            if (sel) sel.classList.toggle('hidden', isCustomExpenseMode);
+            if (btn) btn.textContent = isCustomExpenseMode ? '← ជ្រើសពីបញ្ជី ៦២ មុខ' : '+ វាយឈ្មោះថ្មី';
+        };
+
+        window.updateExpenseLinePreview = () => {
+            const qty = Number(document.getElementById('expQtyInput')?.value || 0);
+            const up = Number(document.getElementById('expUnitPriceInput')?.value || 0);
+            const cur = document.getElementById('expCurrencySelect')?.value || 'KHR';
+            const total = (!isNaN(qty) && !isNaN(up) && qty > 0 && up > 0) ? (qty * up) : 0;
+            const el = document.getElementById('expLinePreviewTotal');
+            if (el) el.textContent = formatMoneyByCurrency(total, cur);
+        };
+
+        window.saveDailyExpense = async () => {
+            const dateInp = document.getElementById('expDateInput');
+            const dateStr = dateInp?.value || toLocalIsoDate(new Date());
+            const section = document.getElementById('expSectionSelect')?.value || 'ដឹកជញ្ជូននិងប្រតិបត្តិការ';
+            const materialName = isCustomExpenseMode
+                ? (document.getElementById('expCustomNameInput')?.value || '').trim()
+                : (document.getElementById('expMaterialSelect')?.value || '').trim();
+            const qty = Number(document.getElementById('expQtyInput')?.value || 0);
+            const unit = (document.getElementById('expUnitInput')?.value || '').trim() || 'ឯកតា';
+            const currency = document.getElementById('expCurrencySelect')?.value === 'USD' ? 'USD' : 'KHR';
+            const unitPrice = Number(document.getElementById('expUnitPriceInput')?.value || 0);
+            const note = (document.getElementById('expNoteInput')?.value || '').trim();
+
+            if (!materialName || isNaN(qty) || qty <= 0 || isNaN(unitPrice) || unitPrice <= 0) {
+                showToast("សូមជ្រើសឈ្មោះមុខទំនិញ និងបំពេញចំនួន + តម្លៃរាយឱ្យបានត្រឹមត្រូវ!", true);
+                return;
+            }
+
+            const rate = getExpenseRate();
+            const totalNative = Number((qty * unitPrice).toFixed(2));
+            const totalKHR = currency === 'USD' ? Math.round(totalNative * rate) : Math.round(totalNative);
+            const totalUSD = currency === 'USD' ? Number(totalNative.toFixed(2)) : Number((totalNative / rate).toFixed(2));
+
+            const btn = document.getElementById('btnSaveExpense');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> កំពុងរក្សាទុក...`;
+
+            const linkedProdId = document.getElementById('expProductLinkSelect')?.value || '';
+            const linkedProdObj = linkedProdId ? products.find(p => p.id === linkedProdId) : null;
+            const payload = {
+                dateStr,
+                section,
+                materialName,
+                qty,
+                unit,
+                currency,
+                unitPrice,
+                totalNative,
+                totalKHR,
+                totalUSD,
+                fxRate: rate,
+                productId: linkedProdObj ? linkedProdObj.id : '',
+                productName: linkedProdObj ? linkedProdObj.name : '',
+                note,
+                recordedBy: currentUser?.name || 'Admin',
+                localTime: Date.now(),
+                createdAt: serverTimestamp()
+            };
+
+            try {
+                if (navigator.onLine) {
+                    await addDoc(collection(db, "expenses"), payload);
+                } else {
+                    const localId = 'exp_' + Date.now();
+                    dailyExpenses.unshift({ id: localId, ...payload });
+                    addDoc(collection(db, "expenses"), payload).catch(console.error);
+                    renderExpensesView();
+                }
+                document.getElementById('expQtyInput').value = '';
+                document.getElementById('expUnitPriceInput').value = '';
+                document.getElementById('expNoteInput').value = '';
+                if (isCustomExpenseMode) document.getElementById('expCustomNameInput').value = '';
+                updateExpenseLinePreview();
+                showToast(`✅ បានកត់ចំណាយ "${materialName}" (${formatMoneyByCurrency(totalNative, currency)})!`);
+            } catch (err) {
+                console.error(err);
+                showToast("មិនអាចរក្សាទុកចំណាយបានទេ!", true);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-plus-circle"></i> រក្សាទុកចំណាយ`;
+            }
+        };
+
+        window.deleteDailyExpense = async (expId) => {
+            if (!confirm("តើអ្នកចង់លុបចំណាយនេះចេញមែនទេ?")) return;
+            try {
+                if (navigator.onLine) {
+                    await deleteDoc(doc(db, "expenses", expId));
+                } else {
+                    dailyExpenses = dailyExpenses.filter(e => e.id !== expId);
+                    deleteDoc(doc(db, "expenses", expId)).catch(console.error);
+                    renderExpensesView();
+                }
+                showToast("🗑️ បានលុបចំណាយរួចរាល់");
+            } catch (err) {
+                console.error(err);
+                showToast("មិនអាចលុបចំណាយបានទេ!", true);
+            }
+        };
+
+        function getSaleAmountInKHR(saleObj, rate = 4100) {
+            const amt = Number(saleObj?.totalAmount || 0);
+            if (saleObj?.currency === 'USD') return Math.round(amt * rate);
+            return Math.round(amt);
+        }
+
+        function renderExpensesView() {
+            const dateInp = document.getElementById('expDateInput');
+            if (dateInp && !dateInp.value) {
+                dateInp.value = toLocalIsoDate(new Date());
+            }
+            const fxInp = document.getElementById('expFxRateInput');
+            if (fxInp && !fxInp.value) fxInp.value = String(expenseFxRate);
+            const sel = document.getElementById('expMaterialSelect');
+            if (sel && sel.options.length === 0) populateExpenseMaterialSelect();
+
+            const rate = getExpenseRate();
+            const chosenDate = dateInp?.value || toLocalIsoDate(new Date());
+            const monthPrefix = chosenDate.slice(0, 7);
+
+            const dayExpenses = dailyExpenses.filter(e => e.dateStr === chosenDate);
+            const monthExpenses = dailyExpenses.filter(e => (e.dateStr || '').startsWith(monthPrefix));
+
+            const dayExpKHR = dayExpenses.reduce((acc, e) => acc + (Number(e.totalKHR) || (e.currency === 'USD' ? Math.round((Number(e.totalNative) || 0) * rate) : Math.round(Number(e.totalNative) || 0))), 0);
+            const monthExpKHR = monthExpenses.reduce((acc, e) => acc + (Number(e.totalKHR) || (e.currency === 'USD' ? Math.round((Number(e.totalNative) || 0) * rate) : Math.round(Number(e.totalNative) || 0))), 0);
+
+            const dayRevKHR = sales
+                .filter(s => s.status !== 'voided' && s.dateStr === chosenDate)
+                .reduce((acc, s) => acc + getSaleAmountInKHR(s, rate), 0);
+
+            const netKHR = dayRevKHR - dayExpKHR;
+            const revEl = document.getElementById('expCompareRevenue');
+            const expEl = document.getElementById('expCompareExpense');
+            const netEl = document.getElementById('expCompareNetAmount');
+            const netLbl = document.getElementById('expCompareNetLabel');
+            const netBox = document.getElementById('expCompareNetBox');
+            const statusBadge = document.getElementById('expNetStatusBadge');
+            const ratioEl = document.getElementById('expCompareRatioText');
+            const dayBadge = document.getElementById('expDayTotalBadge');
+
+            if (revEl) revEl.textContent = formatKHR(dayRevKHR);
+            if (expEl) expEl.textContent = formatKHR(dayExpKHR);
+            if (dayBadge) dayBadge.textContent = formatKHR(dayExpKHR);
+
+            if (netEl && netLbl && netBox && statusBadge) {
+                if (netKHR > 0) {
+                    netLbl.textContent = 'ចំណេញសុទ្ធ';
+                    netEl.textContent = `+${formatKHR(netKHR)}`;
+                    netEl.className = 'text-xs sm:text-sm font-bold text-emerald-700 mt-0.5';
+                    netBox.className = 'bg-emerald-50 border border-emerald-300 rounded-xl p-2';
+                    statusBadge.textContent = '✅ ចំណេញ';
+                    statusBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                } else if (netKHR < 0) {
+                    netLbl.textContent = 'ខាតសុទ្ធ';
+                    netEl.textContent = `-${formatKHR(Math.abs(netKHR))}`;
+                    netEl.className = 'text-xs sm:text-sm font-bold text-red-600 mt-0.5';
+                    netBox.className = 'bg-red-50 border border-red-300 rounded-xl p-2';
+                    statusBadge.textContent = '⚠️ ខាត';
+                    statusBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700';
+                } else {
+                    netLbl.textContent = 'ស្មើដើម';
+                    netEl.textContent = '0 ៛';
+                    netEl.className = 'text-xs sm:text-sm font-bold text-gray-800 mt-0.5';
+                    netBox.className = 'bg-gray-50 border border-gray-200 rounded-xl p-2';
+                    statusBadge.textContent = 'ស្មើគ្នា';
+                    statusBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700';
+                }
+            }
+
+            if (ratioEl) {
+                const pct = dayRevKHR > 0 ? ((dayExpKHR / dayRevKHR) * 100).toFixed(1) : '0.0';
+                ratioEl.textContent = `សមាមាត្រចំណាយធៀបចំណូលថ្ងៃនេះ៖ ${pct}% • ចំណាយខែ (${monthPrefix})៖ ${formatKHR(monthExpKHR)}`;
+            }
+
+            // Section Summary Breakdown
+            const secTotals = {
+                'វត្ថុធាតុដើមភេសជ្ជៈ': 0,
+                'គ្រឿងម្ជូរនិងអាហារ': 0,
+                'វេចខ្ចប់និងអនាម័យ': 0,
+                'ដឹកជញ្ជូននិងប្រតិបត្តិការ': 0
+            };
+            dayExpenses.forEach(e => {
+                const k = secTotals[e.section] !== undefined ? e.section : 'ដឹកជញ្ជូននិងប្រតិបត្តិការ';
+                const v = Number(e.totalKHR) || (e.currency === 'USD' ? Math.round((Number(e.totalNative) || 0) * rate) : Math.round(Number(e.totalNative) || 0));
+                secTotals[k] += v;
+            });
+
+            const secListEl = document.getElementById('expSectionSummaryList');
+            if (secListEl) {
+                secListEl.innerHTML = Object.entries(secTotals).map(([secName, amt]) => `
+                    <div class="flex items-center justify-between py-1 border-b border-gray-100 last:border-0">
+                        <span class="font-medium text-gray-700">${secName}</span>
+                        <span class="font-bold text-gray-900">${formatKHR(amt)}</span>
+                    </div>
+                `).join('');
+            }
+
+            // Populate product link dropdown
+            const pLinkSel = document.getElementById('expProductLinkSelect');
+            if (pLinkSel && products.length > 0) {
+                const prevPL = pLinkSel.value;
+                pLinkSel.innerHTML = `<option value="">— ចំណាយរួម / ទូទៅ —</option>` +
+                    products.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+                if ([...pLinkSel.options].some(o => o.value === prevPL)) pLinkSel.value = prevPL;
+            }
+
+            // Per-Product Cost vs Revenue Breakdown for chosenDate
+            const prodPnlEl = document.getElementById('expProductPnlList');
+            if (prodPnlEl) {
+                const prodExpMap = {};
+                const prodRevMap = {};
+
+                dayExpenses.forEach(e => {
+                    const pKey = e.productName || '';
+                    if (!pKey) return;
+                    const cKHR = Number(e.totalKHR) || (e.currency === 'USD' ? Math.round((Number(e.totalNative) || 0) * rate) : Math.round(Number(e.totalNative) || 0));
+                    prodExpMap[pKey] = (prodExpMap[pKey] || 0) + cKHR;
+                });
+
+                sales.filter(s => s.status !== 'voided' && s.dateStr === chosenDate).forEach(s => {
+                    const sRate = s.currency === 'USD' ? rate : 1;
+                    (s.items || []).forEach(it => {
+                        const iName = it.name || '';
+                        if (!iName) return;
+                        const sub = Number(it.subtotal) || (Number(it.price || 0) * Number(it.qty || 0));
+                        prodRevMap[iName] = (prodRevMap[iName] || 0) + Math.round(sub * sRate);
+                    });
+                });
+
+                const allProdNames = Array.from(new Set([...Object.keys(prodExpMap), ...Object.keys(prodRevMap)]));
+                if (allProdNames.length === 0) {
+                    prodPnlEl.innerHTML = `<p class="text-gray-400 text-center py-2">រើស «ភ្ជាប់ទៅផលិតផលលក់» ពេលកត់ចំណាយ ដើម្បីធៀបចំណាយ–ចំណូលតាមមុខផលិតផល</p>`;
+                } else {
+                    prodPnlEl.innerHTML = allProdNames.map(pName => {
+                        const pExp = prodExpMap[pName] || 0;
+                        const pRev = prodRevMap[pName] || 0;
+                        const pNet = pRev - pExp;
+                        const netCls = pNet > 0 ? 'text-emerald-700' : (pNet < 0 ? 'text-red-600' : 'text-gray-700');
+                        const netTxt = pNet > 0 ? `+${formatKHR(pNet)}` : (pNet < 0 ? `-${formatKHR(Math.abs(pNet))}` : '0 ៛');
+                        return `
+                            <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 space-y-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-gray-800">${pName}</span>
+                                    <span class="font-bold ${netCls}">${pNet >= 0 ? 'ចំណេញ' : 'ខាត'}: ${netTxt}</span>
+                                </div>
+                                <div class="flex items-center justify-between text-[11px] text-gray-600">
+                                    <span>ចំណូល៖ <strong class="text-emerald-700">${formatKHR(pRev)}</strong></span>
+                                    <span>ចំណាយភ្ជាប់៖ <strong class="text-red-600">${formatKHR(pExp)}</strong></span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // Day Entries List
+            const entriesListEl = document.getElementById('expEntriesList');
+            const entriesCountEl = document.getElementById('expEntriesCountBadge');
+            if (entriesCountEl) entriesCountEl.textContent = `${dayExpenses.length} មុខ`;
+            if (entriesListEl) {
+                entriesListEl.innerHTML = dayExpenses.length
+                    ? dayExpenses.map(e => {
+                        const nativeDisp = formatMoneyByCurrency(e.totalNative ?? e.totalKHR ?? 0, e.currency || 'KHR');
+                        const khrDisp = e.currency === 'USD' ? ` <span class="text-[10px] text-gray-400">(≈ ${formatKHR(e.totalKHR || Math.round((Number(e.totalNative) || 0) * rate))})</span>` : '';
+                        const prodTag = e.productName ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">🥤 ${e.productName}</span>` : '';
+                        return `
+                            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-gray-50 border border-gray-100">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="font-bold text-gray-800">${e.materialName}</span>
+                                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">${e.section || ''}</span>
+                                        ${prodTag}
+                                    </div>
+                                    <p class="text-[10px] text-gray-500 mt-0.5">${e.qty} ${e.unit || ''} × ${formatMoneyByCurrency(e.unitPrice, e.currency || 'KHR')} • ដោយ៖ ${e.recordedBy || '—'}${e.note ? ` • ${e.note}` : ''}</p>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <span class="font-bold text-red-600">${nativeDisp}${khrDisp}</span>
+                                    <button type="button" onclick="deleteDailyExpense('${e.id}')" class="w-7 h-7 rounded-lg bg-red-50 text-red-500 flex items-center justify-center text-xs"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')
+                    : `<p class="text-gray-400 text-center py-3">មិនទាន់មានការកត់ចំណាយនៅថ្ងៃ ${chosenDate} ទេ</p>`;
+            }
+        }
+
+        window.exportExpensesCSV = () => {
+            const chosenDate = document.getElementById('expDateInput')?.value || toLocalIsoDate(new Date());
+            const rate = getExpenseRate();
+            const rowsToExport = dailyExpenses.filter(e => e.dateStr === chosenDate);
+            if (!rowsToExport.length) {
+                showToast(`មិនមានទិន្នន័យចំណាយនៅថ្ងៃ ${chosenDate} ដើម្បី Export ទេ!`, true);
+                return;
+            }
+            const headers = ['Date', 'Section', 'Material Name', 'Linked Product', 'Qty', 'Unit', 'Unit Price', 'Currency', 'Total (Native)', 'Total (KHR)', 'FX Rate', 'Recorded By', 'Note'];
+            const csvLines = [headers.join(',')];
+            rowsToExport.forEach(e => {
+                const nat = Number(e.totalNative ?? (Number(e.qty || 0) * Number(e.unitPrice || 0)));
+                const khr = Number(e.totalKHR ?? (e.currency === 'USD' ? Math.round(nat * rate) : Math.round(nat)));
+                const vals = [
+                    e.dateStr || chosenDate,
+                    e.section || '',
+                    e.materialName || '',
+                    e.productName || '',
+                    e.qty ?? 0,
+                    e.unit || '',
+                    e.unitPrice ?? 0,
+                    e.currency || 'KHR',
+                    nat,
+                    khr,
+                    e.fxRate || rate,
+                    e.recordedBy || '',
+                    e.note || ''
+                ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+                csvLines.push(vals.join(','));
+            });
+            const blob = new Blob(["﻿" + csvLines.join('
+')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `SAMBATH_KH_FOODS_Expenses_${chosenDate}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`✅ បាន Export CSV (${rowsToExport.length} មុខ) សម្រាប់ថ្ងៃ ${chosenDate}!`);
         };
 
         window.closeInvoiceModal = () => {
