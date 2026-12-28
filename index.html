@@ -3737,27 +3737,33 @@
                     return true;
                 });
 
-                // Build summary by product for the selected period
+                // Build summary by product for the selected period (subtract damaged/return items)
                 if (logSummaryBox && logSummaryItems && logSummaryTitle && logSummaryTotal) {
                     const summaryMap = {};
                     let grandTotalQty = 0;
                     filteredLogs.forEach(l => {
                         const key = l.productName || 'ផ្សេងៗ';
-                        const q = Number(l.qty) || 0;
-                        summaryMap[key] = (summaryMap[key] || 0) + q;
-                        grandTotalQty += q;
+                        const absQ = Math.abs(Number(l.qty) || 0);
+                        const isDamaged = l.type === 'damaged' || l.type === 'ខូច' || Number(l.qty) < 0;
+                        const signedQ = isDamaged ? -absQ : absQ;
+                        summaryMap[key] = (summaryMap[key] || 0) + signedQ;
+                        grandTotalQty += signedQ;
                     });
                     const summaryEntries = Object.entries(summaryMap).sort((a, b) => b[1] - a[1]);
-                    const typeName = dashStockLogFilter === 'production' ? 'ផលិតបាន' : (dashStockLogFilter === 'transfer' ? 'ផ្ទេរទៅពិព័រណ៍' : (dashStockLogFilter === 'damaged' ? 'ខូច/ប្តូរ' : 'ចលនាស្តុក'));
+                    const typeName = dashStockLogFilter === 'production' ? 'ផលិតបាន' : (dashStockLogFilter === 'transfer' ? 'ផ្ទេរទៅពិព័រណ៍' : (dashStockLogFilter === 'damaged' ? 'ខូច/ប្តូរ' : 'ចលនាស្តុកសុទ្ធ'));
                     logSummaryTitle.textContent = `សរុប${typeName} (${label})`;
                     logSummaryTotal.textContent = `សរុប ${grandTotalQty}`;
                     logSummaryBox.classList.toggle('hidden', summaryEntries.length === 0);
-                    logSummaryItems.innerHTML = summaryEntries.map(([pName, q]) => `
+                    logSummaryItems.innerHTML = summaryEntries.map(([pName, q]) => {
+                        const qColor = q < 0 ? 'text-red-600' : 'text-emerald-700';
+                        const qText = q > 0 ? `+${q}` : `${q}`;
+                        return `
                         <div class="flex justify-between items-center py-0.5 border-b border-emerald-100/80 last:border-0 text-[11px]">
                             <span class="text-gray-800 truncate pr-2">${pName}</span>
-                            <span class="font-bold text-emerald-700 shrink-0">${q}</span>
+                            <span class="font-bold ${qColor} shrink-0">${qText}</span>
                         </div>
-                    `).join('');
+                    `;
+                    }).join('');
                 }
 
                 const recentLogs = filteredLogs.slice(0, 100);
