@@ -560,7 +560,9 @@
         <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] flex flex-col">
             <div class="flex items-center justify-between mb-2.5 pb-2 border-b gap-2">
                 <h3 class="font-bold text-base text-gray-800 shrink-0">បញ្ជាក់ការលក់ និងទូទាត់</h3>
-                <div class="flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <label for="checkoutInvoiceNo" class="text-[10px] font-semibold text-gray-600">លេខវិក្កយ.:</label>
+                    <input type="text" id="checkoutInvoiceNo" placeholder="SKHF-001" class="w-24 px-2 py-1 rounded-lg border border-blue-300 bg-blue-50/50 text-[11px] font-bold text-blue-900 focus:ring-2 focus:ring-blue-500 outline-none">
                     <label for="checkoutSaleDate" class="text-[10px] font-semibold text-gray-600">ថ្ងៃលក់:</label>
                     <input type="date" id="checkoutSaleDate" class="px-2 py-1 rounded-lg border border-gray-300 bg-gray-50 text-[11px] font-bold text-gray-800 focus:ring-2 focus:ring-emerald-500 outline-none">
                     <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center shrink-0">
@@ -809,6 +811,10 @@
             <input type="hidden" id="editSaleId">
             <div class="space-y-3 max-h-[70vh] overflow-y-auto pr-0.5">
                 <div>
+                    <label for="editSaleInvNo" class="block text-xs font-medium text-gray-600 mb-1">លេខវិក្កយបត្រ (Invoice No.)</label>
+                    <input type="text" id="editSaleInvNo" placeholder="SKHF-001" class="w-full px-3 py-2 rounded-xl border border-blue-300 bg-blue-50/40 text-sm font-bold text-blue-900 focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
                     <p class="text-xs font-medium text-gray-600 mb-1.5">វិធីទូទាត់</p>
                     <select id="editSalePayment" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
                         <option value="សាច់ប្រាក់">💵 សាច់ប្រាក់</option>
@@ -960,12 +966,17 @@
             </div>
 
             <div class="flex items-start justify-between gap-4 pb-2 mb-2">
-                <div>
+                <div class="flex items-start gap-2.5">
+                    <div id="invViewLogoBox" class="w-12 h-12 rounded-xl border border-emerald-200 bg-emerald-50 flex items-center justify-center overflow-hidden shrink-0">
+                        <i class="fa-solid fa-bottle-droplet text-xl text-emerald-700"></i>
+                    </div>
+                    <div>
                     <h2 class="font-bold text-base sm:text-lg text-gray-900 leading-tight">សម្បត្តិ ខេអេច ហ៊្វូដ</h2>
                     <p class="font-bold text-xs tracking-wide text-gray-900">SAMBATH KH FOODS</p>
                     <p class="text-[10px] font-semibold text-gray-700 mt-0.5">គុណភាព សុវត្ថិភាព អនាម័យ</p>
                     <p class="text-[10px] text-gray-700">អាសយដ្ឋាន៖ ផ្លូវលេខ ១៩ ផ្ទះលេខ ៦៣ សង្កាត់ចោមចៅ១ ខណ្ឌពោធិ៍សែនជ័យ រាជធានីភ្នំពេញ</p>
                     <p class="text-[10px] text-gray-700">ទូរស័ព្ទទំនាក់ទំនង៖ 081/89 880 985 / E-mail: sambathrua@gmail.com</p>
+                    </div>
                 </div>
                 <div class="text-right shrink-0">
                     <p class="font-bold text-sm sm:text-base text-gray-900">វិក្កយបត្រ / INVOICE</p>
@@ -1014,14 +1025,28 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[10px] text-gray-900 pt-1">
-                <div class="space-y-0.5 leading-snug">
-                    <p><strong>Account Name:</strong> Sam Sambath</p>
-                    <p><strong>ABA ($):</strong> 000339002</p>
-                    <p><strong>Khmer:</strong> 081880985</p>
-                    <p><strong>អេស៊ីលីដា ទាន់ចិត្ត:</strong> 081880985</p>
-                    <p><strong>សម្បត្តិ ខេអេច ហ៊្វូដ</strong></p>
-                    <p><strong>YouTube:</strong> Sambathkhfoods</p>
-                    <p><strong>Telegram:</strong> 081 880 985</p>
+                <div class="space-y-1 leading-snug">
+                    <p class="font-bold text-gray-900">Account Name: Sam Sambath</p>
+                    <p class="flex items-center gap-1.5">
+                        <span class="inline-flex items-center justify-center w-4 h-4 rounded bg-blue-900 text-white text-[8px] font-bold">ABA</span>
+                        <span><strong>ABA ($):</strong> 000339002 • <strong>KHR:</strong> 081880985</span>
+                    </p>
+                    <p class="flex items-center gap-1.5">
+                        <span class="inline-flex items-center justify-center w-4 h-4 rounded bg-amber-500 text-white text-[8px] font-bold"><i class="fa-solid fa-building-columns"></i></span>
+                        <span><strong>អេស៊ីលីដា / ទាន់ចិត្ត:</strong> 081880985</span>
+                    </p>
+                    <p class="flex items-center gap-1.5">
+                        <span class="inline-flex items-center justify-center w-4 h-4 rounded bg-orange-500 text-white text-[8px] font-bold">L</span>
+                        <span><strong>LOLC / Telegram:</strong> 081 880 985</span>
+                    </p>
+                    <p class="flex items-center gap-1.5 text-red-700 font-semibold">
+                        <i class="fa-brands fa-youtube text-red-600 text-xs"></i>
+                        <span>YouTube: SAMBATH KH FOODS</span>
+                    </p>
+                    <p class="flex items-center gap-1.5 text-blue-700 font-semibold">
+                        <i class="fa-brands fa-facebook text-blue-600 text-xs"></i>
+                        <span>Facebook: SAMBATH KH FOODS</span>
+                    </p>
                 </div>
                 <div class="text-center flex flex-col justify-between">
                     <p class="font-bold text-gray-900">អ្នកទទួល/Reciever</p>
@@ -1104,15 +1129,18 @@
             const adminPreview = document.getElementById('adminLogoPreview');
             const btnRemove = document.getElementById('btnRemoveLogo');
 
+            const invLogoBox = document.getElementById('invViewLogoBox');
             if (storeLogo) {
                 if (loginBox) loginBox.innerHTML = `<img src="${storeLogo}" class="w-full h-full object-contain bg-white">`;
                 if (headerBox) headerBox.innerHTML = `<img src="${storeLogo}" class="w-full h-full object-contain bg-white">`;
                 if (adminPreview) adminPreview.innerHTML = `<img src="${storeLogo}" class="w-full h-full object-contain bg-white">`;
+                if (invLogoBox) invLogoBox.innerHTML = `<img src="${storeLogo}" class="w-full h-full object-contain bg-white">`;
                 if (btnRemove) btnRemove.classList.remove('hidden');
             } else {
                 if (loginBox) loginBox.innerHTML = `<i class="fa-solid fa-bottle-droplet text-3xl text-emerald-700"></i>`;
                 if (headerBox) headerBox.innerHTML = `<i class="fa-solid fa-store text-emerald-200"></i>`;
                 if (adminPreview) adminPreview.innerHTML = `<i class="fa-solid fa-bottle-droplet text-xl text-emerald-600"></i>`;
+                if (invLogoBox) invLogoBox.innerHTML = `<i class="fa-solid fa-bottle-droplet text-xl text-emerald-700"></i>`;
                 if (btnRemove) btnRemove.classList.add('hidden');
             }
         }
@@ -2910,6 +2938,19 @@
             if (prodSearch) prodSearch.value = '';
             cartPrices = {};
             cartPriceReasons = {};
+            const invInp = document.getElementById('checkoutInvoiceNo');
+            if (invInp) {
+                let maxN = 0;
+                (sales || []).forEach(sl => {
+                    const cand = String(sl.invoiceNo || sl.txId || '').trim();
+                    const m = cand.match(/^(?:SKHF[-_]?)?(\d+)$/i);
+                    if (m) {
+                        const v = parseInt(m[1], 10);
+                        if (!isNaN(v) && v > maxN) maxN = v;
+                    }
+                });
+                invInp.value = `SKHF-${String(maxN + 1).padStart(3, '0')}`;
+            }
             const dInp = document.getElementById('checkoutSaleDate');
             if (dInp) {
                 const n = new Date();
@@ -2965,7 +3006,14 @@
                                 oninput="updateCartItemSpoiled('${item.id}', this.value)"
                                 class="w-12 px-1.5 py-1 rounded-lg border ${Number(item.spoiledQty || 0) > 0 ? 'border-red-400 bg-red-50 text-red-600 font-bold' : 'border-gray-300 bg-white text-gray-900 font-semibold'} text-center text-xs focus:ring-2 focus:ring-red-400 outline-none">
                         </div>
-                        <p class="text-[10px] text-gray-500 mt-0.5">កុម្ម៉ង់: <strong class="text-gray-900">${item.qty}</strong> • សុទ្ធ: <strong class="text-gray-900">${item.netQty}</strong>${Number(item.spoiledQty || 0) > 0 ? ` • <strong class="text-red-600">ដូរ/ខូច/ប្រូម៉ូសិន: ${item.spoiledQty}</strong>` : ''} • សរុប: <strong id="checkout-sub-${item.id}" class="text-emerald-700">${formatMoneyByCurrency(item.subtotal, curCode)}</strong>${isDiscounted ? ` <span class="text-amber-600">(ដើម ${formatMoneyByCurrency(item.originalPrice, curCode)})</span>` : ''}</p>
+                        <div class="flex flex-wrap items-center gap-1 mt-1">
+                            ${['ដូរ', 'ខូច', 'ប្រូម៉ូសិន'].map(tagLbl => {
+                                const curR = cartPriceReasons[item.id] || '';
+                                const activeTag = curR === tagLbl;
+                                return `<button type="button" onclick="setCartItemPriceReason('${item.id}', '${tagLbl}')" class="px-1.5 py-0.5 rounded text-[9px] font-bold border transition ${activeTag ? 'bg-red-600 text-white border-red-600' : 'bg-white text-red-600 border-red-200 hover:bg-red-50'}">${tagLbl}</button>`;
+                            }).join('')}
+                        </div>
+                        <p class="text-[10px] text-gray-500 mt-0.5">កុម្ម៉ង់: <strong class="text-gray-900">${item.qty}</strong> • សុទ្ធ: <strong class="text-gray-900">${item.netQty}</strong>${Number(item.spoiledQty || 0) > 0 ? ` • <strong class="text-red-600">ដូរ/ខូច/ប្រូម៉ូសិន: ${item.spoiledQty}${(cartPriceReasons[item.id]) ? ` (${cartPriceReasons[item.id]})` : ''}</strong>` : ''} • សរុប: <strong id="checkout-sub-${item.id}" class="text-emerald-700">${formatMoneyByCurrency(item.subtotal, curCode)}</strong>${isDiscounted ? ` <span class="text-amber-600">(ដើម ${formatMoneyByCurrency(item.originalPrice, curCode)})</span>` : ''}</p>
                         <div id="checkout-reason-box-${item.id}" class="${isDiscounted ? '' : 'hidden'} mt-1.5 pt-1.5 border-t border-amber-200/70">
                             <p class="text-[10px] font-semibold text-amber-800 mb-1">មូលហេតុកែតម្លៃ (ចុចរើស ឬវាយបន្ថែម)៖</p>
                             <div class="flex flex-wrap gap-1 mb-1">
@@ -3011,7 +3059,20 @@
             btn.disabled = true;
             btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> កំពុងកត់ត្រា...`;
 
-            const txId = `TX-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+            const nextInvSeq = (() => {
+                let maxN = 0;
+                (sales || []).forEach(sl => {
+                    const cand = String(sl.invoiceNo || sl.txId || '').trim();
+                    const m = cand.match(/^(?:SKHF[-_]?)?(\d+)$/i);
+                    if (m) {
+                        const v = parseInt(m[1], 10);
+                        if (!isNaN(v) && v > maxN) maxN = v;
+                    }
+                });
+                return `SKHF-${String(maxN + 1).padStart(3, '0')}`;
+            })();
+            const manualInvRaw = (document.getElementById('checkoutInvoiceNo')?.value || '').trim();
+            const txId = manualInvRaw || nextInvSeq;
             const saleData = {
                 txId,
                 items,
@@ -3252,6 +3313,8 @@
                 }
             }
             document.getElementById('editSaleId').value = saleId;
+            const invEditEl = document.getElementById('editSaleInvNo');
+            if (invEditEl) invEditEl.value = s.invoiceNo || s.txId || '';
             document.getElementById('editSalePayment').value = s.paymentMethod || 'សាច់ប្រាក់';
             document.getElementById('editSaleLocation').value = s.location === 'ពិព័រណ៍' ? 'ពិព័រណ៍' : 'កន្លែងផលិត/ផ្ទះ';
             editSaleDraftItems = (s.items || []).map(it => ({
@@ -3293,7 +3356,9 @@
                 };
             });
             const newTotalAmount = finalItems.reduce((acc, it) => acc + it.subtotal, 0);
+            const editedInvNo = (document.getElementById('editSaleInvNo')?.value || '').trim();
             const payload = {
+                ...(editedInvNo ? { txId: editedInvNo, invoiceNo: editedInvNo } : {}),
                 paymentMethod,
                 location,
                 items: finalItems,
@@ -4197,6 +4262,12 @@
             const s = sales.find(x => x.id === saleId);
             if (!s) return;
             const cur = s.currency || 'KHR';
+            const invLogoEl = document.getElementById('invViewLogoBox');
+            if (invLogoEl) {
+                invLogoEl.innerHTML = storeLogo
+                    ? `<img src="${storeLogo}" class="w-full h-full object-contain bg-white">`
+                    : `<i class="fa-solid fa-bottle-droplet text-xl text-emerald-700"></i>`;
+            }
             document.getElementById('invViewNo').textContent = s.txId || '—';
             document.getElementById('invViewDate').textContent = s.dateStr || '—';
             document.getElementById('invViewBuyer').textContent = s.shopName || s.sellerName || 'ភ្ញៀវទូទៅ';
