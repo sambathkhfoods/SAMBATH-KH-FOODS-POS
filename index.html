@@ -41,16 +41,18 @@
         }
         /* Dynamic @page size controlled by #printPageSizeStyle */
         @media print {
-            body { background: white !important; height: auto !important; overflow: visible !important; }
+            html, body { background: white !important; height: auto !important; overflow: visible !important; }
             body > *:not(#invoiceModal) { display: none !important; }
-            #invoiceModal { position: static !important; background: white !important; padding: 0 !important; overflow: visible !important; }
+            #invoiceModal { position: static !important; background: white !important; padding: 0 !important; overflow: visible !important; display: block !important; }
             #invoiceModal .no-print { display: none !important; }
             #invoicePrintableCard { box-shadow: none !important; max-width: 100% !important; width: 100% !important; max-height: none !important; overflow: visible !important; border-radius: 0 !important; padding: 4px !important; }
-            body.print-paper-a5 #invoicePrintableCard { font-size: 9px !important; line-height: 1.25 !important; }
-            body.print-paper-a5 #invoicePrintableCard h2 { font-size: 13px !important; }
-            body.print-paper-a5 #invoicePrintableCard table { font-size: 8.5px !important; }
+            body.print-paper-a5 #invoicePrintableCard { font-size: 8.5px !important; line-height: 1.2 !important; }
+            body.print-paper-a5 #invoicePrintableCard h2 { font-size: 12px !important; }
+            body.print-paper-a5 #invoicePrintableCard #invViewLogoBox { width: 38px !important; height: 38px !important; }
+            body.print-paper-a5 #invoicePrintableCard table { font-size: 8px !important; }
             body.print-paper-a5 #invoicePrintableCard th,
-            body.print-paper-a5 #invoicePrintableCard td { padding: 2px 4px !important; }
+            body.print-paper-a5 #invoicePrintableCard td { padding: 1.5px 3px !important; }
+            body.print-paper-a5 #invoicePrintableCard .mt-8 { margin-top: 16px !important; }
         }
     </style>
     <style id="printPageSizeStyle">
@@ -989,23 +991,23 @@
                         <i class="fa-solid fa-bottle-droplet text-xl text-emerald-700"></i>
                     </div>
                     <div>
-                    <h2 class="font-bold text-base sm:text-lg text-gray-900 leading-tight">សម្បត្តិ ខេអេច ហ៊្វូដ</h2>
-                    <p class="font-bold text-xs tracking-wide text-gray-900">SAMBATH KH FOODS</p>
-                    <p class="text-[10px] font-semibold text-gray-700 mt-0.5">គុណភាព សុវត្ថិភាព អនាម័យ</p>
+                    <h2 class="font-bold text-base sm:text-lg text-blue-700 leading-tight">សម្បត្តិ ខេអេច ហ៊្វូដ</h2>
+                    <p class="font-bold text-xs tracking-wide text-blue-600">SAMBATH KH FOODS</p>
+                    <p class="text-[10px] font-semibold text-blue-700 mt-0.5">គុណភាព សុវត្ថិភាព អនាម័យ</p>
                     <p class="text-[10px] text-gray-700">អាសយដ្ឋាន៖ ផ្លូវលេខ ១៩ ផ្ទះលេខ ៦៣ សង្កាត់ចោមចៅ១ ខណ្ឌពោធិ៍សែនជ័យ រាជធានីភ្នំពេញ</p>
                     <p class="text-[10px] text-gray-700">ទូរស័ព្ទទំនាក់ទំនង៖ 081/89 880 985 / E-mail: sambathrua@gmail.com</p>
                     </div>
                 </div>
                 <div class="text-right shrink-0">
-                    <p class="font-bold text-sm sm:text-base text-gray-900">វិក្កយបត្រ / INVOICE</p>
-                    <p class="text-[11px] mt-1 text-gray-900"><strong>លេខវិក្កយ./Inv No.:</strong> <span id="invViewNo">—</span></p>
+                    <p class="font-bold text-sm sm:text-base text-blue-700">វិក្កយបត្រ / INVOICE</p>
+                    <p class="text-[11px] mt-1 text-gray-900"><strong class="text-red-600">លេខវិក្កយ./Inv No.:</strong> <span id="invViewNo" class="font-bold text-red-600">—</span></p>
                     <p class="text-[11px] text-gray-900"><strong>កាលបរិច្ឆេទ/Date:</strong> <span id="invViewDate">—</span></p>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-gray-50 p-2 rounded-lg border border-gray-300 text-xs mb-2.5">
-                <div class="text-gray-900"><strong>លក់ទៅកាន់/Selling to:</strong> <span id="invViewBuyer">—</span></div>
-                <div class="text-gray-900"><strong>ទីតាំង(សាខា)/Address:</strong> <span id="invViewAddress">—</span></div>
+                <div class="text-gray-900"><strong>លក់ទៅកាន់/Selling to:</strong> <span id="invViewBuyer" class="font-bold text-blue-700">—</span></div>
+                <div class="text-gray-900"><strong>ទីតាំង(សាខា)/Address:</strong> <span id="invViewAddress" class="font-bold text-blue-700">—</span></div>
             </div>
 
             <div class="overflow-x-auto mb-2.5">
@@ -4349,11 +4351,11 @@
             if (invoicePaperSize === 'A5') {
                 document.body.classList.add('print-paper-a5');
                 if (styleEl) {
-                    styleEl.textContent = `@page { size: A5 portrait; margin: 5mm; }`;
+                    styleEl.textContent = `@page { size: A5 portrait; margin: 4mm; }`;
                 }
                 if (cardEl) {
-                    cardEl.classList.remove('max-w-3xl', 'p-4', 'sm:p-6');
-                    cardEl.classList.add('max-w-lg', 'p-3', 'sm:p-4', 'text-[10px]');
+                    cardEl.classList.remove('max-w-3xl', 'p-4', 'sm:p-6', 'text-gray-900');
+                    cardEl.classList.add('max-w-md', 'p-3', 'sm:p-3.5', 'text-[9.5px]', 'text-gray-900');
                 }
             } else {
                 document.body.classList.remove('print-paper-a5');
@@ -4361,8 +4363,8 @@
                     styleEl.textContent = `@page { size: A4 portrait; margin: 10mm; }`;
                 }
                 if (cardEl) {
-                    cardEl.classList.remove('max-w-lg', 'p-3', 'sm:p-4', 'text-[10px]');
-                    cardEl.classList.add('max-w-3xl', 'p-4', 'sm:p-6');
+                    cardEl.classList.remove('max-w-md', 'p-3', 'sm:p-3.5', 'text-[9.5px]');
+                    cardEl.classList.add('max-w-3xl', 'p-4', 'sm:p-6', 'text-gray-900');
                 }
             }
         };
