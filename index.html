@@ -39,6 +39,12 @@
             ring: 2px;
             transform: scale(0.98);
         }
+        @media print {
+            body > *:not(#invoiceModal) { display: none !important; }
+            #invoiceModal { position: static !important; background: white !important; padding: 0 !important; }
+            #invoiceModal .no-print { display: none !important; }
+            #invoicePrintableCard { box-shadow: none !important; max-width: 100% !important; width: 100% !important; border-radius: 0 !important; padding: 12px !important; }
+        }
     </style>
 </head>
 <body class="bg-gray-100 text-gray-800 h-screen flex flex-col overflow-hidden">
@@ -611,9 +617,25 @@
                 </div>
             </div>
 
-            <div class="flex items-center justify-between bg-gray-50 p-3 rounded-xl mb-4">
-                <span class="text-sm font-medium text-gray-600">សរុបទឹកប្រាក់</span>
-                <span id="modalTotalAmount" class="text-xl font-bold text-emerald-700">0 ៛</span>
+            <div class="bg-gray-50 p-3 rounded-xl mb-4 space-y-1.5 text-xs">
+                <div class="flex items-center justify-between text-gray-600">
+                    <span>សរុបមុនបញ្ចុះ (Sub Total)</span>
+                    <span id="modalSubTotalAmount" class="font-bold text-gray-800">0 ៛</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-gray-600">
+                    <span>បញ្ចុះតម្លៃ (Discount %)</span>
+                    <div class="flex items-center gap-1">
+                        <input type="number" id="checkoutDiscountPct" min="0" max="100" step="0.5" value="0"
+                            oninput="renderCheckoutItems()"
+                            class="w-16 px-2 py-0.5 rounded-lg border border-amber-300 bg-white text-right font-bold text-amber-700 focus:ring-2 focus:ring-amber-400 outline-none">
+                        <span class="font-bold text-amber-700">%</span>
+                        <span id="modalDiscountAmount" class="font-bold text-red-600 ml-1">(0 ៛)</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between pt-1.5 border-t border-gray-200">
+                    <span class="text-sm font-bold text-gray-700">ទឹកប្រាក់សរុប (Grand Total)</span>
+                    <span id="modalTotalAmount" class="text-xl font-bold text-emerald-700">0 ៛</span>
+                </div>
             </div>
 
             <button onclick="confirmSale()" id="btnConfirmSale" class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-3.5 rounded-xl shadow-lg text-base transition flex items-center justify-center gap-2">
@@ -922,6 +944,87 @@
         </div>
     </div>
 
+    <!-- Printable Invoice Modal (SAMBATH KH FOODS) -->
+    <div id="invoiceModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div id="invoicePrintableCard" class="bg-white w-full max-w-2xl rounded-3xl p-4 sm:p-6 shadow-2xl max-h-[94vh] overflow-y-auto text-gray-800">
+            <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b no-print">
+                <span class="text-xs font-bold text-emerald-800"><i class="fa-solid fa-file-invoice-dollar mr-1"></i> វិក្កយបត្រ (Printable Invoice)</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1">
+                        <i class="fa-solid fa-print"></i> Print / PDF
+                    </button>
+                    <button type="button" onclick="closeInvoiceModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-start justify-between gap-4 border-b-2 border-emerald-800 pb-2.5 mb-3">
+                <div>
+                    <h2 class="font-bold text-base sm:text-lg text-emerald-900 leading-tight">សម្បត្តិ ខេអេច ហ៊្វូដ</h2>
+                    <p class="font-bold text-xs tracking-wide text-gray-800">SAMBATH KH FOODS</p>
+                    <p class="text-[10px] text-gray-600 mt-0.5">គុណភាព សុវត្ថិភាព អនាម័យ</p>
+                    <p class="text-[10px] text-gray-600">អាសយដ្ឋាន៖ ផ្លូវលេខ ១៩ ផ្ទះលេខ ៦៣ សង្កាត់ចោមចៅ១ ខណ្ឌពោធិ៍សែនជ័យ រាជធានីភ្នំពេញ</p>
+                    <p class="text-[10px] text-gray-600">ទូរស័ព្ទ៖ 081/89 880 985 • E-mail: sambathrua@gmail.com</p>
+                </div>
+                <div class="text-right shrink-0">
+                    <p class="font-bold text-sm sm:text-base text-emerald-800">វិក្កយបត្រ / INVOICE</p>
+                    <p class="text-[11px] mt-1"><strong>Inv No.:</strong> <span id="invViewNo">—</span></p>
+                    <p class="text-[11px]"><strong>Date:</strong> <span id="invViewDate">—</span></p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-gray-50 p-2.5 rounded-xl border border-gray-200 text-xs mb-3">
+                <div><strong>លក់ទៅកាន់ / Selling to:</strong> <span id="invViewBuyer">—</span></div>
+                <div><strong>ទីតាំង(សាខា) / Address:</strong> <span id="invViewAddress">—</span></div>
+            </div>
+
+            <div class="overflow-x-auto mb-3">
+                <table class="w-full text-[11px] border-collapse border border-gray-300">
+                    <thead>
+                        <tr class="bg-emerald-800 text-white">
+                            <th class="border border-gray-300 px-1.5 py-1.5 text-center">ល.រ<br>N.o</th>
+                            <th class="border border-gray-300 px-1.5 py-1.5 text-left">ឈ្មោះផលិតផល<br>Product's Name</th>
+                            <th class="border border-gray-300 px-1.5 py-1.5 text-center">ចំនួនថែម<br>Order Quan.</th>
+                            <th class="border border-gray-300 px-1.5 py-1.5 text-center">ចំនួនដូរ/ខូច<br>Spoiled Quan.</th>
+                            <th class="border border-gray-300 px-1.5 py-1.5 text-right">តម្លៃរាយ<br>Unit Price</th>
+                            <th class="border border-gray-300 px-1.5 py-1.5 text-right">តម្លៃសរុប<br>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invViewItemsBody"></tbody>
+                </table>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-between items-start gap-4 text-xs">
+                <div class="space-y-0.5 text-[10px] text-gray-600 bg-emerald-50/60 p-2.5 rounded-xl border border-emerald-100 flex-1 w-full">
+                    <p class="font-bold text-emerald-900">លោកអ្នកក៏អាចធ្វើការទូទាត់ប្រាក់បានតាមរយះគណនីខាងក្រោម៖</p>
+                    <p><strong>Account Name:</strong> Sam Sambath</p>
+                    <p><strong>ABA ($):</strong> 000339002 • <strong>Khmer / ទាន់ចិត្ត:</strong> 081880985</p>
+                    <p><strong>YouTube:</strong> Sambathkhfoods • <strong>Telegram:</strong> 081 880 985</p>
+                </div>
+                <div class="w-full sm:w-56 space-y-1 border border-gray-200 rounded-xl p-2.5 bg-gray-50 shrink-0">
+                    <div class="flex justify-between"><span>Sub Total:</span><strong id="invViewSubTotal">0</strong></div>
+                    <div class="flex justify-between text-amber-700"><span>Discount (<span id="invViewDiscPct">0%</span>):</span><strong id="invViewDiscAmt">0</strong></div>
+                    <div class="flex justify-between text-sm font-bold text-emerald-800 pt-1 border-t border-gray-300">
+                        <span>Grand Total:</span>
+                        <span id="invViewGrandTotal">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-6 text-center text-xs mt-6 pt-2">
+                <div>
+                    <p class="font-bold text-gray-700 mb-8">អ្នកទទួល / Reciever</p>
+                    <p class="text-gray-400">........................................</p>
+                </div>
+                <div>
+                    <p class="font-bold text-gray-700 mb-8">អ្នកលក់ / Seller</p>
+                    <p class="text-gray-400">........................................</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 bg-gray-900/90 text-white px-4 py-2 rounded-full text-xs font-medium shadow-xl z-50 whitespace-nowrap"></div>
 
@@ -954,10 +1057,11 @@
         const DEFAULT_CATEGORIES = ['ភេសជ្ជៈសុខភាព', 'KH Kids', 'ម្ជូរ/អាហារ', 'ចាហួយ', 'ផ្សេងៗ'];
         let categories = [...DEFAULT_CATEGORIES];
         let staffList = JSON.parse(localStorage.getItem('skhf_staff_list') || '[]');
-        const DEFAULT_SHOPS = ['Lucky Supermarket', 'Chip Mong Supermarket', 'FairPlus', 'Makro Cambodia', 'Big C Cambodia', 'Olympic Super Mart', 'Plus Mart (L Residence)'];
-        let shopList = JSON.parse(localStorage.getItem('skhf_shop_list') || 'null') || [...DEFAULT_SHOPS];
+        const DEFAULT_SHOPS = ["Meet Mart (ពិភពថ្មីចំការដូង)", "Greenat Store (គីឡូ៦)", "Green Nature (បុរីហុងឡាយ)", "The Nature (ព្រែកលៀប)", "Plus Mart (លំនៅឋានអិល (បឹងទំពុន))", "ផ្សារធីតាបៃតង (តាខ្មៅ)", "Florence Café", "ផ្សារកសិផលខ្មែរសុវត្ថិភាព (បុរីលឹមឈាងហោ (ចំការដូង))", "Stone Café (បុរីពិភពថ្មី១ (ចំការដូង))", "ផ្សារស្នាដៃម៉ែ (បុរីអ័រគីដេ២០០៤)", "ផ្សារស្នាដៃម៉ែ (ព្រែកលៀប)", "សួនកសិករខ្មែរ (ទួលទំពូង)", "D Fresh (បុរីលឹមឈាងហាក់ (ចំការដូង))", "Green Mekong (បុរីពិភពថ្មី (ផ្សារត្រពាំងថ្លឹង))", "VK Fitness (រង្វង់មូលត្រីផ្សោត (កំពត))", "តេលាម៉ាត ១៩៥៦ (សែនសុខ)", "Kampuchea Tela (តេលាម៉ាតណតប៊្រីដ)", "Makro (Cambodia) Company Limited", "Heng Sovisal (16400556)", "BKH24 Mart (កោះនរាហ៍)", "Olympic Supermart (ទួលស្វាយព្រៃ)", "LH Mart (ស្ទឹងមានជ័យ)", "Funan Farm (ភ្នំពេញថ្មី)", "7Mart2500 (វាលស្បូវ)", "Total Energies (ភ្នំតាម៉ៅ)", "Direct Sell"];
+        const DEFAULT_SHOP_PROFILES = {"Meet Mart (ពិភពថ្មីចំការដូង)": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "Greenat Store (គីឡូ៦)": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "Green Nature (បុរីហុងឡាយ)": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "The Nature (ព្រែកលៀប)": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "Plus Mart (លំនៅឋានអិល (បឹងទំពុន))": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "ផ្សារធីតាបៃតង (តាខ្មៅ)": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "Florence Café": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "ផ្សារកសិផលខ្មែរសុវត្ថិភាព (បុរីលឹមឈាងហោ (ចំការដូង))": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "Stone Café (បុរីពិភពថ្មី១ (ចំការដូង))": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "ផ្សារស្នាដៃម៉ែ (បុរីអ័រគីដេ២០០៤)": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "ផ្សារស្នាដៃម៉ែ (ព្រែកលៀប)": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "សួនកសិករខ្មែរ (ទួលទំពូង)": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "D Fresh (បុរីលឹមឈាងហាក់ (ចំការដូង))": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "Green Mekong (បុរីពិភពថ្មី (ផ្សារត្រពាំងថ្លឹង))": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "VK Fitness (រង្វង់មូលត្រីផ្សោត (កំពត))": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "តេលាម៉ាត ១៩៥៦ (សែនសុខ)": {"currency": "USD", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 0.48, "ចាហួយល្ពៅ": 0.48, "ចាហួយខ្ទិះដូង": 0.48, "ទឹកសណ្តែកស": 0.75, "ទឹកសណ្តែកបៃតង": 0.75, "ទឹកសណ្តែកក្រហម": 0.75, "ទឹកល្ពៅ": 0.75, "ទឹកពោត": 0.75, "ទឹកត្រាវ": 0.75, "ទឹកម្ជូរព្រឹក": 0.75, "ទឹកត្នោត": 0.75, "ស្វាង": 1.13, "សំរ៉ងគ្រាប់ជី": 0.75, "សយហ្វីត": 0.75, "ស្វាយត្រាំ": 2.25, "ម្តេញត្រាំ": 2.25, "អំពិលត្រាំ": 2.25, "ទឹកត្រីក្រហម": 1.88, "ក្តាមប្រៃ": 2.83, "ជ្រក់ទំពាំងខេអេច": 3.75, "ជ្រក់ទំពាំងព្រិច": 4.7, "នំស្រួយតូច": 2.35}}, "Kampuchea Tela (តេលាម៉ាតណតប៊្រីដ)": {"currency": "USD", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 0.48, "ចាហួយល្ពៅ": 0.48, "ចាហួយខ្ទិះដូង": 0.48, "ទឹកសណ្តែកស": 0.75, "ទឹកសណ្តែកបៃតង": 0.75, "ទឹកសណ្តែកក្រហម": 0.75, "ទឹកល្ពៅ": 0.75, "ទឹកពោត": 0.75, "ទឹកត្រាវ": 0.75, "ទឹកម្ជូរព្រឹក": 0.75, "ទឹកត្នោត": 0.75, "ស្វាង": 1.13, "សំរ៉ងគ្រាប់ជី": 0.75, "សយហ្វីត": 0.75, "ស្វាយត្រាំ": 2.25, "ម្តេញត្រាំ": 2.25, "អំពិលត្រាំ": 2.25, "ទឹកត្រីក្រហម": 1.88, "ក្តាមប្រៃ": 2.83, "ជ្រក់ទំពាំងខេអេច": 3.75, "ជ្រក់ទំពាំងព្រិច": 4.7, "នំស្រួយតូច": 2.35}}, "Makro (Cambodia) Company Limited": {"currency": "USD", "rate": 4000, "customPricesByName": {"ទឹកសណ្តែកស": 0.75, "ទឹកសណ្តែកបៃតង": 0.75, "ទឹកសណ្តែកក្រហម": 0.75, "ទឹកល្ពៅ": 0.75, "ទឹកពោត": 0.75, "ទឹកត្រាវ": 0.75, "ទឺកម្ជូរព្រឹក": 0.75, "ទឹកត្នោត": 0.75, "សយហ្វីត": 0.75, "ទឹកសំរ៉ងគ្រាប់ជី": 0.75, "ស្វាង": 1.13, "ទឹកត្រីពិសេស": 1.05, "ទឹកត្រីក្រហម": 1.74, "ជ្រក់ទំពាំងព្រិច": 4.4}}, "Heng Sovisal (16400556)": {"currency": "USD", "rate": 4000, "customPricesByName": {"ទឹកសណ្តែកសយហ្វីត": 0.75}}, "BKH24 Mart (កោះនរាហ៍)": {"currency": "USD", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 0.48, "ចាហួយល្ពៅ": 0.48, "ចាហួយខ្ទិះដូង": 0.48, "ទឹកសណ្តែកស": 0.75, "ទឹកសណ្តែកបៃតង": 0.75, "ទឹកសណ្តែកក្រហម": 0.75, "ទឹកល្ពៅ": 0.75, "ទឹកពោត": 0.75, "ទឹកត្រាវ": 0.75, "ទឹកម្ជូរព្រឹក": 0.75, "ទឹកត្នោត": 0.75, "ស្វាង": 1.13, "សំរ៉ងគ្រាប់ជី": 0.75, "សយហ្វីត": 0.75, "ស្វាយត្រាំ": 2.25, "ម្តេញត្រាំ": 2.25, "អំពិលត្រាំ": 2.25, "ទឹកត្រីក្រហម": 1.88, "ក្តាមប្រៃ": 2.83, "ជ្រក់ទំពាំងខេអេច": 3.75, "ជ្រក់ទំពាំងព្រិច": 4.7, "នំស្រួយតូច": 2.35}}, "Olympic Supermart (ទួលស្វាយព្រៃ)": {"currency": "USD", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 0.48, "ចាហួយល្ពៅ": 0.48, "ចាហួយខ្ទិះដូង": 0.48, "ទឹកសណ្តែកស": 0.75, "ទឹកសណ្តែកបៃតង": 0.75, "ទឹកសណ្តែកក្រហម": 0.75, "ទឹកល្ពៅ": 0.75, "ទឹកពោត": 0.75, "ទឹកត្រាវ": 0.75, "ទឹកម្ជូរព្រឹក": 0.75, "ទឹកត្នោត": 0.75, "ស្វាង": 1.13, "សំរ៉ងគ្រាប់ជី": 0.75, "សយហ្វីត": 0.75, "ស្វាយត្រាំ": 2.25, "ម្តេញត្រាំ": 2.25, "អំពិលត្រាំ": 2.25, "ទឹកត្រីក្រហម": 1.88, "ក្តាមប្រៃ": 2.83, "ជ្រក់ទំពាំងខេអេច": 3.75, "ជ្រក់ទំពាំងព្រិច": 4.7, "នំស្រួយតូច": 2.35}}, "LH Mart (ស្ទឹងមានជ័យ)": {"currency": "USD", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 0.48, "ចាហួយល្ពៅ": 0.48, "ចាហួយខ្ទិះដូង": 0.48, "ទឹកសណ្តែកស": 0.75, "ទឹកសណ្តែកបៃតង": 0.75, "ទឹកសណ្តែកក្រហម": 0.75, "ទឹកល្ពៅ": 0.75, "ទឹកពោត": 0.75, "ទឹកត្រាវ": 0.75, "ទឹកម្ជូរព្រឹក": 0.75, "ទឹកត្នោត": 0.75, "ស្វាង": 1.13, "សំរ៉ងគ្រាប់ជី": 0.75, "សយហ្វីត": 0.75, "ស្វាយត្រាំ": 2.25, "ម្តេញត្រាំ": 2.25, "អំពិលត្រាំ": 2.25, "ទឹកត្រីក្រហម": 1.88, "ក្តាមប្រៃ": 2.83, "ជ្រក់ទំពាំងខេអេច": 3.75, "ជ្រក់ទំពាំងព្រិច": 4.7, "នំស្រួយតូច": 2.35}}, "Funan Farm (ភ្នំពេញថ្មី)": {"currency": "USD", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 0.48, "ចាហួយល្ពៅ": 0.48, "ចាហួយខ្ទិះដូង": 0.48, "ទឹកសណ្តែកស": 0.75, "ទឹកសណ្តែកបៃតង": 0.75, "ទឹកសណ្តែកក្រហម": 0.75, "ទឹកល្ពៅ": 0.75, "ទឹកពោត": 0.75, "ទឹកត្រាវ": 0.75, "ទឹកម្ជូរព្រឹក": 0.75, "ទឹកត្នោត": 0.75, "ស្វាង": 1.13, "សំរ៉ងគ្រាប់ជី": 0.75, "សយហ្វីត": 0.75, "ស្វាយត្រាំ": 2.25, "ម្តេញត្រាំ": 2.25, "អំពិលត្រាំ": 2.25, "ទឹកត្រីក្រហម": 1.88, "ក្តាមប្រៃ": 2.83, "ជ្រក់ទំពាំងខេអេច": 3.75, "ជ្រក់ទំពាំងព្រិច": 4.7, "នំស្រួយតូច": 2.35}}, "7Mart2500 (វាលស្បូវ)": {"currency": "USD", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 0.48, "ចាហួយល្ពៅ": 0.48, "ចាហួយខ្ទិះដូង": 0.48, "ទឹកសណ្តែកស": 0.75, "ទឹកសណ្តែកបៃតង": 0.75, "ទឹកសណ្តែកក្រហម": 0.75, "ទឹកល្ពៅ": 0.75, "ទឹកពោត": 0.75, "ទឹកត្រាវ": 0.75, "ទឹកម្ជូរព្រឹក": 0.75, "ទឹកត្នោត": 0.75, "ស្វាង": 1.13, "សំរ៉ងគ្រាប់ជី": 0.75, "សយហ្វីត": 0.75, "ស្វាយត្រាំ": 2.25, "ម្តេញត្រាំ": 2.25, "អំពិលត្រាំ": 2.25, "ទឹកត្រីក្រហម": 1.88, "ក្តាមប្រៃ": 2.83, "ជ្រក់ទំពាំងខេអេច": 3.75, "ជ្រក់ទំពាំងព្រិច": 4.7, "នំស្រួយតូច": 2.35}}, "Total Energies (ភ្នំតាម៉ៅ)": {"currency": "USD", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 0.48, "ចាហួយល្ពៅ": 0.48, "ចាហួយខ្ទិះដូង": 0.48, "ទឹកសណ្តែកស": 0.75, "ទឹកសណ្តែកបៃតង": 0.75, "ទឹកសណ្តែកក្រហម": 0.75, "ទឹកល្ពៅ": 0.75, "ទឹកពោត": 0.75, "ទឹកត្រាវ": 0.75, "ទឹកម្ជូរព្រឹក": 0.75, "ទឹកត្នោត": 0.75, "ស្វាង": 1.13, "សំរ៉ងគ្រាប់ជី": 0.75, "សយហ្វីត": 0.75, "ស្វាយត្រាំ": 2.25, "ម្តេញត្រាំ": 2.25, "អំពិលត្រាំ": 2.25, "ទឹកត្រីក្រហម": 1.88, "ក្តាមប្រៃ": 2.83, "ជ្រក់ទំពាំងខេអេច": 3.75, "ជ្រក់ទំពាំងព្រិច": 4.7, "នំស្រួយតូច": 2.35}}, "Direct Sell": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}};
+        let shopList = Array.from(new Set([...(JSON.parse(localStorage.getItem('skhf_shop_list') || 'null') || []), ...DEFAULT_SHOPS]));
         // shopProfiles: { [shopName]: { currency: 'KHR' | 'USD', rate: number, customPrices: { [productId]: number } } }
-        let shopProfiles = JSON.parse(localStorage.getItem('skhf_shop_profiles') || '{}');
+        let shopProfiles = { ...DEFAULT_SHOP_PROFILES, ...JSON.parse(localStorage.getItem('skhf_shop_profiles') || '{}') };
         const DEFAULT_PRICE_REASONS = ['ភ្ញៀវតថ្លៃ', 'ភ្ញៀវប្រចាំ', 'ទិញច្រើន/លក់ដុំ', 'ប្រូម៉ូសិន', 'ទំនិញជិតផុតកំណត់'];
         let priceReasons = JSON.parse(localStorage.getItem('skhf_price_reasons') || 'null') || [...DEFAULT_PRICE_REASONS];
         const DEFAULT_VOID_REASONS = ['ចុចខុសមុខទំនិញ', 'ចុចខុសចំនួន', 'ភ្ញៀវដូរចិត្ត / លែងទិញ', 'ចុចលើសដង (ស្ទួន)', 'ចុចខុសវិធីទូទាត់'];
@@ -970,6 +1074,7 @@
         let sales = [];
         let cart = {}; // { productId: qty }
         let cartPrices = {}; // { productId: customUnitPrice }
+        let cartSpoiled = {}; // { productId: spoiled/return qty }
         let cartPriceReasons = {}; // { productId: reasonText }
         let selectedCategory = 'ទាំងអស់';
         let selectedPayment = 'សាច់ប្រាក់';
@@ -1418,6 +1523,8 @@
             cart = {};
             cartPrices = {};
             cartPriceReasons = {};
+            cartSpoiled = {};
+            if (discInp) discInp.value = '0';
             document.getElementById('loginScreen').classList.remove('hidden');
             document.getElementById('adminPinInput').value = '';
         };
@@ -1726,6 +1833,7 @@
                 delete cart[productId];
                 delete cartPrices[productId];
                 delete cartPriceReasons[productId];
+                delete cartSpoiled[productId];
             } else {
                 cart[productId] = newQty;
             }
@@ -2076,6 +2184,15 @@
                 if (prof && prof.customPrices && prof.customPrices[p?.id] !== undefined) {
                     return Number(prof.customPrices[p.id]);
                 }
+                if (prof && prof.customPricesByName && p?.name) {
+                    const pNameTrim = p.name.trim();
+                    if (prof.customPricesByName[pNameTrim] !== undefined) {
+                        return Number(prof.customPricesByName[pNameTrim]);
+                    }
+                    // Loose match if bottle size like 320ml is appended in POS
+                    const matchedKey = Object.keys(prof.customPricesByName).find(k => pNameTrim.includes(k) || k.includes(pNameTrim));
+                    if (matchedKey) return Number(prof.customPricesByName[matchedKey]);
+                }
                 const baseWh = wholesale > 0 ? wholesale : retail;
                 if (prof && prof.currency === 'USD') {
                     const rate = Number(prof.rate || 4000) || 4000;
@@ -2088,7 +2205,8 @@
 
         function getCartSummary() {
             let totalQty = 0;
-            let totalAmount = 0;
+            let totalSpoiled = 0;
+            let subTotalAmount = 0;
             const items = [];
             for (const [id, qty] of Object.entries(cart)) {
                 const p = products.find(x => x.id === id);
@@ -2096,12 +2214,30 @@
                     const activeShop = currentUser?.location === 'ដឹកឱ្យហាង' ? (document.getElementById('checkoutShopSelect')?.value || '') : '';
                     const basePrice = getEffectiveUnitPrice(p, currentUser?.location, activeShop);
                     const unitPrice = (cartPrices[id] !== undefined && !isNaN(cartPrices[id])) ? Number(cartPrices[id]) : basePrice;
+                    const spoiledQty = Math.max(0, Math.min(qty, Number(cartSpoiled[id] || 0) || 0));
+                    const netQty = Math.max(0, qty - spoiledQty);
+                    const lineSubtotal = unitPrice * netQty;
                     totalQty += qty;
-                    totalAmount += (unitPrice * qty);
-                    items.push({ id: p.id, name: p.name, price: unitPrice, originalPrice: basePrice, priceReason: (unitPrice !== basePrice) ? (cartPriceReasons[id] || '') : '', qty, subtotal: unitPrice * qty });
+                    totalSpoiled += spoiledQty;
+                    subTotalAmount += lineSubtotal;
+                    items.push({
+                        id: p.id,
+                        name: p.name,
+                        price: unitPrice,
+                        originalPrice: basePrice,
+                        priceReason: (unitPrice !== basePrice) ? (cartPriceReasons[id] || '') : '',
+                        qty,
+                        spoiledQty,
+                        netQty,
+                        subtotal: lineSubtotal
+                    });
                 }
             }
-            return { totalQty, totalAmount, items };
+            const discPctRaw = Number(document.getElementById('checkoutDiscountPct')?.value || 0);
+            const discountPct = (!isNaN(discPctRaw) && discPctRaw > 0) ? Math.min(100, discPctRaw) : 0;
+            const discountAmount = Number((subTotalAmount * (discountPct / 100)).toFixed(2));
+            const totalAmount = Number(Math.max(0, subTotalAmount - discountAmount).toFixed(2));
+            return { totalQty, totalSpoiled, subTotalAmount, discountPct, discountAmount, totalAmount, items };
         }
 
         function updateCartBar() {
@@ -2675,8 +2811,18 @@
         window.onCheckoutShopChanged = () => {
             cartPrices = {};
             cartPriceReasons = {};
+            const prof = getSelectedShopProfile();
+            const badge = document.getElementById('checkoutShopCountBadge');
+            if (badge) {
+                if (prof && prof.currency === 'USD') {
+                    badge.textContent = `${shopList.length} ហាង • USD ($1 = ${Number(prof.rate || 4000).toLocaleString('en-US')}៛)`;
+                } else {
+                    badge.textContent = `${shopList.length} ហាង • KHR (៛)`;
+                }
+            }
             renderCheckoutItems();
             renderCheckoutQuickProducts();
+            updateCartBar();
         };
 
         window.renderCheckoutQuickProducts = () => {
@@ -2763,8 +2909,16 @@
             document.getElementById('checkoutModal').classList.add('hidden');
         };
 
+        window.updateCartItemSpoiled = (productId, rawVal) => {
+            const maxQ = cart[productId] || 0;
+            const val = Math.max(0, Math.min(maxQ, Number(rawVal) || 0));
+            cartSpoiled[productId] = val;
+            renderCheckoutItems();
+            updateCartBar();
+        };
+
         function renderCheckoutItems() {
-            const { totalAmount, items } = getCartSummary();
+            const { subTotalAmount, discountPct, discountAmount, totalAmount, items } = getCartSummary();
             if (items.length === 0) {
                 closeCheckoutModal();
                 return;
@@ -2772,6 +2926,10 @@
             const curProf = getSelectedShopProfile();
             const curCode = curProf?.currency || 'KHR';
             const curSym = curCode === 'USD' ? '$' : '៛';
+            const subElAll = document.getElementById('modalSubTotalAmount');
+            const discElAll = document.getElementById('modalDiscountAmount');
+            if (subElAll) subElAll.textContent = formatMoneyByCurrency(subTotalAmount, curCode);
+            if (discElAll) discElAll.textContent = `(-${formatMoneyByCurrency(discountAmount, curCode)})`;
             document.getElementById('modalTotalAmount').textContent = formatMoneyByCurrency(totalAmount, curCode);
             document.getElementById('checkoutItemsList').innerHTML = items.map(item => {
                 const isDiscounted = item.price !== item.originalPrice;
@@ -2779,14 +2937,18 @@
                 <div class="flex items-center justify-between bg-gray-50 p-2.5 rounded-xl gap-2">
                     <div class="flex-1 min-w-0">
                         <p class="font-bold text-xs text-gray-800 truncate">${item.name}</p>
-                        <div class="flex items-center gap-1.5 mt-1">
-                            <span class="text-[10px] text-gray-500">តម្លៃ/ឯកតា:</span>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                            <span class="text-[10px] text-gray-500">តម្លៃ:</span>
                             <input type="number" step="any" inputmode="decimal" value="${item.price}"
                                 oninput="updateCartItemPrice('${item.id}', this.value)"
-                                class="w-24 px-2 py-1 rounded-lg border ${isDiscounted ? 'border-amber-400 bg-amber-50 text-amber-800' : 'border-gray-300 bg-white text-emerald-700'} text-xs font-bold focus:ring-2 focus:ring-emerald-500 outline-none">
+                                class="w-20 px-1.5 py-1 rounded-lg border ${isDiscounted ? 'border-amber-400 bg-amber-50 text-amber-800' : 'border-gray-300 bg-white text-emerald-700'} text-xs font-bold focus:ring-2 focus:ring-emerald-500 outline-none">
                             <span class="text-[10px] text-gray-400">${curSym}</span>
+                            <span class="text-[10px] font-bold ml-1 ${Number(item.spoiledQty || 0) > 0 ? 'text-red-600' : 'text-gray-600'}">ដូរ/ខូច/ប្រូម៉ូសិន:</span>
+                            <input type="number" min="0" max="${item.qty}" inputmode="numeric" value="${item.spoiledQty || 0}"
+                                oninput="updateCartItemSpoiled('${item.id}', this.value)"
+                                class="w-12 px-1.5 py-1 rounded-lg border ${Number(item.spoiledQty || 0) > 0 ? 'border-red-400 bg-red-50 text-red-600 font-bold' : 'border-gray-300 bg-white text-gray-900 font-semibold'} text-center text-xs focus:ring-2 focus:ring-red-400 outline-none">
                         </div>
-                        <p class="text-[10px] text-gray-500 mt-0.5">សរុបមុខនេះ: <strong id="checkout-sub-${item.id}" class="text-emerald-700">${formatMoneyByCurrency(item.subtotal, curCode)}</strong>${isDiscounted ? ` <span class="text-amber-600">(ដើម ${formatMoneyByCurrency(item.originalPrice, curCode)})</span>` : ''}</p>
+                        <p class="text-[10px] text-gray-500 mt-0.5">កុម្ម៉ង់: <strong class="text-gray-900">${item.qty}</strong> • សុទ្ធ: <strong class="text-gray-900">${item.netQty}</strong>${Number(item.spoiledQty || 0) > 0 ? ` • <strong class="text-red-600">ដូរ/ខូច/ប្រូម៉ូសិន: ${item.spoiledQty}</strong>` : ''} • សរុប: <strong id="checkout-sub-${item.id}" class="text-emerald-700">${formatMoneyByCurrency(item.subtotal, curCode)}</strong>${isDiscounted ? ` <span class="text-amber-600">(ដើម ${formatMoneyByCurrency(item.originalPrice, curCode)})</span>` : ''}</p>
                         <div id="checkout-reason-box-${item.id}" class="${isDiscounted ? '' : 'hidden'} mt-1.5 pt-1.5 border-t border-amber-200/70">
                             <p class="text-[10px] font-semibold text-amber-800 mb-1">មូលហេតុកែតម្លៃ (ចុចរើស ឬវាយបន្ថែម)៖</p>
                             <div class="flex flex-wrap gap-1 mb-1">
@@ -2801,9 +2963,9 @@
                                 class="w-full px-2 py-1 rounded-lg border border-amber-300 bg-white text-[10px] focus:ring-2 focus:ring-amber-400 outline-none">
                         </div>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0">
+                    <div class="flex items-center gap-1.5 shrink-0">
                         <button onclick="changeCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-gray-300 text-gray-700 font-bold">-</button>
-                        <span class="w-5 text-center text-xs font-bold">${item.qty}</span>
+                        <span class="w-5 text-center text-xs font-bold text-gray-900">${item.qty}</span>
                         <button onclick="changeCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold">+</button>
                     </div>
                 </div>`;
@@ -2825,7 +2987,7 @@
         };
 
         window.confirmSale = async () => {
-            const { totalQty, totalAmount, items } = getCartSummary();
+            const { totalQty, totalSpoiled, subTotalAmount, discountPct, discountAmount, totalAmount, items } = getCartSummary();
             if (items.length === 0) return;
 
             const btn = document.getElementById('btnConfirmSale');
@@ -2837,6 +2999,10 @@
                 txId,
                 items,
                 totalQty,
+                totalSpoiled,
+                subTotalAmount,
+                discountPct,
+                discountAmount,
                 totalAmount,
                 paymentMethod: selectedPayment,
                 sellerName: currentUser.name,
@@ -2958,6 +3124,7 @@
                             <div class="flex items-center gap-2 shrink-0">
                                 ${isUnpaid ? `<button onclick="markSalePaid('${s.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-sm">✅ សងរួច</button>` : ''}
                                 ${canEditOrVoid ? `
+                                    <button onclick="openInvoiceModal('${s.id}')" title="មើលវិក្កយបត្រ / Print Invoice" class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs"><i class="fa-solid fa-file-invoice"></i></button>
                                     <button onclick="openEditSaleModal('${s.id}')" title="កែវិធីទូទាត់/ទីតាំង/បោះបង់" class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-xs"><i class="fa-solid fa-pen"></i></button>
                                     <button onclick="voidSale('${s.id}')" title="បោះបង់វិក្កយបត្រ (Void) & សងស្តុកវិញ" class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xs"><i class="fa-solid fa-ban"></i></button>
                                 ` : ''}
@@ -3946,6 +4113,50 @@
                 }
             }
         }
+
+        
+        window.openInvoiceModal = (saleId) => {
+            const s = sales.find(x => x.id === saleId);
+            if (!s) return;
+            const cur = s.currency || 'KHR';
+            document.getElementById('invViewNo').textContent = s.txId || '—';
+            document.getElementById('invViewDate').textContent = s.dateStr || '—';
+            document.getElementById('invViewBuyer').textContent = s.shopName || s.sellerName || 'ភ្ញៀវទូទៅ';
+            document.getElementById('invViewAddress').textContent = s.location || 'កន្លែងផលិត/ផ្ទះ';
+
+            const rows = s.items || [];
+            document.getElementById('invViewItemsBody').innerHTML = rows.map((it, idx) => {
+                const ordQ = Number(it.qty || 0);
+                const spQ = Number(it.spoiledQty || 0);
+                const up = Number(it.price || 0);
+                const sub = it.subtotal !== undefined ? Number(it.subtotal) : (up * Math.max(0, ordQ - spQ));
+                return `
+                    <tr>
+                        <td class="border border-gray-300 px-1.5 py-1 text-center">${idx + 1}</td>
+                        <td class="border border-gray-300 px-1.5 py-1 font-medium">${it.name}</td>
+                        <td class="border border-gray-300 px-1.5 py-1 text-center text-gray-900 font-bold">${ordQ}</td>
+                        <td class="border border-gray-300 px-1.5 py-1 text-center ${spQ > 0 ? 'text-red-600 font-bold bg-red-50/40' : 'text-gray-400'}">${spQ > 0 ? spQ : ''}</td>
+                        <td class="border border-gray-300 px-1.5 py-1 text-right">${formatMoneyByCurrency(up, cur)}</td>
+                        <td class="border border-gray-300 px-1.5 py-1 text-right font-bold">${formatMoneyByCurrency(sub, cur)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const subTot = s.subTotalAmount !== undefined ? Number(s.subTotalAmount) : Number(s.totalAmount || 0);
+            const discPct = Number(s.discountPct || 0);
+            const discAmt = s.discountAmount !== undefined ? Number(s.discountAmount) : 0;
+            const grandTot = Number(s.totalAmount || 0);
+
+            document.getElementById('invViewSubTotal').textContent = formatMoneyByCurrency(subTot, cur);
+            document.getElementById('invViewDiscPct').textContent = `${discPct}%`;
+            document.getElementById('invViewDiscAmt').textContent = `-${formatMoneyByCurrency(discAmt, cur)}`;
+            document.getElementById('invViewGrandTotal').textContent = formatMoneyByCurrency(grandTot, cur);
+            document.getElementById('invoiceModal').classList.remove('hidden');
+        };
+
+        window.closeInvoiceModal = () => {
+            document.getElementById('invoiceModal').classList.add('hidden');
+        };
 
         // Initialize
         renderStoreLogo();
