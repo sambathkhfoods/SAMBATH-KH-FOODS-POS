@@ -695,6 +695,14 @@
                         </select>
                     </div>
                 </div>
+                <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="expMonthlyFixedInput" class="text-[11px] font-bold text-amber-950">ចំណាយថេរប្រចាំខែ (Fixed Cost / ខែ)</label>
+                        <span id="expDailyFixedAutoText" class="text-[10px] font-bold text-amber-800">≈ 0 ៛ / ថ្ងៃ</span>
+                    </div>
+                    <input type="number" id="expMonthlyFixedInput" step="any" inputmode="decimal" oninput="saveMonthlyFixedCost()" placeholder="ឧ. 3000000 (ជួលទីតាំង, ប្រាក់ខែថេរ...)" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-gray-900 focus:ring-2 focus:ring-amber-500 outline-none">
+                    <p class="text-[10px] text-amber-800">ប្រព័ន្ធចែកជាប្រចាំថ្ងៃស្វ័យប្រវត្តិ (ចែកតាមចំនួនថ្ងៃនៃខែដែលបានជ្រើស)</p>
+                </div>
                 <div>
                     <label for="expNoteInput" class="block text-[10px] font-medium text-gray-600 mb-1">កំណត់ចំណាំ / អ្នកផ្គត់ផ្គង់</label>
                     <input type="text" id="expNoteInput" placeholder="ស្រេចចិត្ត..." class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
@@ -1336,6 +1344,7 @@
         let stockLogs = [];
         let dailyExpenses = [];
         let expenseFxRate = Number(localStorage.getItem('skhf_exp_fx_rate') || 4100) || 4100;
+        let monthlyFixedCostKHR = Number(localStorage.getItem('skhf_monthly_fixed_khr') || 0) || 0;
         let selectedExpenseSection = 'ទាំងអស់';
         let isCustomExpenseMode = false;
 
@@ -2097,6 +2106,23 @@
                 stockLogs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 if (currentUser?.role === 'admin') renderDashboard();
             }, (err) => console.error("Stock logs listener error:", err));
+
+            // Expenses Fixed Cost Config Listener
+            onSnapshot(doc(db, "settings", "expensesConfig"), (docSnap) => {
+                if (docSnap.exists()) {
+                    const cfg = docSnap.data();
+                    if (cfg.monthlyFixedCostKHR !== undefined) {
+                        monthlyFixedCostKHR = Number(cfg.monthlyFixedCostKHR) || 0;
+                        localStorage.setItem('skhf_monthly_fixed_khr', String(monthlyFixedCostKHR));
+                        const fxEl = document.getElementById('expMonthlyFixedInput');
+                        if (fxEl && document.activeElement !== fxEl) {
+                            fxEl.value = monthlyFixedCostKHR > 0 ? String(monthlyFixedCostKHR) : '';
+                        }
+                        if (!document.getElementById('view-expenses')?.classList.contains('hidden')) renderExpensesView();
+                        if (currentUser?.role === 'admin') renderDashboard();
+                    }
+                }
+            }, (err) => console.error("Expenses config listener error:", err));
 
             // Daily Expenses Listener
             const expensesQuery = query(collection(db, "expenses"), orderBy("localTime", "desc"), limit(1000));
@@ -4237,7 +4263,22 @@
                 .filter(s => s.status !== 'voided' && (s.dateStr || '').startsWith(curPrefix))
                 .reduce((acc, s) => acc + getSaleAmountInKHR(s, rateDash), 0);
             const periodExpenses = dailyExpenses.filter(e => (e.dateStr || '').startsWith(curPrefix));
-            const periodExpKHR = periodExpenses.reduce((acc, e) => acc + (Number(e.totalKHR) || (e.currency === 'USD' ? Math.round((Number(e.totalNative) || 0) * rateDash) : Math.round(Number(e.totalNative) || 0))), 0);
+            const periodVarExpKHR = periodExpenses.reduce((acc, e) => acc + (Number(e.totalKHR) || (e.currency === 'USD' ? Math.round((Number(e.totalNative) || 0) * rateDash) : Math.round(Number(e.totalNative) || 0))), 0);
+            let periodFixedAllocKHR = 0;
+            if (monthlyFixedCostKHR > 0) {
+                if (dashPeriod === 'day') {
+                    periodFixedAllocKHR = getDailyAllocatedFixedKHR(curPrefix);
+                } else if (dashPeriod === 'month') {
+                    periodFixedAllocKHR = Math.round(monthlyFixedCostKHR);
+                } else if (dashPeriod === 'year') {
+                    const monthsInYear = new Set([
+                        ...sales.filter(s => s.status !== 'voided' && (s.dateStr || '').startsWith(curPrefix + '-')).map(s => (s.dateStr || '').slice(0, 7)),
+                        ...periodExpenses.map(e => (e.dateStr || '').slice(0, 7))
+                    ].filter(Boolean));
+                    periodFixedAllocKHR = Math.round(monthlyFixedCostKHR * Math.max(1, monthsInYear.size));
+                }
+            }
+            const periodExpKHR = periodVarExpKHR + periodFixedAllocKHR;
             const periodNetKHR = periodRevKHR - periodExpKHR;
 
             const pnlRevEl = document.getElementById('dashPnlRevenue');
@@ -4963,8 +5004,22 @@
             const dayExpenses = dailyExpenses.filter(e => e.dateStr === chosenDate);
             const monthExpenses = dailyExpenses.filter(e => (e.dateStr || '').startsWith(monthPrefix));
 
-            const dayExpKHR = dayExpenses.reduce((acc, e) => acc + (Number(e.totalKHR) || (e.currency === 'USD' ? Math.round((Number(e.totalNative) || 0) * rate) : Math.round(Number(e.totalNative) || 0))), 0);
-            const monthExpKHR = monthExpenses.reduce((acc, e) => acc + (Number(e.totalKHR) || (e.currency === 'USD' ? Math.round((Number(e.totalNative) || 0) * rate) : Math.round(Number(e.totalNative) || 0))), 0);
+            const mFixedInp = document.getElementById('expMonthlyFixedInput');
+            if (mFixedInp && document.activeElement !== mFixedInp && !mFixedInp.value && monthlyFixedCostKHR > 0) {
+                mFixedInp.value = String(monthlyFixedCostKHR);
+            }
+            const daysInSelMonth = getDaysInYearMonth(monthPrefix);
+            const dayFixedAllocKHR = getDailyAllocatedFixedKHR(chosenDate);
+            const monthFixedAllocKHR = monthlyFixedCostKHR > 0 ? Math.round(monthlyFixedCostKHR) : 0;
+            const dailyFixedTxtEl = document.getElementById('expDailyFixedAutoText');
+            if (dailyFixedTxtEl) {
+                dailyFixedTxtEl.textContent = `≈ ${formatKHR(dayFixedAllocKHR)} / ថ្ងៃ (${daysInSelMonth} ថ្ងៃ)`;
+            }
+
+            const dayVarExpKHR = dayExpenses.reduce((acc, e) => acc + (Number(e.totalKHR) || (e.currency === 'USD' ? Math.round((Number(e.totalNative) || 0) * rate) : Math.round(Number(e.totalNative) || 0))), 0);
+            const monthVarExpKHR = monthExpenses.reduce((acc, e) => acc + (Number(e.totalKHR) || (e.currency === 'USD' ? Math.round((Number(e.totalNative) || 0) * rate) : Math.round(Number(e.totalNative) || 0))), 0);
+            const dayExpKHR = dayVarExpKHR + dayFixedAllocKHR;
+            const monthExpKHR = monthVarExpKHR + monthFixedAllocKHR;
 
             const dayRevKHR = sales
                 .filter(s => s.status !== 'voided' && s.dateStr === chosenDate)
@@ -5011,7 +5066,14 @@
 
             if (ratioEl) {
                 const pct = dayRevKHR > 0 ? ((dayExpKHR / dayRevKHR) * 100).toFixed(1) : '0.0';
-                ratioEl.textContent = `សមាមាត្រចំណាយធៀបចំណូលថ្ងៃនេះ៖ ${pct}% • ចំណាយខែ (${monthPrefix})៖ ${formatKHR(monthExpKHR)}`;
+                const cmRatio = dayRevKHR > 0 ? ((dayRevKHR - dayVarExpKHR) / dayRevKHR) : 0;
+                const beHint = (dayFixedAllocKHR > 0 && cmRatio > 0)
+                    ? ` • ស្មើដើមប្រមាណ៖ ${formatKHR(Math.round(dayFixedAllocKHR / cmRatio))}`
+                    : '';
+                const gapHint = netKHR < 0
+                    ? ` • ខ្វះចំណូល៖ ${formatKHR(Math.abs(netKHR))}`
+                    : '';
+                ratioEl.textContent = `សមាមាត្រចំណាយធៀបចំណូល៖ ${pct}% (ចំណាយថេរថ្ងៃនេះ៖ ${formatKHR(dayFixedAllocKHR)})${gapHint}${beHint} • ចំណាយខែ (${monthPrefix})៖ ${formatKHR(monthExpKHR)}`;
             }
 
             // Section Summary Breakdown
@@ -5125,6 +5187,38 @@
                     : `<p class="text-gray-400 text-center py-3">មិនទាន់មានការកត់ចំណាយនៅថ្ងៃ ${chosenDate} ទេ</p>`;
             }
         }
+
+        function getDaysInYearMonth(ymStr) {
+            const parts = (ymStr || '').split('-').map(Number);
+            const y = parts[0] || new Date().getFullYear();
+            const m = parts[1] || (new Date().getMonth() + 1);
+            return new Date(y, m, 0).getDate() || 30;
+        }
+
+        function getDailyAllocatedFixedKHR(dateOrYmStr) {
+            const mFixed = Number(monthlyFixedCostKHR || 0);
+            if (!mFixed || mFixed <= 0) return 0;
+            const ym = (dateOrYmStr || '').slice(0, 7) || toLocalIsoDate(new Date()).slice(0, 7);
+            const days = getDaysInYearMonth(ym);
+            return Math.round(mFixed / days);
+        }
+
+        window.saveMonthlyFixedCost = async () => {
+            const inp = document.getElementById('expMonthlyFixedInput');
+            const val = Number(inp?.value || 0);
+            monthlyFixedCostKHR = (!isNaN(val) && val >= 0) ? val : 0;
+            localStorage.setItem('skhf_monthly_fixed_khr', String(monthlyFixedCostKHR));
+            if (navigator.onLine) {
+                setDoc(doc(db, "settings", "expensesConfig"), {
+                    monthlyFixedCostKHR,
+                    updatedAt: Date.now()
+                }, { merge: true }).catch(() => {});
+            }
+            renderExpensesView();
+            if (!document.getElementById('view-dashboard')?.classList.contains('hidden')) {
+                renderDashboard();
+            }
+        };
 
         window.exportExpensesCSV = () => {
             const chosenDate = document.getElementById('expDateInput')?.value || toLocalIsoDate(new Date());
