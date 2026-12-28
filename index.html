@@ -1524,9 +1524,16 @@
             cartPrices = {};
             cartPriceReasons = {};
             cartSpoiled = {};
-            if (discInp) discInp.value = '0';
-            document.getElementById('loginScreen').classList.remove('hidden');
-            document.getElementById('adminPinInput').value = '';
+            const discEl = document.getElementById('checkoutDiscountPct');
+            if (discEl) discEl.value = '0';
+            ['checkoutModal', 'productModal', 'shopProfileModal', 'pinModal', 'editSaleModal', 'voidSaleModal', 'stockLogModal', 'invoiceModal'].forEach(mid => {
+                const m = document.getElementById(mid);
+                if (m) m.classList.add('hidden');
+            });
+            const loginEl = document.getElementById('loginScreen');
+            if (loginEl) loginEl.classList.remove('hidden');
+            const pinEl = document.getElementById('adminPinInput');
+            if (pinEl) pinEl.value = '';
         };
 
         let settingsListenersStarted = false;
@@ -3373,26 +3380,48 @@
 
             try {
                 if (navigator.onLine) {
-                    await runTransaction(db, async (transaction) => {
-                        const items = s.items || [];
-                        for (const item of items) {
-                            const prodRef = doc(db, "products", item.id);
-                            const prodDoc = await transaction.get(prodRef);
-                            if (prodDoc.exists()) {
-                                const restoredStock = (prodDoc.data().stock || 0) + (item.qty || 0);
-                                transaction.update(prodRef, { stock: restoredStock });
+                    try {
+                        await runTransaction(db, async (transaction) => {
+                            const saleRef = doc(db, "sales", saleId);
+                            const saleSnap = await transaction.get(saleRef);
+                            if (!saleSnap.exists()) {
+                                transaction.set(saleRef, { ...s, ...voidPayload }, { merge: true });
+                                return;
                             }
-                        }
-                        transaction.update(doc(db, "sales", saleId), voidPayload);
-                    });
+                            if (saleSnap.data()?.status === 'voided') {
+                                transaction.update(saleRef, voidPayload);
+                                return;
+                            }
+                            const items = saleSnap.data()?.items || s.items || [];
+                            for (const item of items) {
+                                if (!item?.id) continue;
+                                const prodRef = doc(db, "products", item.id);
+                                const prodDoc = await transaction.get(prodRef);
+                                if (prodDoc.exists()) {
+                                    const restoredStock = (prodDoc.data().stock || 0) + (Number(item.qty) || 0);
+                                    transaction.update(prodRef, { stock: restoredStock });
+                                }
+                            }
+                            transaction.update(saleRef, voidPayload);
+                        });
+                    } catch (txErr) {
+                        console.warn("Transaction fallback to set/update:", txErr);
+                        await setDoc(doc(db, "sales", saleId), voidPayload, { merge: true });
+                    }
                 } else {
-                    updateDoc(doc(db, "sales", saleId), voidPayload).catch(console.error);
+                    const idx = sales.findIndex(x => x.id === saleId);
+                    if (idx >= 0) sales[idx] = { ...sales[idx], ...voidPayload };
+                    setDoc(doc(db, "sales", saleId), voidPayload, { merge: true }).catch(console.error);
                     for (const item of (s.items || [])) {
+                        if (!item?.id) continue;
                         const p = products.find(x => x.id === item.id);
                         if (p) {
-                            updateDoc(doc(db, "products", item.id), { stock: (p.stock || 0) + (item.qty || 0) }).catch(console.error);
+                            p.stock = (p.stock || 0) + (Number(item.qty) || 0);
+                            updateDoc(doc(db, "products", item.id), { stock: p.stock }).catch(console.error);
                         }
                     }
+                    renderHistory();
+                    if (currentUser?.role === 'admin') renderDashboard();
                 }
                 closeVoidSaleModal();
                 showToast(navigator.onLine ? "✅ បានបោះបង់វិក្កយបត្រ និងសងស្តុកវិញរួចរាល់!" : "✅ បានបោះបង់ (Offline) — នឹង Sync ពេលមានសេវា!");
@@ -4157,6 +4186,16 @@
         window.closeInvoiceModal = () => {
             document.getElementById('invoiceModal').classList.add('hidden');
         };
+
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                ['checkoutModal', 'productModal', 'shopProfileModal', 'pinModal', 'editSaleModal', 'voidSaleModal', 'stockLogModal', 'invoiceModal'].forEach(mid => {
+                    const m = document.getElementById(mid);
+                    if (m && !m.classList.contains('hidden')) m.classList.add('hidden');
+                });
+            }
+        });
 
         // Initialize
         renderStoreLogo();
