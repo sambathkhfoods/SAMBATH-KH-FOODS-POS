@@ -5220,12 +5220,16 @@
             }
         };
 
-        window.exportExpensesCSV = () => {
+                window.exportExpensesCSV = (scope = 'day') => {
             const chosenDate = document.getElementById('expDateInput')?.value || toLocalIsoDate(new Date());
+            const monthPrefix = chosenDate.slice(0, 7);
             const rate = getExpenseRate();
-            const rowsToExport = dailyExpenses.filter(e => e.dateStr === chosenDate);
+            const rowsToExport = scope === 'month'
+                ? dailyExpenses.filter(e => (e.dateStr || '').startsWith(monthPrefix))
+                : dailyExpenses.filter(e => e.dateStr === chosenDate);
             if (!rowsToExport.length) {
-                showToast(`មិនមានទិន្នន័យចំណាយនៅថ្ងៃ ${chosenDate} ដើម្បី Export ទេ!`, true);
+                const labelTxt = scope === 'month' ? `ខែ ${monthPrefix}` : `ថ្ងៃ ${chosenDate}`;
+                showToast(`មិនមានទិន្នន័យចំណាយនៅ${labelTxt} ដើម្បី Export ទេ!`, true);
                 return;
             }
             const headers = ['Date', 'Section', 'Material Name', 'Linked Product', 'Qty', 'Unit', 'Unit Price', 'Currency', 'Total (Native)', 'Total (KHR)', 'FX Rate', 'Recorded By', 'Note'];
@@ -5250,17 +5254,17 @@
                 ].map(v => `"${String(v).replace(/"/g, '""')}"`);
                 csvLines.push(vals.join(','));
             });
-            const blob = new Blob(["﻿" + csvLines.join('
-')], { type: 'text/csv;charset=utf-8;' });
+            const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
+            const suffix = scope === 'month' ? monthPrefix : chosenDate;
             a.href = url;
-            a.download = `SAMBATH_KH_FOODS_Expenses_${chosenDate}.csv`;
+            a.download = `SAMBATH_KH_FOODS_Expenses_${suffix}.csv`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast(`✅ បាន Export CSV (${rowsToExport.length} មុខ) សម្រាប់ថ្ងៃ ${chosenDate}!`);
+            showToast(`✅ បាន Export CSV (${rowsToExport.length} មុខ) សម្រាប់ ${suffix}!`);
         };
 
         window.closeInvoiceModal = () => {
@@ -5282,6 +5286,8 @@
         renderShopsUI();
         renderReasonsUI();
         renderStaffUI();
+        populateExpenseMaterialSelect();
+        renderExpensesView();
         initAppUI();
     </script>
     <script>
