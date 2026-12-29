@@ -3170,12 +3170,46 @@
                 return;
             }
 
-            const btn = document.getElementById('btnSaveStockLog');
-            btn.disabled = true;
             const nowDateObj = new Date();
             const pad2 = (n) => String(n).padStart(2, '0');
             const todayLocal = `${nowDateObj.getFullYear()}-${pad2(nowDateObj.getMonth() + 1)}-${pad2(nowDateObj.getDate())}`;
             const dateStr = document.getElementById('stockLogDate')?.value || todayLocal;
+
+            // Duplicate Warning (Option 1): warn if same product + same type was already logged on this date
+            const dupWarnings = [];
+            itemsToSave.forEach(item => {
+                const sameDayLogs = (stockLogs || []).filter(l =>
+                    l.dateStr === dateStr &&
+                    l.type === type &&
+                    (l.productId === item.productId || l.productName === item.productName)
+                );
+                if (sameDayLogs.length > 0) {
+                    const last = sameDayLogs[0];
+                    const lastTime = last.localTime
+                        ? new Date(last.localTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+                        : '';
+                    const sameQtyTag = Number(last.qty) === Number(item.qty) ? ' (ចំនួនដូចគ្នា!)' : '';
+                    dupWarnings.push(`• ${item.productName} (+${item.qty})${sameQtyTag} — ធ្លាប់បញ្ចូល +${last.qty}${lastTime ? ` ម៉ោង ${lastTime}` : ''}${last.byName ? ` ដោយ ${last.byName}` : ''}`);
+                }
+            });
+            if (dupWarnings.length > 0) {
+                const ok = confirm(
+                    `⚠️ ព្រមាន៖ មុខទំនិញខាងក្រោមត្រូវបានកត់ត្រារួចហើយនៅថ្ងៃ ${dateStr}៖
+
+` +
+                    dupWarnings.join('
+') +
+                    `
+
+តើអ្នកពិតជាចង់បញ្ចូលបន្ថែម (ផលិតលើកទី២) មែនទេ?
+• ចុច «Cancel» បើច្រឡំបញ្ចូលស្ទួន
+• ចុច «OK» បើពិតជាផលិតលើកទី២មែន`
+                );
+                if (!ok) return;
+            }
+
+            const btn = document.getElementById('btnSaveStockLog');
+            btn.disabled = true;
             const timeVal = document.getElementById('stockLogTime')?.value || `${pad2(nowDateObj.getHours())}:${pad2(nowDateObj.getMinutes())}`;
             const [yy, mm, dd] = dateStr.split('-').map(Number);
             const [hh, min] = timeVal.split(':').map(Number);
