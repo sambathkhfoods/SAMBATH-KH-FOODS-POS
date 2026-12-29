@@ -606,10 +606,9 @@
                 <div id="dashLowStockList" class="space-y-2 text-xs"></div>
             </div>
         </section>
-    </main>
 
         <!-- 5. DAILY EXPENSES & PROFIT/LOSS VIEW -->
-        <section id="view-expenses" class="hidden p-3 pb-32 space-y-3">
+        <section id="view-expenses" class="hidden min-h-full p-3 pb-32 space-y-3">
             <!-- Quick Entry Card -->
             <div class="bg-white rounded-2xl p-3.5 shadow-sm space-y-3">
                 <div class="flex items-center justify-between gap-2 pb-2 border-b border-gray-100">
@@ -695,12 +694,23 @@
                         </select>
                     </div>
                 </div>
-                <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 space-y-1.5">
+                <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                        <label for="expMonthlyFixedInput" class="text-[11px] font-bold text-amber-950">ចំណាយថេរប្រចាំខែ (Fixed Cost / ខែ)</label>
+                        <label for="expMonthlyFixedInput" class="text-[11px] font-bold text-amber-950">ចំណាយថេរសរុបប្រចាំខែ (Fixed Cost / ខែ)</label>
                         <span id="expDailyFixedAutoText" class="text-[10px] font-bold text-amber-800">≈ 0 ៛ / ថ្ងៃ</span>
                     </div>
-                    <input type="number" id="expMonthlyFixedInput" step="any" inputmode="decimal" oninput="saveMonthlyFixedCost()" placeholder="ឧ. 3000000 (ជួលទីតាំង, ប្រាក់ខែថេរ...)" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-gray-900 focus:ring-2 focus:ring-amber-500 outline-none">
+                    <input type="number" id="expMonthlyFixedInput" step="any" inputmode="decimal" oninput="saveMonthlyFixedCost()" placeholder="សរុបចំណាយថេរប្រចាំខែ (៛)..." class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-gray-900 focus:ring-2 focus:ring-amber-500 outline-none">
+                    <div class="pt-1.5 border-t border-amber-200/80 space-y-1.5">
+                        <span class="block text-[10px] font-bold text-amber-950">+ បញ្ចូលមុខចំណាយថេរបន្ថែម (បូកចូលសរុបខែ)</span>
+                        <div class="grid grid-cols-12 gap-1.5">
+                            <input type="text" id="expFixedAddLabelInput" placeholder="ឈ្មោះ (ឧ. ថ្លៃជួល, ប្រាក់ខែ...)" class="col-span-6 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+                            <input type="number" id="expFixedAddAmtInput" step="any" inputmode="decimal" placeholder="ចំនួន (៛)" class="col-span-4 px-2 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-bold focus:ring-2 focus:ring-amber-500 outline-none">
+                            <button type="button" onclick="addMonthlyFixedItem()" class="col-span-2 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-bold rounded-lg shadow-sm flex items-center justify-center transition" title="បូកបន្ថែមចំណាយថេរ">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                        <div id="expFixedItemsList" class="space-y-1 text-[11px]"></div>
+                    </div>
                     <p class="text-[10px] text-amber-800">ប្រព័ន្ធចែកជាប្រចាំថ្ងៃស្វ័យប្រវត្តិ (ចែកតាមចំនួនថ្ងៃនៃខែដែលបានជ្រើស)</p>
                 </div>
                 <div>
@@ -776,6 +786,7 @@
                 <div id="expEntriesList" class="space-y-2 text-xs"></div>
             </div>
         </section>
+    </main>
 
             <!-- Checkout Modal -->
     <div id="checkoutModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center pb-14 sm:pb-0">
@@ -1345,6 +1356,7 @@
         let dailyExpenses = [];
         let expenseFxRate = Number(localStorage.getItem('skhf_exp_fx_rate') || 4100) || 4100;
         let monthlyFixedCostKHR = Number(localStorage.getItem('skhf_monthly_fixed_khr') || 0) || 0;
+        let monthlyFixedItems = JSON.parse(localStorage.getItem('skhf_monthly_fixed_items') || '[]');
         let selectedExpenseSection = 'ទាំងអស់';
         let isCustomExpenseMode = false;
 
@@ -1976,6 +1988,8 @@
                 renderInventory();
             }
             if (tab === 'expenses') {
+                const mc = document.getElementById('mainContainer');
+                if (mc) mc.scrollTop = 0;
                 renderExpensesView();
             }
         };
@@ -2114,13 +2128,17 @@
                     if (cfg.monthlyFixedCostKHR !== undefined) {
                         monthlyFixedCostKHR = Number(cfg.monthlyFixedCostKHR) || 0;
                         localStorage.setItem('skhf_monthly_fixed_khr', String(monthlyFixedCostKHR));
-                        const fxEl = document.getElementById('expMonthlyFixedInput');
-                        if (fxEl && document.activeElement !== fxEl) {
-                            fxEl.value = monthlyFixedCostKHR > 0 ? String(monthlyFixedCostKHR) : '';
-                        }
-                        if (!document.getElementById('view-expenses')?.classList.contains('hidden')) renderExpensesView();
-                        if (currentUser?.role === 'admin') renderDashboard();
                     }
+                    if (Array.isArray(cfg.monthlyFixedItems)) {
+                        monthlyFixedItems = cfg.monthlyFixedItems;
+                        localStorage.setItem('skhf_monthly_fixed_items', JSON.stringify(monthlyFixedItems));
+                    }
+                    const fxEl = document.getElementById('expMonthlyFixedInput');
+                    if (fxEl && document.activeElement !== fxEl) {
+                        fxEl.value = monthlyFixedCostKHR > 0 ? String(monthlyFixedCostKHR) : '';
+                    }
+                    if (!document.getElementById('view-expenses')?.classList.contains('hidden')) renderExpensesView();
+                    if (currentUser?.role === 'admin') renderDashboard();
                 }
             }, (err) => console.error("Expenses config listener error:", err));
 
@@ -5015,6 +5033,20 @@
             if (dailyFixedTxtEl) {
                 dailyFixedTxtEl.textContent = `≈ ${formatKHR(dayFixedAllocKHR)} / ថ្ងៃ (${daysInSelMonth} ថ្ងៃ)`;
             }
+            const fxListEl = document.getElementById('expFixedItemsList');
+            if (fxListEl) {
+                fxListEl.innerHTML = monthlyFixedItems.length
+                    ? monthlyFixedItems.map(it => `
+                        <div class="flex items-center justify-between gap-2 bg-white px-2 py-1 rounded-lg border border-amber-200/80">
+                            <span class="text-gray-800 truncate">${it.label || 'ចំណាយថេរ'}</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <strong class="text-amber-900">${formatKHR(it.amount || 0)}</strong>
+                                <button type="button" onclick="removeMonthlyFixedItem('${it.id}')" class="text-red-500 font-bold leading-none">&times;</button>
+                            </div>
+                        </div>
+                    `).join('')
+                    : '';
+            }
 
             const dayVarExpKHR = dayExpenses.reduce((acc, e) => acc + (Number(e.totalKHR) || (e.currency === 'USD' ? Math.round((Number(e.totalNative) || 0) * rate) : Math.round(Number(e.totalNative) || 0))), 0);
             const monthVarExpKHR = monthExpenses.reduce((acc, e) => acc + (Number(e.totalKHR) || (e.currency === 'USD' ? Math.round((Number(e.totalNative) || 0) * rate) : Math.round(Number(e.totalNative) || 0))), 0);
@@ -5203,14 +5235,17 @@
             return Math.round(mFixed / days);
         }
 
-        window.saveMonthlyFixedCost = async () => {
-            const inp = document.getElementById('expMonthlyFixedInput');
-            const val = Number(inp?.value || 0);
-            monthlyFixedCostKHR = (!isNaN(val) && val >= 0) ? val : 0;
+        async function persistFixedCostConfig(syncInputBox = false) {
             localStorage.setItem('skhf_monthly_fixed_khr', String(monthlyFixedCostKHR));
+            localStorage.setItem('skhf_monthly_fixed_items', JSON.stringify(monthlyFixedItems));
+            if (syncInputBox) {
+                const inp = document.getElementById('expMonthlyFixedInput');
+                if (inp) inp.value = monthlyFixedCostKHR > 0 ? String(monthlyFixedCostKHR) : '';
+            }
             if (navigator.onLine) {
                 setDoc(doc(db, "settings", "expensesConfig"), {
                     monthlyFixedCostKHR,
+                    monthlyFixedItems,
                     updatedAt: Date.now()
                 }, { merge: true }).catch(() => {});
             }
@@ -5218,6 +5253,43 @@
             if (!document.getElementById('view-dashboard')?.classList.contains('hidden')) {
                 renderDashboard();
             }
+        }
+
+        window.saveMonthlyFixedCost = async () => {
+            const inp = document.getElementById('expMonthlyFixedInput');
+            const val = Number(inp?.value || 0);
+            monthlyFixedCostKHR = (!isNaN(val) && val >= 0) ? val : 0;
+            await persistFixedCostConfig(false);
+        };
+
+        window.addMonthlyFixedItem = async () => {
+            const lblInp = document.getElementById('expFixedAddLabelInput');
+            const amtInp = document.getElementById('expFixedAddAmtInput');
+            const addAmt = Number(amtInp?.value || 0);
+            const cleanLbl = (lblInp?.value || '').trim() || 'ចំណាយថេរបន្ថែម';
+            if (isNaN(addAmt) || addAmt <= 0) {
+                showToast("សូមវាយចំនួនចំណាយថេរបន្ថែមឱ្យធំជាង 0!", true);
+                return;
+            }
+            monthlyFixedItems = [
+                ...monthlyFixedItems,
+                { id: 'fx_' + Date.now(), label: cleanLbl, amount: addAmt }
+            ];
+            const itemsSum = monthlyFixedItems.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
+            monthlyFixedCostKHR = Math.max(monthlyFixedCostKHR, itemsSum);
+            if (lblInp) lblInp.value = '';
+            if (amtInp) amtInp.value = '';
+            await persistFixedCostConfig(true);
+            showToast(`✅ បានបូកបន្ថែម "${cleanLbl}" (${formatKHR(addAmt)})!`);
+        };
+
+        window.removeMonthlyFixedItem = async (itemId) => {
+            const target = monthlyFixedItems.find(it => it.id === itemId);
+            const remAmt = target ? (Number(target.amount) || 0) : 0;
+            monthlyFixedItems = monthlyFixedItems.filter(it => it.id !== itemId);
+            monthlyFixedCostKHR = Math.max(0, Number(monthlyFixedCostKHR || 0) - remAmt);
+            await persistFixedCostConfig(true);
+            showToast("🗑️ បានលុបមុខចំណាយថេរចេញ");
         };
 
                 window.exportExpensesCSV = (scope = 'day') => {
