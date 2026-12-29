@@ -627,10 +627,13 @@
                         </h2>
                         <p class="text-[11px] text-gray-500">ទាញបញ្ជី ៦២ មុខពី Daily Expand Dec 2026 + កត់ចំណាយថ្មី</p>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="text-[10px] font-semibold text-gray-500">អត្រា:</span>
-                        <input type="number" id="expFxRateInput" step="any" inputmode="numeric" value="4100" onchange="saveExpenseFxRate()" class="w-16 px-2 py-1 rounded-lg border border-gray-300 bg-gray-50 text-xs font-bold text-gray-800 text-center focus:ring-2 focus:ring-emerald-500 outline-none">
-                        <span class="text-[10px] text-gray-400">៛/$</span>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <span class="text-[10px] font-semibold text-gray-500">NBC:</span>
+                        <input type="number" id="expFxRateInput" step="any" inputmode="numeric" value="4000" onchange="saveExpenseFxRate()" class="w-16 px-1.5 py-1 rounded-lg border border-gray-300 bg-gray-50 text-xs font-bold text-gray-800 text-center focus:ring-2 focus:ring-emerald-500 outline-none">
+                        <span class="text-[10px] text-gray-400">៛</span>
+                        <button type="button" onclick="syncExpenseNbcRate()" id="btnSyncExpNbcRate" title="ទាញអត្រាប្តូរប្រាក់ NBC ថ្មីបំផុត" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2 py-1 rounded-lg flex items-center gap-1 whitespace-nowrap transition">
+                            <i class="fa-solid fa-rotate"></i> NBC
+                        </button>
                         <button type="button" onclick="exportExpensesCSV()" title="ទាញយកទិន្នន័យចំណាយជា File CSV" class="admin-only hidden bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg shadow-sm flex items-center gap-1 whitespace-nowrap transition">
                             <i class="fa-solid fa-file-csv"></i> CSV
                         </button>
@@ -747,14 +750,16 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-12 gap-2">
-                    <button type="button" onclick="addExpenseToQueue()" id="btnAddExpQueue" class="col-span-5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold py-3 rounded-xl shadow-sm text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
-                        <i class="fa-solid fa-plus"></i> បន្ថែមចូលបញ្ជី
+                <div class="grid grid-cols-12 gap-2 items-stretch">
+                    <button type="button" onclick="addExpenseToQueue()" id="btnAddExpQueue" class="col-span-5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold py-3 px-2 rounded-xl shadow-sm text-xs flex items-center justify-center gap-1 whitespace-nowrap transition">
+                        <i class="fa-solid fa-plus shrink-0"></i>
+                        <span>បន្ថែមចូលបញ្ជី</span>
                     </button>
-                    <button type="button" onclick="saveDailyExpense()" id="btnSaveExpense" class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-md text-sm flex items-center justify-center gap-2 transition">
-                    <i class="fa-solid fa-plus-circle"></i> រក្សាទុកចំណាយ
-                </button>
-            </div>
+                    <button type="button" onclick="saveDailyExpense()" id="btnSaveExpense" class="col-span-7 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-3 px-2.5 rounded-xl shadow-md text-xs sm:text-sm flex items-center justify-center gap-1.5 whitespace-nowrap transition">
+                        <i class="fa-solid fa-plus-circle shrink-0"></i>
+                        <span>រក្សាទុកចំណាយ</span>
+                    </button>
+                </div>
 
             <!-- Profit / Loss vs Sales Comparison Card -->
             <div class="admin-only hidden bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2.5">
@@ -1382,7 +1387,7 @@
         let voidReasons = JSON.parse(localStorage.getItem('skhf_void_reasons') || 'null') || [...DEFAULT_VOID_REASONS];
         let stockLogs = [];
         let dailyExpenses = [];
-        let expenseFxRate = Number(localStorage.getItem('skhf_exp_fx_rate') || 4100) || 4100;
+        let expenseFxRate = Number(localStorage.getItem('skhf_exp_fx_rate') || 0) || (Number(localStorage.getItem('skhf_nbc_rate') || 0) || 4000);
         let monthlyFixedCostKHR = Number(localStorage.getItem('skhf_monthly_fixed_khr') || 0) || 0;
         let monthlyFixedItems = JSON.parse(localStorage.getItem('skhf_monthly_fixed_items') || '[]');
         let selectedExpenseSection = 'ទាំងអស់';
@@ -2099,6 +2104,13 @@
                         nbcRateDate = rData.date || '';
                         localStorage.setItem('skhf_nbc_rate', String(nbcDailyRate));
                         localStorage.setItem('skhf_nbc_rate_date', nbcRateDate);
+                        if (!localStorage.getItem('skhf_exp_fx_rate')) {
+                            expenseFxRate = nbcDailyRate;
+                            const expFxEl = document.getElementById('expFxRateInput');
+                            if (expFxEl && document.activeElement !== expFxEl) {
+                                expFxEl.value = String(expenseFxRate);
+                            }
+                        }
                     }
                     if (rData.workingDayRates && typeof rData.workingDayRates === 'object') {
                         nbcWorkingDayRates = { ...nbcWorkingDayRates, ...rData.workingDayRates };
@@ -4849,8 +4861,8 @@
 
         function getExpenseRate() {
             const inp = document.getElementById('expFxRateInput');
-            const v = Number(inp?.value || expenseFxRate || 4100);
-            return (!isNaN(v) && v > 0) ? v : 4100;
+            const v = Number(inp?.value || expenseFxRate || nbcDailyRate || 4000);
+            return (!isNaN(v) && v > 0) ? v : 4000;
         }
 
         window.saveExpenseFxRate = () => {
@@ -4858,6 +4870,34 @@
             localStorage.setItem('skhf_exp_fx_rate', String(expenseFxRate));
             updateExpenseLinePreview();
             renderExpensesView();
+        };
+
+        window.syncExpenseNbcRate = async () => {
+            const btn = document.getElementById('btnSyncExpNbcRate');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> NBC';
+            }
+            try {
+                const fetched = await syncNbcRate(true);
+                const cleanRate = Number(fetched || nbcDailyRate || 0);
+                if (cleanRate > 0) {
+                    expenseFxRate = cleanRate;
+                    localStorage.setItem('skhf_exp_fx_rate', String(expenseFxRate));
+                    const inp = document.getElementById('expFxRateInput');
+                    if (inp) inp.value = String(expenseFxRate);
+                    updateExpenseLinePreview();
+                    renderExpensesView();
+                    if (!document.getElementById('view-dashboard')?.classList.contains('hidden')) {
+                        renderDashboard();
+                    }
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-rotate"></i> NBC';
+                }
+            }
         };
 
         window.selectExpenseSection = (sec) => {
