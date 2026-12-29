@@ -39,6 +39,15 @@
             ring: 2px;
             transform: scale(0.98);
         }
+        #mainContainer {
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+        #view-expenses:not(.hidden) {
+            display: block !important;
+            height: auto !important;
+            overflow: visible !important;
+        }
         /* Dynamic @page size controlled by #printPageSizeStyle */
         @media print {
             html, body { background: white !important; height: auto !important; overflow: visible !important; }
@@ -62,7 +71,7 @@
         }
     </style>
 </head>
-<body class="bg-gray-100 text-gray-800 h-screen flex flex-col overflow-hidden">
+<body class="bg-gray-100 text-gray-800 min-h-screen flex flex-col">
 
     <!-- Offline / Status Banner -->
     <div id="networkBanner" class="hidden bg-amber-500 text-white text-xs text-center py-1 px-2 font-medium z-50">
@@ -622,7 +631,7 @@
                         <span class="text-[10px] font-semibold text-gray-500">អត្រា:</span>
                         <input type="number" id="expFxRateInput" step="any" inputmode="numeric" value="4100" onchange="saveExpenseFxRate()" class="w-16 px-2 py-1 rounded-lg border border-gray-300 bg-gray-50 text-xs font-bold text-gray-800 text-center focus:ring-2 focus:ring-emerald-500 outline-none">
                         <span class="text-[10px] text-gray-400">៛/$</span>
-                        <button type="button" onclick="exportExpensesCSV()" title="ទាញយកទិន្នន័យចំណាយជា File CSV" class="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg shadow-sm flex items-center gap-1 whitespace-nowrap transition">
+                        <button type="button" onclick="exportExpensesCSV()" title="ទាញយកទិន្នន័យចំណាយជា File CSV" class="admin-only hidden bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg shadow-sm flex items-center gap-1 whitespace-nowrap transition">
                             <i class="fa-solid fa-file-csv"></i> CSV
                         </button>
                     </div>
@@ -694,7 +703,7 @@
                         </select>
                     </div>
                 </div>
-                <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 space-y-2">
+                <div class="admin-only hidden bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <label for="expMonthlyFixedInput" class="text-[11px] font-bold text-amber-950">ចំណាយថេរសរុបប្រចាំខែ (Fixed Cost / ខែ)</label>
                         <span id="expDailyFixedAutoText" class="text-[10px] font-bold text-amber-800">≈ 0 ៛ / ថ្ងៃ</span>
@@ -729,7 +738,7 @@
             </div>
 
             <!-- Profit / Loss vs Sales Comparison Card -->
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2.5">
+            <div class="admin-only hidden bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
                     <h3 class="font-bold text-sm text-gray-800 flex items-center gap-1.5">
                         <i class="fa-solid fa-scale-balanced text-emerald-600"></i> ប្រៀបធៀប ចំណាយ – ចំណេញ – ខាត
@@ -754,7 +763,7 @@
             </div>
 
             <!-- Section Summary Breakdown -->
-            <div class="bg-white rounded-2xl p-4 shadow-sm space-y-2">
+            <div class="admin-only hidden bg-white rounded-2xl p-4 shadow-sm space-y-2">
                 <div class="flex items-center justify-between">
                     <h3 class="font-bold text-xs text-gray-800 flex items-center gap-1.5">
                         <i class="fa-solid fa-layer-group text-blue-600"></i> សង្ខេបចំណាយតាមផ្នែក (ថ្ងៃដែលបានរើស)
@@ -765,7 +774,7 @@
             </div>
 
             <!-- Per-Product Cost vs Revenue Breakdown (e.g., ទឹកសណ្តែកស, ចាហួយ...) -->
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-blue-100 space-y-2">
+            <div class="admin-only hidden bg-white rounded-2xl p-4 shadow-sm border border-blue-100 space-y-2">
                 <div class="flex items-center justify-between">
                     <h3 class="font-bold text-xs text-gray-800 flex items-center gap-1.5">
                         <i class="fa-solid fa-bottle-droplet text-emerald-600"></i> ប្រៀបធៀប ចំណាយ – ចំណូល – ចំណេញ/ខាត តាមមុខផលិតផល
@@ -4983,6 +4992,10 @@
         };
 
         window.deleteDailyExpense = async (expId) => {
+            if (currentUser?.role !== 'admin') {
+                showToast("មានតែ Admin / CEO ប៉ុណ្ណោះដែលអាចលុបចំណាយបាន!", true);
+                return;
+            }
             if (!confirm("តើអ្នកចង់លុបចំណាយនេះចេញមែនទេ?")) return;
             try {
                 if (navigator.onLine) {
@@ -5189,16 +5202,23 @@
                 }
             }
 
-            // Day Entries List
+            // Day Entries List (Admin sees all; Staff see only their own entries and cannot delete)
+            const isAdminUser = currentUser?.role === 'admin';
+            const visibleDayExpenses = isAdminUser
+                ? dayExpenses
+                : dayExpenses.filter(e => e.recordedBy === currentUser?.name);
             const entriesListEl = document.getElementById('expEntriesList');
             const entriesCountEl = document.getElementById('expEntriesCountBadge');
-            if (entriesCountEl) entriesCountEl.textContent = `${dayExpenses.length} មុខ`;
+            if (entriesCountEl) entriesCountEl.textContent = `${visibleDayExpenses.length} មុខ`;
             if (entriesListEl) {
-                entriesListEl.innerHTML = dayExpenses.length
-                    ? dayExpenses.map(e => {
+                entriesListEl.innerHTML = visibleDayExpenses.length
+                    ? visibleDayExpenses.map(e => {
                         const nativeDisp = formatMoneyByCurrency(e.totalNative ?? e.totalKHR ?? 0, e.currency || 'KHR');
                         const khrDisp = e.currency === 'USD' ? ` <span class="text-[10px] text-gray-400">(≈ ${formatKHR(e.totalKHR || Math.round((Number(e.totalNative) || 0) * rate))})</span>` : '';
                         const prodTag = e.productName ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">🥤 ${e.productName}</span>` : '';
+                        const delBtnHtml = isAdminUser
+                            ? `<button type="button" onclick="deleteDailyExpense('${e.id}')" class="w-7 h-7 rounded-lg bg-red-50 text-red-500 flex items-center justify-center text-xs"><i class="fa-solid fa-trash"></i></button>`
+                            : '';
                         return `
                             <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-gray-50 border border-gray-100">
                                 <div class="min-w-0 flex-1">
@@ -5211,7 +5231,7 @@
                                 </div>
                                 <div class="flex items-center gap-2 shrink-0">
                                     <span class="font-bold text-red-600">${nativeDisp}${khrDisp}</span>
-                                    <button type="button" onclick="deleteDailyExpense('${e.id}')" class="w-7 h-7 rounded-lg bg-red-50 text-red-500 flex items-center justify-center text-xs"><i class="fa-solid fa-trash"></i></button>
+                                    ${delBtnHtml}
                                 </div>
                             </div>
                         `;
@@ -5256,6 +5276,10 @@
         }
 
         window.saveMonthlyFixedCost = async () => {
+            if (currentUser?.role !== 'admin') {
+                showToast("មានតែ Admin / CEO ប៉ុណ្ណោះដែលអាចកែចំណាយថេរប្រចាំខែបាន!", true);
+                return;
+            }
             const inp = document.getElementById('expMonthlyFixedInput');
             const val = Number(inp?.value || 0);
             monthlyFixedCostKHR = (!isNaN(val) && val >= 0) ? val : 0;
@@ -5263,6 +5287,10 @@
         };
 
         window.addMonthlyFixedItem = async () => {
+            if (currentUser?.role !== 'admin') {
+                showToast("មានតែ Admin / CEO ប៉ុណ្ណោះដែលអាចបន្ថែមចំណាយថេរប្រចាំខែបាន!", true);
+                return;
+            }
             const lblInp = document.getElementById('expFixedAddLabelInput');
             const amtInp = document.getElementById('expFixedAddAmtInput');
             const addAmt = Number(amtInp?.value || 0);
@@ -5284,6 +5312,10 @@
         };
 
         window.removeMonthlyFixedItem = async (itemId) => {
+            if (currentUser?.role !== 'admin') {
+                showToast("មានតែ Admin / CEO ប៉ុណ្ណោះដែលអាចលុបចំណាយថេរប្រចាំខែបាន!", true);
+                return;
+            }
             const target = monthlyFixedItems.find(it => it.id === itemId);
             const remAmt = target ? (Number(target.amount) || 0) : 0;
             monthlyFixedItems = monthlyFixedItems.filter(it => it.id !== itemId);
@@ -5293,6 +5325,10 @@
         };
 
                 window.exportExpensesCSV = (scope = 'day') => {
+            if (currentUser?.role !== 'admin') {
+                showToast("មានតែ Admin / CEO ប៉ុណ្ណោះដែលអាច Export CSV ចំណាយបាន!", true);
+                return;
+            }
             const chosenDate = document.getElementById('expDateInput')?.value || toLocalIsoDate(new Date());
             const monthPrefix = chosenDate.slice(0, 7);
             const rate = getExpenseRate();
