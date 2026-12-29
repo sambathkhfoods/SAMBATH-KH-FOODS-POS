@@ -732,7 +732,26 @@
                     <strong id="expLinePreviewTotal" class="text-sm font-bold text-emerald-700">0 ៛</strong>
                 </div>
 
-                <button type="button" onclick="saveDailyExpense()" id="btnSaveExpense" class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-md text-sm flex items-center justify-center gap-2 transition">
+                                <!-- Pending Expense Queue (Multi-item batch including repeated items like ហ្គាសកង់បី 3 times/day) -->
+                <div id="expQueueSection" class="hidden bg-blue-50/60 border border-blue-200 rounded-2xl p-2.5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-blue-950">
+                            <i class="fa-solid fa-list-check mr-1"></i> បញ្ជីចំណាយត្រៀមរក្សាទុក (<span id="expQueueCount">0</span> មុខ)
+                        </span>
+                        <button type="button" onclick="clearExpenseQueue()" class="text-[10px] font-bold text-red-600 hover:underline">លុបទាំងអស់</button>
+                    </div>
+                    <div id="expQueueList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+                    <div class="flex items-center justify-between pt-1.5 border-t border-blue-200/80 text-xs">
+                        <span class="font-semibold text-blue-950">សរុបបញ្ជីត្រៀមរក្សាទុក៖</span>
+                        <strong id="expQueueTotalKHR" class="text-sm font-bold text-blue-800">0 ៛</strong>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-12 gap-2">
+                    <button type="button" onclick="addExpenseToQueue()" id="btnAddExpQueue" class="col-span-5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold py-3 rounded-xl shadow-sm text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-solid fa-plus"></i> បន្ថែមចូលបញ្ជី
+                    </button>
+                    <button type="button" onclick="saveDailyExpense()" id="btnSaveExpense" class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-md text-sm flex items-center justify-center gap-2 transition">
                     <i class="fa-solid fa-plus-circle"></i> រក្សាទុកចំណាយ
                 </button>
             </div>
@@ -1368,6 +1387,7 @@
         let monthlyFixedItems = JSON.parse(localStorage.getItem('skhf_monthly_fixed_items') || '[]');
         let selectedExpenseSection = 'ទាំងអស់';
         let isCustomExpenseMode = false;
+        let expQueue = [];
 
         const RAW_MATERIAL_CATALOG = [
             { name: 'ស្ករ', section: 'វត្ថុធាតុដើមភេសជ្ជៈ', unit: 'បាវ' },
@@ -4918,7 +4938,7 @@
             if (el) el.textContent = formatMoneyByCurrency(total, cur);
         };
 
-        window.saveDailyExpense = async () => {
+        function buildExpensePayloadFromForm() {
             const dateInp = document.getElementById('expDateInput');
             const dateStr = dateInp?.value || toLocalIsoDate(new Date());
             const section = document.getElementById('expSectionSelect')?.value || 'ដឹកជញ្ជូននិងប្រតិបត្តិការ';
@@ -4932,22 +4952,17 @@
             const note = (document.getElementById('expNoteInput')?.value || '').trim();
 
             if (!materialName || isNaN(qty) || qty <= 0 || isNaN(unitPrice) || unitPrice <= 0) {
-                showToast("សូមជ្រើសឈ្មោះមុខទំនិញ និងបំពេញចំនួន + តម្លៃរាយឱ្យបានត្រឹមត្រូវ!", true);
-                return;
+                return null;
             }
 
             const rate = getExpenseRate();
             const totalNative = Number((qty * unitPrice).toFixed(2));
             const totalKHR = currency === 'USD' ? Math.round(totalNative * rate) : Math.round(totalNative);
             const totalUSD = currency === 'USD' ? Number(totalNative.toFixed(2)) : Number((totalNative / rate).toFixed(2));
-
-            const btn = document.getElementById('btnSaveExpense');
-            btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> កំពុងរក្សាទុក...`;
-
             const linkedProdId = document.getElementById('expProductLinkSelect')?.value || '';
             const linkedProdObj = linkedProdId ? products.find(p => p.id === linkedProdId) : null;
-            const payload = {
+
+            return {
                 dateStr,
                 section,
                 materialName,
@@ -4966,28 +4981,142 @@
                 localTime: Date.now(),
                 createdAt: serverTimestamp()
             };
+        }
+
+        function resetExpenseFormInputs() {
+            const qInp = document.getElementById('expQtyInput');
+            const pInp = document.getElementById('expUnitPriceInput');
+            const nInp = document.getElementById('expNoteInput');
+            const cInp = document.getElementById('expCustomNameInput');
+            if (qInp) qInp.value = '';
+            if (pInp) pInp.value = '';
+            if (nInp) nInp.value = '';
+            if (isCustomExpenseMode && cInp) cInp.value = '';
+            updateExpenseLinePreview();
+        }
+
+        function renderExpenseQueue() {
+            const secEl = document.getElementById('expQueueSection');
+            const listEl = document.getElementById('expQueueList');
+            const cntEl = document.getElementById('expQueueCount');
+            const totEl = document.getElementById('expQueueTotalKHR');
+            const saveBtn = document.getElementById('btnSaveExpense');
+            if (!secEl || !listEl || !cntEl) return;
+
+            cntEl.textContent = expQueue.length;
+            secEl.classList.toggle('hidden', expQueue.length === 0);
+
+            const rate = getExpenseRate();
+            let sumKHR = 0;
+            listEl.innerHTML = expQueue.map((item, idx) => {
+                const khr = Number(item.totalKHR) || (item.currency === 'USD' ? Math.round((Number(item.totalNative) || 0) * rate) : Math.round(Number(item.totalNative) || 0));
+                sumKHR += khr;
+                const nativeTxt = formatMoneyByCurrency(item.totalNative ?? 0, item.currency || 'KHR');
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-xl border border-blue-100 text-xs">
+                        <div class="min-w-0 flex-1">
+                            <p class="font-bold text-gray-800 truncate">${idx + 1}. ${item.materialName} <span class="text-[10px] font-normal text-gray-500">(${item.qty} ${item.unit || ''} × ${formatMoneyByCurrency(item.unitPrice, item.currency || 'KHR')})</span></p>
+                            ${item.note ? `<p class="text-[10px] text-gray-500 truncate">${item.note}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-bold text-red-600">${nativeTxt}</span>
+                            <button type="button" onclick="removeExpenseQueueItem(${idx})" class="w-6 h-6 rounded-full bg-red-50 text-red-500 flex items-center justify-center text-xs font-bold">&times;</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (totEl) totEl.textContent = formatKHR(sumKHR);
+            if (saveBtn) {
+                saveBtn.innerHTML = expQueue.length > 0
+                    ? `<i class="fa-solid fa-check-double"></i> រក្សាទុកទាំងអស់ (${expQueue.length})`
+                    : `<i class="fa-solid fa-plus-circle"></i> រក្សាទុកចំណាយ`;
+            }
+        }
+
+        window.addExpenseToQueue = () => {
+            const payload = buildExpensePayloadFromForm();
+            if (!payload) {
+                showToast("សូមជ្រើសឈ្មោះមុខទំនិញ និងបំពេញចំនួន + តម្លៃរាយឱ្យបានត្រឹមត្រូវ!", true);
+                return;
+            }
+            // Keep each entry separate (e.g. refilling gas 3 times in a day stays 3 distinct entries with exact time/note)
+            expQueue.push({
+                ...payload,
+                localTime: Date.now() + expQueue.length
+            });
+            resetExpenseFormInputs();
+            renderExpenseQueue();
+            showToast(`➕ បានបន្ថែម "${payload.materialName}" ចូលបញ្ជី (${expQueue.length} មុខ)`);
+        };
+
+        window.removeExpenseQueueItem = (idx) => {
+            expQueue.splice(idx, 1);
+            renderExpenseQueue();
+        };
+
+        window.clearExpenseQueue = () => {
+            expQueue = [];
+            renderExpenseQueue();
+        };
+
+        window.saveDailyExpense = async () => {
+            const itemsToSave = [...expQueue];
+            const curPayload = buildExpensePayloadFromForm();
+            if (curPayload) {
+                itemsToSave.push({
+                    ...curPayload,
+                    localTime: Date.now() + itemsToSave.length
+                });
+            }
+
+            if (itemsToSave.length === 0) {
+                showToast("សូមជ្រើសឈ្មោះមុខទំនិញ និងបំពេញចំនួន + តម្លៃរាយឱ្យបានត្រឹមត្រូវ!", true);
+                return;
+            }
+
+            const btn = document.getElementById('btnSaveExpense');
+            const addBtn = document.getElementById('btnAddExpQueue');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> កំពុងរក្សាទុក...`;
+            }
+            if (addBtn) addBtn.disabled = true;
 
             try {
                 if (navigator.onLine) {
-                    await addDoc(collection(db, "expenses"), payload);
+                    for (let i = 0; i < itemsToSave.length; i++) {
+                        await addDoc(collection(db, "expenses"), {
+                            ...itemsToSave[i],
+                            localTime: Date.now() + i,
+                            createdAt: serverTimestamp()
+                        });
+                    }
                 } else {
-                    const localId = 'exp_' + Date.now();
-                    dailyExpenses.unshift({ id: localId, ...payload });
-                    addDoc(collection(db, "expenses"), payload).catch(console.error);
+                    itemsToSave.forEach((item, i) => {
+                        const localId = 'exp_' + Date.now() + '_' + i;
+                        const rec = { ...item, localTime: Date.now() + i };
+                        dailyExpenses.unshift({ id: localId, ...rec });
+                        addDoc(collection(db, "expenses"), rec).catch(console.error);
+                    });
                     renderExpensesView();
                 }
-                document.getElementById('expQtyInput').value = '';
-                document.getElementById('expUnitPriceInput').value = '';
-                document.getElementById('expNoteInput').value = '';
-                if (isCustomExpenseMode) document.getElementById('expCustomNameInput').value = '';
-                updateExpenseLinePreview();
-                showToast(`✅ បានកត់ចំណាយ "${materialName}" (${formatMoneyByCurrency(totalNative, currency)})!`);
+
+                expQueue = [];
+                resetExpenseFormInputs();
+                renderExpenseQueue();
+                if (itemsToSave.length === 1) {
+                    showToast(`✅ បានកត់ចំណាយ "${itemsToSave[0].materialName}" (${formatMoneyByCurrency(itemsToSave[0].totalNative, itemsToSave[0].currency)})!`);
+                } else {
+                    showToast(`✅ បានរក្សាទុកចំណាយ ${itemsToSave.length} មុខរួចរាល់!`);
+                }
             } catch (err) {
                 console.error(err);
                 showToast("មិនអាចរក្សាទុកចំណាយបានទេ!", true);
             } finally {
-                btn.disabled = false;
-                btn.innerHTML = `<i class="fa-solid fa-plus-circle"></i> រក្សាទុកចំណាយ`;
+                if (btn) btn.disabled = false;
+                if (addBtn) addBtn.disabled = false;
+                renderExpenseQueue();
             }
         };
 
