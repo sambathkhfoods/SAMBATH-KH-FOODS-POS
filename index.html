@@ -726,6 +726,11 @@
                     <p class="text-[10px] text-amber-800">ប្រព័ន្ធចែកជាប្រចាំថ្ងៃស្វ័យប្រវត្តិ (ចែកតាមចំនួនថ្ងៃនៃខែដែលបានជ្រើស)</p>
                 </div>
                 <div>
+                    <label for="expSpenderInput" class="block text-[10px] font-medium text-gray-600 mb-1">ឈ្មោះអ្នកចំណាយ (ចុចរើស ឬវាយឈ្មោះ)</label>
+                    <div id="expSpenderPills" class="flex flex-wrap gap-1 mb-1.5"></div>
+                    <input type="text" id="expSpenderInput" placeholder="វាយឈ្មោះអ្នកចំណាយ (ឧ. វិសាល, ចន្ទ្រា, ឬទុកទទេយកអ្នកកត់)..." class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                <div>
                     <label for="expNoteInput" class="block text-[10px] font-medium text-gray-600 mb-1">កំណត់ចំណាំ / អ្នកផ្គត់ផ្គង់</label>
                     <input type="text" id="expNoteInput" placeholder="ស្រេចចិត្ត..." class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
                 </div>
@@ -784,6 +789,17 @@
                     </div>
                 </div>
                 <p id="expCompareRatioText" class="text-[11px] text-gray-500">សមាមាត្រចំណាយធៀបចំណូល៖ 0.0% • ចំណាយខែនេះ៖ 0 ៛</p>
+            </div>
+
+            <!-- Spender Cost Tracking Card (Admin Only) -->
+            <div class="admin-only hidden bg-white rounded-2xl p-4 shadow-sm border border-amber-200 space-y-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-xs text-gray-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-check text-amber-600"></i> តាមដានចំណាយតាមអ្នកចំណាយ (ថ្ងៃដែលបានរើស)
+                    </h3>
+                    <span class="text-[10px] font-semibold text-gray-500">ហ្គាស &amp; ផ្នែកផ្សេងៗ</span>
+                </div>
+                <div id="expSpenderSummaryList" class="space-y-1.5 text-xs"></div>
             </div>
 
             <!-- Section Summary Breakdown -->
@@ -4969,6 +4985,11 @@
             if (btn) btn.textContent = isCustomExpenseMode ? '← ជ្រើសពីបញ្ជី ៦២ មុខ' : '+ វាយឈ្មោះថ្មី';
         };
 
+        window.selectExpenseSpender = (name) => {
+            const inp = document.getElementById('expSpenderInput');
+            if (inp) inp.value = name;
+        };
+
         window.updateExpenseLinePreview = () => {
             const qty = Number(document.getElementById('expQtyInput')?.value || 0);
             const up = Number(document.getElementById('expUnitPriceInput')?.value || 0);
@@ -5002,6 +5023,15 @@
             const linkedProdId = document.getElementById('expProductLinkSelect')?.value || '';
             const linkedProdObj = linkedProdId ? products.find(p => p.id === linkedProdId) : null;
 
+            const rawSpender = (document.getElementById('expSpenderInput')?.value || '').trim();
+            const spenderName = rawSpender || (currentUser?.name || 'Admin');
+            if (rawSpender && !staffList.includes(rawSpender)) {
+                staffList = [...staffList, rawSpender];
+                localStorage.setItem('skhf_staff_list', JSON.stringify(staffList));
+                setDoc(doc(db, "settings", "staff"), { list: staffList, updatedAt: Date.now() }).catch(() => {});
+                renderStaffUI();
+            }
+
             return {
                 dateStr,
                 section,
@@ -5016,6 +5046,7 @@
                 fxRate: rate,
                 productId: linkedProdObj ? linkedProdObj.id : '',
                 productName: linkedProdObj ? linkedProdObj.name : '',
+                spenderName,
                 note,
                 recordedBy: currentUser?.name || 'Admin',
                 localTime: Date.now(),
@@ -5290,6 +5321,56 @@
                 ratioEl.textContent = `សមាមាត្រចំណាយធៀបចំណូល៖ ${pct}% (ចំណាយថេរថ្ងៃនេះ៖ ${formatKHR(dayFixedAllocKHR)})${gapHint}${beHint} • ចំណាយខែ (${monthPrefix})៖ ${formatKHR(monthExpKHR)}`;
             }
 
+            // Render Spender Quick Pills
+            const spPillsEl = document.getElementById('expSpenderPills');
+            const spInpEl = document.getElementById('expSpenderInput');
+            if (spPillsEl) {
+                const candidateNames = Array.from(new Set([
+                    ...(currentUser?.name ? [currentUser.name] : []),
+                    ...staffList
+                ]));
+                spPillsEl.innerHTML = candidateNames.length
+                    ? candidateNames.map(nm => {
+                        const safeNm = nm.replace(/'/g, "\'");
+                        return `<button type="button" onclick="selectExpenseSpender('${safeNm}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 transition">${nm}</button>`;
+                    }).join('')
+                    : '';
+            }
+            if (spInpEl && !spInpEl.value && currentUser?.name) {
+                spInpEl.value = currentUser.name;
+            }
+
+            // Spender Summary Breakdown (Admin Only)
+            const spSumEl = document.getElementById('expSpenderSummaryList');
+            if (spSumEl) {
+                const spenderMap = {};
+                dayExpenses.forEach(e => {
+                    const sKey = (e.spenderName || e.recordedBy || 'មិនបញ្ចេញឈ្មោះ').trim();
+                    const amtK = Number(e.totalKHR) || (e.currency === 'USD' ? Math.round((Number(e.totalNative) || 0) * rate) : Math.round(Number(e.totalNative) || 0));
+                    if (!spenderMap[sKey]) spenderMap[sKey] = { totalKHR: 0, count: 0, items: {} };
+                    spenderMap[sKey].totalKHR += amtK;
+                    spenderMap[sKey].count += 1;
+                    const mLbl = e.materialName || 'ផ្សេងៗ';
+                    spenderMap[sKey].items[mLbl] = (spenderMap[sKey].items[mLbl] || 0) + 1;
+                });
+                const spEntries = Object.entries(spenderMap).sort((a, b) => b[1].totalKHR - a[1].totalKHR);
+                spSumEl.innerHTML = spEntries.length
+                    ? spEntries.map(([sName, info], idx) => {
+                        const topTag = idx === 0 ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800">ច្រើនជាងគេ</span>` : '';
+                        const detailTxt = Object.entries(info.items).map(([k, c]) => `${k}${c > 1 ? ` ×${c}` : ''}`).join(', ');
+                        return `
+                            <div class="p-2 rounded-xl bg-gray-50 border border-gray-200">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold text-gray-800 truncate">${sName} ${topTag}</span>
+                                    <span class="font-bold text-red-600 shrink-0">${formatKHR(info.totalKHR)}</span>
+                                </div>
+                                <p class="text-[10px] text-gray-500 mt-0.5 truncate">${info.count} ប្រតិបត្តិការ • ${detailTxt}</p>
+                            </div>
+                        `;
+                    }).join('')
+                    : `<p class="text-gray-400 text-center py-2">មិនទាន់មានទិន្នន័យចំណាយនៅថ្ងៃ ${chosenDate} ទេ</p>`;
+            }
+
             // Section Summary Breakdown
             const secTotals = {
                 'វត្ថុធាតុដើមភេសជ្ជៈ': 0,
@@ -5396,7 +5477,7 @@
                                         <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">${e.section || ''}</span>
                                         ${prodTag}
                                     </div>
-                                    <p class="text-[10px] text-gray-500 mt-0.5">${e.qty} ${e.unit || ''} × ${formatMoneyByCurrency(e.unitPrice, e.currency || 'KHR')} • ដោយ៖ ${e.recordedBy || '—'}${e.note ? ` • ${e.note}` : ''}</p>
+                                    <p class="text-[10px] text-gray-500 mt-0.5">${e.qty} ${e.unit || ''} × ${formatMoneyByCurrency(e.unitPrice, e.currency || 'KHR')} • អ្នកចំណាយ៖ <strong class="text-gray-800">${e.spenderName || e.recordedBy || '—'}</strong>${e.note ? ` • ${e.note}` : ''}</p>
                                 </div>
                                 <div class="flex items-center gap-2 shrink-0">
                                     <span class="font-bold text-red-600">${nativeDisp}${khrDisp}</span>
