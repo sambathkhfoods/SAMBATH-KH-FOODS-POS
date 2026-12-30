@@ -481,6 +481,18 @@
                 <div id="dashPnlSectionBreakdown" class="space-y-1 pt-1 border-t border-gray-100 text-xs"></div>
             </div>
 
+            <!-- Product Unit Cost & Ingredients Summary Card (Day / Month / Year) -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-indigo-200 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-bold text-sm text-gray-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-flask text-indigo-600"></i> ថ្លៃដើមផលិតផល / ដប &amp; គ្រឿងផ្សំ
+                    </h3>
+                    <span id="dashUnitCostPeriodBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">—</span>
+                </div>
+                <p class="text-[10px] text-gray-500">គណនាស្វ័យប្រវត្តិពីចំណាយដែលបានភ្ជាប់ទៅផលិតផល ÷ ចំនួនដប «ផលិតចូល» (បង្ហាញតាមថ្ងៃ / ខែ / ឆ្នាំ ដែលបានរើសខាងលើ)</p>
+                <div id="dashProductUnitCostList" class="space-y-2 text-xs"></div>
+            </div>
+
             <!-- Charts Section -->
             <div class="bg-white rounded-2xl p-4 shadow-sm">
                 <h3 class="font-bold text-sm text-gray-800 mb-3 flex items-center gap-2">
@@ -3194,16 +3206,9 @@
             });
             if (dupWarnings.length > 0) {
                 const ok = confirm(
-                    `⚠️ ព្រមាន៖ មុខទំនិញខាងក្រោមត្រូវបានកត់ត្រារួចហើយនៅថ្ងៃ ${dateStr}៖
-
-` +
-                    dupWarnings.join('
-') +
-                    `
-
-តើអ្នកពិតជាចង់បញ្ចូលបន្ថែម (ផលិតលើកទី២) មែនទេ?
-• ចុច «Cancel» បើច្រឡំបញ្ចូលស្ទួន
-• ចុច «OK» បើពិតជាផលិតលើកទី២មែន`
+                    `⚠️ ព្រមាន៖ មុខទំនិញខាងក្រោមត្រូវបានកត់ត្រារួចហើយនៅថ្ងៃ ${dateStr}៖\n\n` +
+                    dupWarnings.join('\n') +
+                    `\n\nតើអ្នកពិតជាចង់បញ្ចូលបន្ថែម (ផលិតលើកទី២) មែនទេ?\n• ចុច «Cancel» បើច្រឡំបញ្ចូលស្ទួន\n• ចុច «OK» បើពិតជាផលិតលើកទី២មែន`
                 );
                 if (!ok) return;
             }
@@ -4442,6 +4447,81 @@
                     </div>
                 `).join('');
             }
+            // Product Unit Cost & Ingredients Summary (works for Day / Month / Year via curPrefix)
+            const unitCostBadgeEl = document.getElementById('dashUnitCostPeriodBadge');
+            const unitCostListEl = document.getElementById('dashProductUnitCostList');
+            if (unitCostBadgeEl) unitCostBadgeEl.textContent = label;
+            if (unitCostListEl) {
+                const ucMap = {};
+                const ensureProd = (pName) => {
+                    if (!ucMap[pName]) {
+                        ucMap[pName] = { totalCostKHR: 0, producedQty: 0, batchCount: 0, ingredients: {} };
+                    }
+                    return ucMap[pName];
+                };
+
+                // Sum expenses linked to each product in curPrefix
+                periodExpenses.forEach(e => {
+                    const pName = (e.productName || '').trim();
+                    if (!pName) return;
+                    if (prodFilter !== 'ទាំងអស់' && e.productId !== prodFilter) return;
+                    const cKHR = Number(e.totalKHR) || (e.currency === 'USD' ? Math.round((Number(e.totalNative) || 0) * rateDash) : Math.round(Number(e.totalNative) || 0));
+                    const rec = ensureProd(pName);
+                    rec.totalCostKHR += cKHR;
+                    const mKey = (e.materialName || 'ផ្សេងៗ').trim();
+                    if (!rec.ingredients[mKey]) rec.ingredients[mKey] = { qty: 0, unit: e.unit || '', costKHR: 0 };
+                    rec.ingredients[mKey].qty += Number(e.qty || 0);
+                    rec.ingredients[mKey].costKHR += cKHR;
+                });
+
+                // Sum production stockLogs in curPrefix (to get bottles & batches/pots)
+                stockLogs.filter(l => l.type === 'production' && (l.dateStr || '').startsWith(curPrefix)).forEach(l => {
+                    const pName = (l.productName || '').trim();
+                    if (!pName) return;
+                    if (prodFilter !== 'ទាំងអស់' && l.productId !== prodFilter) return;
+                    const rec = ensureProd(pName);
+                    rec.producedQty += Math.abs(Number(l.qty || 0));
+                    rec.batchCount += 1;
+                });
+
+                const ucEntries = Object.entries(ucMap).sort((a, b) => (b[1].totalCostKHR + b[1].producedQty) - (a[1].totalCostKHR + a[1].producedQty));
+                if (ucEntries.length === 0) {
+                    unitCostListEl.innerHTML = `<p class="text-gray-400 text-center py-3">មិនទាន់មានទិន្នន័យភ្ជាប់គ្រឿងផ្សំ ឬផលិតចូលក្នុង${label}ទេ</p>`;
+                } else {
+                    unitCostListEl.innerHTML = ucEntries.map(([pName, info]) => {
+                        const unitCost = info.producedQty > 0 ? Math.round(info.totalCostKHR / info.producedQty) : 0;
+                        const avgPerBatch = info.batchCount > 0 ? Math.round(info.producedQty / info.batchCount) : 0;
+                        const ingList = Object.entries(info.ingredients)
+                            .sort((a, b) => b[1].costKHR - a[1].costKHR)
+                            .map(([ingName, ing]) => `<span class="inline-block bg-white border border-indigo-100 rounded-lg px-2 py-0.5 text-[10px] text-gray-700 mr-1 mb-1">${ingName}: <strong>${ing.qty} ${ing.unit}</strong> (${formatKHR(ing.costKHR)})</span>`)
+                            .join('');
+                        return `
+                            <div class="p-2.5 rounded-xl bg-indigo-50/40 border border-indigo-100 space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold text-gray-800 truncate">${pName}</span>
+                                    <span class="font-bold text-indigo-700 shrink-0">${info.producedQty > 0 ? `${formatKHR(unitCost)} / ដប` : '—'}</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1.5 text-[10px] text-gray-600">
+                                    <div class="bg-white rounded-lg px-2 py-1 border border-gray-100">
+                                        <span class="block text-gray-400">ចំណាយភ្ជាប់</span>
+                                        <strong class="text-red-600">${formatKHR(info.totalCostKHR)}</strong>
+                                    </div>
+                                    <div class="bg-white rounded-lg px-2 py-1 border border-gray-100">
+                                        <span class="block text-gray-400">ផលិតបាន</span>
+                                        <strong class="text-emerald-700">${info.producedQty} ដប</strong>
+                                    </div>
+                                    <div class="bg-white rounded-lg px-2 py-1 border border-gray-100">
+                                        <span class="block text-gray-400">មធ្យម/ឆ្នាំង (${info.batchCount})</span>
+                                        <strong class="text-indigo-700">${avgPerBatch} ដប</strong>
+                                    </div>
+                                </div>
+                                ${ingList ? `<div class="pt-1 flex flex-wrap">${ingList}</div>` : ''}
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
             const prev = filterSaleItems(sales, prevPrefix);
 
             document.getElementById('dashTotalSales').textContent = formatKHR(cur.totalSales);
