@@ -347,6 +347,27 @@
                 </div>
             </div>
 
+            <!-- Provincial Taxi & Receiver Directory Card (Admin & Staff Lookup) -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-amber-200 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-bold text-xs text-gray-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-taxi text-amber-500"></i> បញ្ជីតាក់ស៊ីផ្ញើអីវ៉ាន់ &amp; អ្នកទទួលតាមខេត្ត
+                    </h3>
+                    <span id="taxiDirectoryCountBadge" class="text-[10px] font-bold bg-amber-50 text-amber-800 px-2 py-0.5 rounded-full">0 ខេត្ត</span>
+                </div>
+                <input type="text" id="taxiProvinceSearch" oninput="renderTaxiDirectory()" placeholder="🔍 វាយឈ្មោះខេត្ត (ឧ. កំពត, កោះកុង, បាត់ដំបង, សៀមរាប)..." class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-amber-50/30 text-xs font-semibold focus:ring-2 focus:ring-amber-500 outline-none">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" id="taxiProvinceInput" placeholder="ខេត្ត (ឧ. កំពត)" class="px-2.5 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+                    <input type="text" id="taxiNameInput" placeholder="ឈ្មោះតាក់ស៊ី / ចំណត" class="px-2.5 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+                    <input type="tel" id="taxiPhoneInput" placeholder="លេខតាក់ស៊ី (012...)" class="px-2.5 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+                    <input type="text" id="taxiReceiverInput" placeholder="អ្នកទទួល &amp; លេខទូរស័ព្ទ" class="px-2.5 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+                </div>
+                <button type="button" onclick="addTaxiDirectoryEntry()" class="w-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold py-2 rounded-xl transition">
+                    + បន្ថែមតាក់ស៊ី / អ្នកទទួលតាមខេត្ត
+                </button>
+                <div id="taxiDirectoryList" class="space-y-1.5 max-h-60 overflow-y-auto text-xs"></div>
+            </div>
+
             <!-- Price Override Reasons Management Card (Admin Only) -->
             <div class="bg-white rounded-2xl p-3.5 shadow-sm">
                 <div class="flex items-center justify-between mb-2.5">
@@ -538,6 +559,33 @@
                 <div class="bg-white p-3 rounded-2xl shadow-sm border-l-4 border-orange-500">
                     <p class="text-[11px] text-gray-500 font-medium">🟠 LOLC</p>
                     <p id="dashLolcTotal" class="text-sm font-bold text-gray-800 mt-1">0 ៛</p>
+                </div>
+            </div>
+
+            <!-- Consignment Store Daily Status & End-of-Month Sales Report Reconciliation -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-teal-200 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-bold text-sm text-gray-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-store text-teal-600"></i> តាមដានហាងផ្ញើលក់ &amp; ធៀប Sales Report
+                    </h3>
+                    <span id="dashConsignmentBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800">0 / 0 ហាង</span>
+                </div>
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                    <button type="button" onclick="setConsignmentFilter('all')" id="cFilter-all" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-teal-600 text-white whitespace-nowrap transition">ទាំងអស់</button>
+                    <button type="button" onclick="setConsignmentFilter('delivered')" id="cFilter-delivered" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap transition">✅ ដាក់រួច</button>
+                    <button type="button" onclick="setConsignmentFilter('undelivered')" id="cFilter-undelivered" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap transition">⏳ មិនទាន់ដាក់</button>
+                </div>
+                <div id="dashConsignmentFxBar" class="flex flex-wrap items-center justify-between gap-2 bg-teal-50/70 border border-teal-100 rounded-xl px-2.5 py-1.5 text-[10px] text-teal-950">
+                    <span>អត្រាប្តូរប្រាក់: <strong id="dashConsignmentRateDisp">4,000 ៛/$</strong></span>
+                    <span id="dashConsignmentDualTotal" class="font-bold text-teal-800">សរុប: $0.00 (0 ៛)</span>
+                </div>
+                <div id="dashConsignmentList" class="space-y-2 text-xs max-h-80 overflow-y-auto pr-0.5"></div>
+                <div class="pt-2 border-t border-teal-100 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-gray-800"><i class="fa-solid fa-calendar-check text-teal-600 mr-1"></i> ធៀបការលក់ &amp; ការខូច/ដូរ តាមសាខា</span>
+                        <span id="dashAnnualBranchBadge" class="text-[10px] font-semibold text-gray-500">សរុប</span>
+                    </div>
+                    <div id="dashAnnualBranchComparison" class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5 text-xs"></div>
                 </div>
             </div>
 
@@ -882,7 +930,8 @@
                     <label class="block text-xs font-bold text-blue-900">ជ្រើសរើសឈ្មោះហាង / សាខា *</label>
                     <span id="checkoutShopCountBadge" class="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">0 ហាង</span>
                 </div>
-                <input type="text" id="checkoutShopSearch" oninput="filterCheckoutShops(this.value)" placeholder="🔍 ស្វែងរកឈ្មោះហាង ឬសាខា..." class="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs mb-1.5 focus:ring-2 focus:ring-blue-500 outline-none">
+                <input type="text" id="checkoutShopSearch" oninput="filterCheckoutShops(this.value)" placeholder="🔍 វាយលេខកូដហាង (ឧ. 102, 1001, KD0001) ឬឈ្មោះសាខា..." class="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs mb-1.5 focus:ring-2 focus:ring-blue-500 outline-none">
+                <div id="checkoutShopQuickMatches" class="flex flex-wrap gap-1 mb-1.5"></div>
                 <select id="checkoutShopSelect" onchange="onCheckoutShopChanged()" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-blue-500 outline-none"></select>
             </div>
 
@@ -1404,11 +1453,28 @@
         const DEFAULT_CATEGORIES = ['ភេសជ្ជៈសុខភាព', 'KH Kids', 'ម្ជូរ/អាហារ', 'ចាហួយ', 'ផ្សេងៗ'];
         let categories = [...DEFAULT_CATEGORIES];
         let staffList = JSON.parse(localStorage.getItem('skhf_staff_list') || '[]');
-        const DEFAULT_SHOPS = ["Meet Mart (ពិភពថ្មីចំការដូង)", "Greenat Store (គីឡូ៦)", "Green Nature (បុរីហុងឡាយ)", "The Nature (ព្រែកលៀប)", "Plus Mart (លំនៅឋានអិល (បឹងទំពុន))", "ផ្សារធីតាបៃតង (តាខ្មៅ)", "Florence Café", "ផ្សារកសិផលខ្មែរសុវត្ថិភាព (បុរីលឹមឈាងហោ (ចំការដូង))", "Stone Café (បុរីពិភពថ្មី១ (ចំការដូង))", "ផ្សារស្នាដៃម៉ែ (បុរីអ័រគីដេ២០០៤)", "ផ្សារស្នាដៃម៉ែ (ព្រែកលៀប)", "សួនកសិករខ្មែរ (ទួលទំពូង)", "D Fresh (បុរីលឹមឈាងហាក់ (ចំការដូង))", "Green Mekong (បុរីពិភពថ្មី (ផ្សារត្រពាំងថ្លឹង))", "VK Fitness (រង្វង់មូលត្រីផ្សោត (កំពត))", "តេលាម៉ាត ១៩៥៦ (សែនសុខ)", "Kampuchea Tela (តេលាម៉ាតណតប៊្រីដ)", "Makro (Cambodia) Company Limited", "Heng Sovisal (16400556)", "BKH24 Mart (កោះនរាហ៍)", "Olympic Supermart (ទួលស្វាយព្រៃ)", "LH Mart (ស្ទឹងមានជ័យ)", "Funan Farm (ភ្នំពេញថ្មី)", "7Mart2500 (វាលស្បូវ)", "Total Energies (ភ្នំតាម៉ៅ)", "Direct Sell"];
+        const CONSIGNMENT_STORE_META = [{"displayName": "[102] Mini Mart Head Office", "chain": "ឡាក់គី (Lucky)", "code": "102", "name": "Mini Mart Head Office", "province": "Phnom Penh"}, {"displayName": "[202] Lucky Supermarket Sorya", "chain": "ឡាក់គី (Lucky)", "code": "202", "name": "Lucky Supermarket Sorya", "province": "Phnom Penh"}, {"displayName": "[203] Lucky Supermarket City Mall", "chain": "ឡាក់គី (Lucky)", "code": "203", "name": "Lucky Supermarket City Mall", "province": "Phnom Penh"}, {"displayName": "[206] Lucky Supermarket Ratana Plaza", "chain": "ឡាក់គី (Lucky)", "code": "206", "name": "Lucky Supermarket Ratana Plaza", "province": "Phnom Penh"}, {"displayName": "[207] Lucky Supermarket Rose Garden", "chain": "ឡាក់គី (Lucky)", "code": "207", "name": "Lucky Supermarket Rose Garden", "province": "Phnom Penh"}, {"displayName": "[209] Lucky Supermarket Steung Mean Chey", "chain": "ឡាក់គី (Lucky)", "code": "209", "name": "Lucky Supermarket Steung Mean Chey", "province": "Phnom Penh"}, {"displayName": "[210] Lucky Supermarket Takhmao 10", "chain": "ឡាក់គី (Lucky)", "code": "210", "name": "Lucky Supermarket Takhmao 10", "province": "Kandal"}, {"displayName": "[211] Lucky Supermarket Toul Kork", "chain": "ឡាក់គី (Lucky)", "code": "211", "name": "Lucky Supermarket Toul Kork", "province": "Phnom Penh"}, {"displayName": "[214] Lucky Supermarket Chhouk Meas", "chain": "ឡាក់គី (Lucky)", "code": "214", "name": "Lucky Supermarket Chhouk Meas", "province": "Phnom Penh"}, {"displayName": "[215] Lucky Supermarket Sen Sok", "chain": "ឡាក់គី (Lucky)", "code": "215", "name": "Lucky Supermarket Sen Sok", "province": "Phnom Penh"}, {"displayName": "[216] Lucky Supermarket Midtown", "chain": "ឡាក់គី (Lucky)", "code": "216", "name": "Lucky Supermarket Midtown", "province": "Phnom Penh"}, {"displayName": "[217] Lucky Supermarket Olympia", "chain": "ឡាក់គី (Lucky)", "code": "217", "name": "Lucky Supermarket Olympia", "province": "Phnom Penh"}, {"displayName": "[219] Lucky Supermarket Chroy Changva", "chain": "ឡាក់គី (Lucky)", "code": "219", "name": "Lucky Supermarket Chroy Changva", "province": "Phnom Penh"}, {"displayName": "[220] Lucky Supermarket Chak Angre Khroam", "chain": "ឡាក់គី (Lucky)", "code": "220", "name": "Lucky Supermarket Chak Angre Khroam", "province": "Kandal"}, {"displayName": "[221] Lucky Premium Exchange Square", "chain": "ឡាក់គី (Lucky)", "code": "221", "name": "Lucky Premium Exchange Square", "province": "Phnom Penh"}, {"displayName": "[222] Lucky Supermarket Sihanouk", "chain": "ឡាក់គី (Lucky)", "code": "222", "name": "Lucky Supermarket Sihanouk", "province": "Phnom Penh"}, {"displayName": "[223] Lucky Supermarket FB Plaza", "chain": "ឡាក់គី (Lucky)", "code": "223", "name": "Lucky Supermarket FB Plaza", "province": "Phnom Penh"}, {"displayName": "[224] Lucky Supermarket K Mall", "chain": "ឡាក់គី (Lucky)", "code": "224", "name": "Lucky Supermarket K Mall", "province": "Phnom Penh"}, {"displayName": "[225] Lucky Supermarket Prey Sar", "chain": "ឡាក់គី (Lucky)", "code": "225", "name": "Lucky Supermarket Prey Sar", "province": "Phnom Penh"}, {"displayName": "[226] Lucky Supermarket 598 Boeung Kak 2", "chain": "ឡាក់គី (Lucky)", "code": "226", "name": "Lucky Supermarket 598 Boeung Kak 2", "province": "Phnom Penh"}, {"displayName": "[227] Lucky Supermarket CG Mall", "chain": "ឡាក់គី (Lucky)", "code": "227", "name": "Lucky Supermarket CG Mall", "province": "Phnom Penh"}, {"displayName": "[228] Lucky Supermarket Angkor Phnom Penh Blvd", "chain": "ឡាក់គី (Lucky)", "code": "228", "name": "Lucky Supermarket Angkor Phnom Penh Blvd", "province": "Phnom Penh"}, {"displayName": "[229] Lucky Supermarket Peninsula Sihanoukville", "chain": "ឡាក់គី (Lucky)", "code": "229", "name": "Lucky Supermarket Peninsula Sihanoukville", "province": "Prahsihanuk Ville"}, {"displayName": "[230] Lucky Supermarket NR6 Siem Reap", "chain": "ឡាក់គី (Lucky)", "code": "230", "name": "Lucky Supermarket NR6 Siem Reap", "province": "Siem Reap"}, {"displayName": "[401] Lucky Express Toul Tom Poung", "chain": "ឡាក់គី (Lucky)", "code": "401", "name": "Lucky Express Toul Tom Poung", "province": "Phnom Penh"}, {"displayName": "[402] Lucky Express Polaris F&B", "chain": "ឡាក់គី (Lucky)", "code": "402", "name": "Lucky Express Polaris F&B", "province": "Phnom Penh"}, {"displayName": "[405] Lucky Express Boeung Trabek", "chain": "ឡាក់គី (Lucky)", "code": "405", "name": "Lucky Express Boeung Trabek", "province": "Phnom Penh"}, {"displayName": "[406] Lucky Express Chamkadong", "chain": "ឡាក់គី (Lucky)", "code": "406", "name": "Lucky Express Chamkadong", "province": "Phnom Penh"}, {"displayName": "[409] Lucky Express Prek Russey", "chain": "ឡាក់គី (Lucky)", "code": "409", "name": "Lucky Express Prek Russey", "province": "Kandal"}, {"displayName": "[410] Lucky Express Phumvaraman", "chain": "ឡាក់គី (Lucky)", "code": "410", "name": "Lucky Express Phumvaraman", "province": "Phnom Penh"}, {"displayName": "[411] Lucky Express Steang Mean Chhey 2 (271)", "chain": "ឡាក់គី (Lucky)", "code": "411", "name": "Lucky Express Steang Mean Chhey 2 (271)", "province": "Phnom Penh"}, {"displayName": "[412] Lucky Express Veng Sreng", "chain": "ឡាក់គី (Lucky)", "code": "412", "name": "Lucky Express Veng Sreng", "province": "Phnom Penh"}, {"displayName": "[413] Lucky Express Season Residence", "chain": "ឡាក់គី (Lucky)", "code": "413", "name": "Lucky Express Season Residence", "province": "Phnom Penh"}, {"displayName": "[414] Lucky Express Boeung Keng Kang 3", "chain": "ឡាក់គី (Lucky)", "code": "414", "name": "Lucky Express Boeung Keng Kang 3", "province": "Phnom Penh"}, {"displayName": "[415] Lucky Express One Park", "chain": "ឡាក់គី (Lucky)", "code": "415", "name": "Lucky Express One Park", "province": "Phnom Penh"}, {"displayName": "[416] Lucky Express Beung Snor Food Village", "chain": "ឡាក់គី (Lucky)", "code": "416", "name": "Lucky Express Beung Snor Food Village", "province": "Phnom Penh"}, {"displayName": "[417] Lucky Express Chaom Chao 1", "chain": "ឡាក់គី (Lucky)", "code": "417", "name": "Lucky Express Chaom Chao 1", "province": "Phnom Penh"}, {"displayName": "[418] Lucky Express Prek Leab 1", "chain": "ឡាក់គី (Lucky)", "code": "418", "name": "Lucky Express Prek Leab 1", "province": "Phnom Penh"}, {"displayName": "[419] Lucky Express Kamboul", "chain": "ឡាក់គី (Lucky)", "code": "419", "name": "Lucky Express Kamboul", "province": "Phnom Penh"}, {"displayName": "[420] Lucky Express Orkide Villa 2", "chain": "ឡាក់គី (Lucky)", "code": "420", "name": "Lucky Express Orkide Villa 2", "province": "Phnom Penh"}, {"displayName": "[421] Lucky Express Chaom Chao 3", "chain": "ឡាក់គី (Lucky)", "code": "421", "name": "Lucky Express Chaom Chao 3", "province": "Phnom Penh"}, {"displayName": "[422] Lucky Express Prek Pra", "chain": "ឡាក់គី (Lucky)", "code": "422", "name": "Lucky Express Prek Pra", "province": "Phnom Penh"}, {"displayName": "[426] Lucky Express 271 Tuol Tum Poung 2", "chain": "ឡាក់គី (Lucky)", "code": "426", "name": "Lucky Express 271 Tuol Tum Poung 2", "province": "Phnom Penh"}, {"displayName": "[427] Lucky Express E Port", "chain": "ឡាក់គី (Lucky)", "code": "427", "name": "Lucky Express E Port", "province": "Phnom Penh"}, {"displayName": "[428] Lucky Express 2011 Krang Thnong", "chain": "ឡាក់គី (Lucky)", "code": "428", "name": "Lucky Express 2011 Krang Thnong", "province": "Phnom Penh"}, {"displayName": "[429] Lucky Express NR1 Veal Sbov", "chain": "ឡាក់គី (Lucky)", "code": "429", "name": "Lucky Express NR1 Veal Sbov", "province": "Phnom Penh"}, {"displayName": "[430] Lucky Express Toul Pong Ror 1", "chain": "ឡាក់គី (Lucky)", "code": "430", "name": "Lucky Express Toul Pong Ror 1", "province": "Phnom Penh"}, {"displayName": "[431] Lucky Express 2004 Kakab 1", "chain": "ឡាក់គី (Lucky)", "code": "431", "name": "Lucky Express 2004 Kakab 1", "province": "Phnom Penh"}, {"displayName": "[432] Lucky Express 217 Roluos", "chain": "ឡាក់គី (Lucky)", "code": "432", "name": "Lucky Express 217 Roluos", "province": "Phnom Penh"}, {"displayName": "[433] Lucky Express 128 Mittapheap", "chain": "ឡាក់គី (Lucky)", "code": "433", "name": "Lucky Express 128 Mittapheap", "province": "Phnom Penh"}, {"displayName": "[434] Lucky Express 217 Stueng Mean Chey 3", "chain": "ឡាក់គី (Lucky)", "code": "434", "name": "Lucky Express 217 Stueng Mean Chey 3", "province": "Phnom Penh"}, {"displayName": "[435] Lucky Express 21 Takhmao", "chain": "ឡាក់គី (Lucky)", "code": "435", "name": "Lucky Express 21 Takhmao", "province": "Kandal"}, {"displayName": "[436] Lucky Express Toul Pong Ror2 Chaom Chao1", "chain": "ឡាក់គី (Lucky)", "code": "436", "name": "Lucky Express Toul Pong Ror2 Chaom Chao1", "province": "Phnom Penh"}, {"displayName": "[438] Lucky Express 2004 Kakab 2", "chain": "ឡាក់គី (Lucky)", "code": "438", "name": "Lucky Express 2004 Kakab 2", "province": "Phnom Penh"}, {"displayName": "[439] LUCKY EXPRESS NR1 Phsar Kokir", "chain": "ឡាក់គី (Lucky)", "code": "439", "name": "LUCKY EXPRESS NR1 Phsar Kokir", "province": "Kandal"}, {"displayName": "[441] Lucky Express Fun Mall", "chain": "ឡាក់គី (Lucky)", "code": "441", "name": "Lucky Express Fun Mall", "province": "Phnom Penh"}, {"displayName": "[442] Lucky Express Prek Leap II", "chain": "ឡាក់គី (Lucky)", "code": "442", "name": "Lucky Express Prek Leap II", "province": "Phnom Penh"}, {"displayName": "[443] Lucky Express Bek Khaeng", "chain": "ឡាក់គី (Lucky)", "code": "443", "name": "Lucky Express Bek Khaeng", "province": "Phnom Penh"}, {"displayName": "[444] Lucky Express NR3 Toul Kei", "chain": "ឡាក់គី (Lucky)", "code": "444", "name": "Lucky Express NR3 Toul Kei", "province": "Phnom Penh"}, {"displayName": "[445] Lucky Express Tang Kor Sang", "chain": "ឡាក់គី (Lucky)", "code": "445", "name": "Lucky Express Tang Kor Sang", "province": "Phnom Penh"}, {"displayName": "[446] Lucky Express Samroung Andet", "chain": "ឡាក់គី (Lucky)", "code": "446", "name": "Lucky Express Samroung Andet", "province": "Phnom Penh"}, {"displayName": "[447] Lucky Express 114 Prek Eng", "chain": "ឡាក់គី (Lucky)", "code": "447", "name": "Lucky Express 114 Prek Eng", "province": "Phnom Penh"}, {"displayName": "[448] Lucky Express Samanea Mall", "chain": "ឡាក់គី (Lucky)", "code": "448", "name": "Lucky Express Samanea Mall", "province": "Phnom Penh"}, {"displayName": "[449] Lucky Express 371 Solar", "chain": "ឡាក់គី (Lucky)", "code": "449", "name": "Lucky Express 371 Solar", "province": "Phnom Penh"}, {"displayName": "[450] Lucky Express Kob Srov Kouk Roka", "chain": "ឡាក់គី (Lucky)", "code": "450", "name": "Lucky Express Kob Srov Kouk Roka", "province": "Phnom Penh"}, {"displayName": "[451] Lucky Express NR6A Prek Anchanh", "chain": "ឡាក់គី (Lucky)", "code": "451", "name": "Lucky Express NR6A Prek Anchanh", "province": "Phnom Penh"}, {"displayName": "[452] Lucky Express NR5 Prek Phnov", "chain": "ឡាក់គី (Lucky)", "code": "452", "name": "Lucky Express NR5 Prek Phnov", "province": "Phnom Penh"}, {"displayName": "[453] Lucky Express NR2 Kour Srov", "chain": "ឡាក់គី (Lucky)", "code": "453", "name": "Lucky Express NR2 Kour Srov", "province": "Phnom Penh"}, {"displayName": "[454] Lucky Express Chhouk Va 3", "chain": "ឡាក់គី (Lucky)", "code": "454", "name": "Lucky Express Chhouk Va 3", "province": "Phnom Penh"}, {"displayName": "[455] Lucky Express 200R Wat Toul", "chain": "ឡាក់គី (Lucky)", "code": "455", "name": "Lucky Express 200R Wat Toul", "province": "Phnom Penh"}, {"displayName": "[456] Lucky Express Prek Barang Niroth", "chain": "ឡាក់គី (Lucky)", "code": "456", "name": "Lucky Express Prek Barang Niroth", "province": "Phnom Penh"}, {"displayName": "[459] Lucky Express Kampong Speu", "chain": "ឡាក់គី (Lucky)", "code": "459", "name": "Lucky Express Kampong Speu", "province": "Kampong Speu"}, {"displayName": "[460] Lucky Express Prey Chi Sak", "chain": "ឡាក់គី (Lucky)", "code": "460", "name": "Lucky Express Prey Chi Sak", "province": "Phnom Penh"}, {"displayName": "[461] Lucky Express Borey Peng Houth 60M", "chain": "ឡាក់គី (Lucky)", "code": "461", "name": "Lucky Express Borey Peng Houth 60M", "province": "Phnom Penh"}, {"displayName": "[463] Lucky Express Krong Kampot", "chain": "ឡាក់គី (Lucky)", "code": "463", "name": "Lucky Express Krong Kampot", "province": "Kampot"}, {"displayName": "[464] Lucky Express Krong Doun Kaev", "chain": "ឡាក់គី (Lucky)", "code": "464", "name": "Lucky Express Krong Doun Kaev", "province": "Takeo"}, {"displayName": "[465] Lucky Express Areiy Ksatr", "chain": "ឡាក់គី (Lucky)", "code": "465", "name": "Lucky Express Areiy Ksatr", "province": "Kandal"}, {"displayName": "[466] Lucky Express NR4 Ou Deom", "chain": "ឡាក់គី (Lucky)", "code": "466", "name": "Lucky Express NR4 Ou Deom", "province": "Phnom Penh"}, {"displayName": "[467] Lucky Express Tela Khmer Kampot 2", "chain": "ឡាក់គី (Lucky)", "code": "467", "name": "Lucky Express Tela Khmer Kampot 2", "province": "Kampot"}, {"displayName": "[468] Lucky Express Tela Khmer Chamkamorn", "chain": "ឡាក់គី (Lucky)", "code": "468", "name": "Lucky Express Tela Khmer Chamkamorn", "province": "Phnom Penh"}, {"displayName": "[469] Lucky Express Krong Svay Rieng", "chain": "ឡាក់គី (Lucky)", "code": "469", "name": "Lucky Express Krong Svay Rieng", "province": "Svay Rieng"}, {"displayName": "[470] Lucky Express Krong Khemarak Phoumin", "chain": "ឡាក់គី (Lucky)", "code": "470", "name": "Lucky Express Krong Khemarak Phoumin", "province": "Koh Kong"}, {"displayName": "[471] Lucky Express Tela Khmer Krong Kampong Thom", "chain": "ឡាក់គី (Lucky)", "code": "471", "name": "Lucky Express Tela Khmer Krong Kampong Thom", "province": "Kampong Thom"}, {"displayName": "[472] Lucky Express Tela Khmer Sihanoukville", "chain": "ឡាក់គី (Lucky)", "code": "472", "name": "Lucky Express Tela Khmer Sihanoukville", "province": "Prahsihanuk Ville"}, {"displayName": "[473] Lucky Express Tela Khmer Samaki Siem Reap", "chain": "ឡាក់គី (Lucky)", "code": "473", "name": "Lucky Express Tela Khmer Samaki Siem Reap", "province": "Siem Reap"}, {"displayName": "[475] Lucky Express K Mall Prek Thnoat", "chain": "ឡាក់គី (Lucky)", "code": "475", "name": "Lucky Express K Mall Prek Thnoat", "province": "Phnom Penh"}, {"displayName": "[476] Lucky Express Tela Khmer Svaypor", "chain": "ឡាក់គី (Lucky)", "code": "476", "name": "Lucky Express Tela Khmer Svaypor", "province": "Battambong"}, {"displayName": "[477] Lucky Express Tela Khmer Pursat", "chain": "ឡាក់គី (Lucky)", "code": "477", "name": "Lucky Express Tela Khmer Pursat", "province": "Pursat"}, {"displayName": "[479] Lucky Express Tela Khmer Phsar Toch", "chain": "ឡាក់គី (Lucky)", "code": "479", "name": "Lucky Express Tela Khmer Phsar Toch", "province": "Phnom Penh"}, {"displayName": "[480] Lucky Express Tela Khmer Phnom Penh Thmei", "chain": "ឡាក់គី (Lucky)", "code": "480", "name": "Lucky Express Tela Khmer Phnom Penh Thmei", "province": "Phnom Penh"}, {"displayName": "[481] Lucky Express Toul Pong Ror 3", "chain": "ឡាក់គី (Lucky)", "code": "481", "name": "Lucky Express Toul Pong Ror 3", "province": "Phnom Penh"}, {"displayName": "[482] Lucky Express Sa Ang", "chain": "ឡាក់គី (Lucky)", "code": "482", "name": "Lucky Express Sa Ang", "province": "Kandal"}, {"displayName": "[483] Lucky Express Tela Khmer Tk Plaza", "chain": "ឡាក់គី (Lucky)", "code": "483", "name": "Lucky Express Tela Khmer Tk Plaza", "province": "Phnom Penh"}, {"displayName": "[484] Lucky Express Tela Khmer Kampong Cham", "chain": "ឡាក់គី (Lucky)", "code": "484", "name": "Lucky Express Tela Khmer Kampong Cham", "province": "Kampong Cham"}, {"displayName": "[485] Lucky Express Samrong Yaong", "chain": "ឡាក់គី (Lucky)", "code": "485", "name": "Lucky Express Samrong Yaong", "province": "Takeo"}, {"displayName": "[486] Lucky Express Chhouk Va I", "chain": "ឡាក់គី (Lucky)", "code": "486", "name": "Lucky Express Chhouk Va I", "province": "Phnom Penh"}, {"displayName": "[487] Lucky Express Tela Khmer Prey Veng", "chain": "ឡាក់គី (Lucky)", "code": "487", "name": "Lucky Express Tela Khmer Prey Veng", "province": "Preyveng"}, {"displayName": "[488] Lucky Express Tela Khmer Angtasom", "chain": "ឡាក់គី (Lucky)", "code": "488", "name": "Lucky Express Tela Khmer Angtasom", "province": "Takeo"}, {"displayName": "[489] Lucky Express Tuek Chhou Kampot", "chain": "ឡាក់គី (Lucky)", "code": "489", "name": "Lucky Express Tuek Chhou Kampot", "province": "Kampot"}, {"displayName": "[490] Lucky Express Chumpuvoan Garden", "chain": "ឡាក់គី (Lucky)", "code": "490", "name": "Lucky Express Chumpuvoan Garden", "province": "Phnom Penh"}, {"displayName": "[491] Lucky Express Udong", "chain": "ឡាក់គី (Lucky)", "code": "491", "name": "Lucky Express Udong", "province": "Kampong Speu"}, {"displayName": "[492] Lucky Express Thnal Toteung", "chain": "ឡាក់គី (Lucky)", "code": "492", "name": "Lucky Express Thnal Toteung", "province": "Kampong Speu"}, {"displayName": "[493] Lucky Express Kampong Kantuot Market", "chain": "ឡាក់គី (Lucky)", "code": "493", "name": "Lucky Express Kampong Kantuot Market", "province": "Kandal"}, {"displayName": "[494] Lucky Express Krong Soung", "chain": "ឡាក់គី (Lucky)", "code": "494", "name": "Lucky Express Krong Soung", "province": "Battambong"}, {"displayName": "[495] Lucky Express SNV Mittapheap Street", "chain": "ឡាក់គី (Lucky)", "code": "495", "name": "Lucky Express SNV Mittapheap Street", "province": "Phnom Penh"}, {"displayName": "[504] Lucky Mini Tela Khmer Kampong Chhnang", "chain": "ឡាក់គី (Lucky)", "code": "504", "name": "Lucky Mini Tela Khmer Kampong Chhnang", "province": "Kampong Chhnang"}, {"displayName": "[505] Lucky Mini Tela Khmer Toul Tom Poung", "chain": "ឡាក់គី (Lucky)", "code": "505", "name": "Lucky Mini Tela Khmer Toul Tom Poung", "province": "Phnom Penh"}, {"displayName": "[506] Lucky Mini Tela Khmer Stat Chas", "chain": "ឡាក់គី (Lucky)", "code": "506", "name": "Lucky Mini Tela Khmer Stat Chas", "province": "Phnom Penh"}, {"displayName": "Winsou Mart CCV2", "chain": "វិនស៊ូ (Winsou)", "code": "", "name": "Winsou Mart CCV2", "province": "Phnom Penh"}, {"displayName": "Winsou Mart Norton", "chain": "វិនស៊ូ (Winsou)", "code": "", "name": "Winsou Mart Norton", "province": "Phnom Penh"}, {"displayName": "Winsou Mart RUPP", "chain": "វិនស៊ូ (Winsou)", "code": "", "name": "Winsou Mart RUPP", "province": "Phnom Penh"}, {"displayName": "Winsou Mart Total Angkor PP", "chain": "វិនស៊ូ (Winsou)", "code": "", "name": "Winsou Mart Total Angkor PP", "province": "Phnom Penh"}, {"displayName": "[1001] Chip Mong Supermarket Sensok", "chain": "ជីបម៉ុង (Chip Mong)", "code": "1001", "name": "Chip Mong Supermarket Sensok", "province": "Phnom Penh"}, {"displayName": "[1002] Chip Mong Supermarket Veng Sreng", "chain": "ជីបម៉ុង (Chip Mong)", "code": "1002", "name": "Chip Mong Supermarket Veng Sreng", "province": "Phnom Penh"}, {"displayName": "[1003] Chip Mong Supermarket Camko", "chain": "ជីបម៉ុង (Chip Mong)", "code": "1003", "name": "Chip Mong Supermarket Camko", "province": "Phnom Penh"}, {"displayName": "[1004] Chip Mong Supermarket Mega Mall 271", "chain": "ជីបម៉ុង (Chip Mong)", "code": "1004", "name": "Chip Mong Supermarket Mega Mall 271", "province": "Phnom Penh"}, {"displayName": "[1005] Chip Mong Supermarket Kour Srov", "chain": "ជីបម៉ុង (Chip Mong)", "code": "1005", "name": "Chip Mong Supermarket Kour Srov", "province": "Phnom Penh"}, {"displayName": "[1102] Chip Mong Supermarket 598", "chain": "ជីបម៉ុង (Chip Mong)", "code": "1102", "name": "Chip Mong Supermarket 598", "province": "Phnom Penh"}, {"displayName": "[1103] Chip Mong Supermarket Samnang12", "chain": "ជីបម៉ុង (Chip Mong)", "code": "1103", "name": "Chip Mong Supermarket Samnang12", "province": "Phnom Penh"}, {"displayName": "[1104] Chip Mong Supermarket 371", "chain": "ជីបម៉ុង (Chip Mong)", "code": "1104", "name": "Chip Mong Supermarket 371", "province": "Phnom Penh"}, {"displayName": "[1105] Chip Mong Supermarket Grand Phnom Penh", "chain": "ជីបម៉ុង (Chip Mong)", "code": "1105", "name": "Chip Mong Supermarket Grand Phnom Penh", "province": "Phnom Penh"}, {"displayName": "[1106] Chip Mong Supermarket Sorla", "chain": "ជីបម៉ុង (Chip Mong)", "code": "1106", "name": "Chip Mong Supermarket Sorla", "province": "Phnom Penh"}, {"displayName": "[1107] Chip Mong Supermarket Takhmau", "chain": "ជីបម៉ុង (Chip Mong)", "code": "1107", "name": "Chip Mong Supermarket Takhmau", "province": "Phnom Penh"}, {"displayName": "[1108] Chip Mong Supermarket Toul Pongro", "chain": "ជីបម៉ុង (Chip Mong)", "code": "1108", "name": "Chip Mong Supermarket Toul Pongro", "province": "Phnom Penh"}, {"displayName": "[1109] Chip Mong Supermarket Chhouk Meas", "chain": "ជីបម៉ុង (Chip Mong)", "code": "1109", "name": "Chip Mong Supermarket Chhouk Meas", "province": "Phnom Penh"}, {"displayName": "[1201] Chip Mong Supermarket Eden Garden", "chain": "ជីបម៉ុង (Chip Mong)", "code": "1201", "name": "Chip Mong Supermarket Eden Garden", "province": "Phnom Penh"}, {"displayName": "[1202] Chip Mong Supermarket Noro Mall", "chain": "ជីបម៉ុង (Chip Mong)", "code": "1202", "name": "Chip Mong Supermarket Noro Mall", "province": "Phnom Penh"}, {"displayName": "[1203] Chip Mong Supermarket Pochentong", "chain": "ជីបម៉ុង (Chip Mong)", "code": "1203", "name": "Chip Mong Supermarket Pochentong", "province": "Phnom Penh"}, {"displayName": "[KD0001] FAIRPLUS24 TIA", "chain": "ហ្វែផ្លាស (FairPlus)", "code": "KD0001", "name": "FAIRPLUS24 TIA", "province": "Kandal"}, {"displayName": "[PP000036] FAIRPLUS24 NUM", "chain": "ហ្វែផ្លាស (FairPlus)", "code": "PP000036", "name": "FAIRPLUS24 NUM", "province": "Phnom Penh"}, {"displayName": "[PP000050] FAIRPLUS24 CALTEX TAING KORSANG", "chain": "ហ្វែផ្លាស (FairPlus)", "code": "PP000050", "name": "FAIRPLUS24 CALTEX TAING KORSANG", "province": "Phnom Penh"}, {"displayName": "[PP000054] FAIRPLUS24 CHAMKADOUNG 2", "chain": "ហ្វែផ្លាស (FairPlus)", "code": "PP000054", "name": "FAIRPLUS24 CHAMKADOUNG 2", "province": "Phnom Penh"}];
+        const EXCEL_CONSIGNMENT_SHOPS = CONSIGNMENT_STORE_META.map(s => s.displayName);
+        const DEFAULT_SHOPS = ["Meet Mart (ពិភពថ្មីចំការដូង)", "Greenat Store (គីឡូ៦)", "Green Nature (បុរីហុងឡាយ)", "The Nature (ព្រែកលៀប)", "Plus Mart (លំនៅឋានអិល (បឹងទំពុន))", "ផ្សារធីតាបៃតង (តាខ្មៅ)", "Florence Café", "ផ្សារកសិផលខ្មែរសុវត្ថិភាព (បុរីលឹមឈាងហោ (ចំការដូង))", "Stone Café (បុរីពិភពថ្មី១ (ចំការដូង))", "ផ្សារស្នាដៃម៉ែ (បុរីអ័រគីដេ២០០៤)", "ផ្សារស្នាដៃម៉ែ (ព្រែកលៀប)", "សួនកសិករខ្មែរ (ទួលទំពូង)", "D Fresh (បុរីលឹមឈាងហាក់ (ចំការដូង))", "Green Mekong (បុរីពិភពថ្មី (ផ្សារត្រពាំងថ្លឹង))", "VK Fitness (រង្វង់មូលត្រីផ្សោត (កំពត))", "តេលាម៉ាត ១៩៥៦ (សែនសុខ)", "Kampuchea Tela (តេលាម៉ាតណតប៊្រីដ)", "Makro (Cambodia) Company Limited", "Heng Sovisal (16400556)", "BKH24 Mart (កោះនរាហ៍)", "Olympic Supermart (ទួលស្វាយព្រៃ)", "LH Mart (ស្ទឹងមានជ័យ)", "Funan Farm (ភ្នំពេញថ្មី)", "7Mart2500 (វាលស្បូវ)", "Total Energies (ភ្នំតាម៉ៅ)", "Direct Sell"], ...EXCEL_CONSIGNMENT_SHOPS];
         const DEFAULT_SHOP_PROFILES = {"Meet Mart (ពិភពថ្មីចំការដូង)": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "Greenat Store (គីឡូ៦)": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "Green Nature (បុរីហុងឡាយ)": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "The Nature (ព្រែកលៀប)": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "Plus Mart (លំនៅឋានអិល (បឹងទំពុន))": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "ផ្សារធីតាបៃតង (តាខ្មៅ)": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "Florence Café": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "ផ្សារកសិផលខ្មែរសុវត្ថិភាព (បុរីលឹមឈាងហោ (ចំការដូង))": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "Stone Café (បុរីពិភពថ្មី១ (ចំការដូង))": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "ផ្សារស្នាដៃម៉ែ (បុរីអ័រគីដេ២០០៤)": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "ផ្សារស្នាដៃម៉ែ (ព្រែកលៀប)": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "សួនកសិករខ្មែរ (ទួលទំពូង)": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "D Fresh (បុរីលឹមឈាងហាក់ (ចំការដូង))": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "Green Mekong (បុរីពិភពថ្មី (ផ្សារត្រពាំងថ្លឹង))": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "VK Fitness (រង្វង់មូលត្រីផ្សោត (កំពត))": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}, "តេលាម៉ាត ១៩៥៦ (សែនសុខ)": {"currency": "USD", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 0.48, "ចាហួយល្ពៅ": 0.48, "ចាហួយខ្ទិះដូង": 0.48, "ទឹកសណ្តែកស": 0.75, "ទឹកសណ្តែកបៃតង": 0.75, "ទឹកសណ្តែកក្រហម": 0.75, "ទឹកល្ពៅ": 0.75, "ទឹកពោត": 0.75, "ទឹកត្រាវ": 0.75, "ទឹកម្ជូរព្រឹក": 0.75, "ទឹកត្នោត": 0.75, "ស្វាង": 1.13, "សំរ៉ងគ្រាប់ជី": 0.75, "សយហ្វីត": 0.75, "ស្វាយត្រាំ": 2.25, "ម្តេញត្រាំ": 2.25, "អំពិលត្រាំ": 2.25, "ទឹកត្រីក្រហម": 1.88, "ក្តាមប្រៃ": 2.83, "ជ្រក់ទំពាំងខេអេច": 3.75, "ជ្រក់ទំពាំងព្រិច": 4.7, "នំស្រួយតូច": 2.35}}, "Kampuchea Tela (តេលាម៉ាតណតប៊្រីដ)": {"currency": "USD", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 0.48, "ចាហួយល្ពៅ": 0.48, "ចាហួយខ្ទិះដូង": 0.48, "ទឹកសណ្តែកស": 0.75, "ទឹកសណ្តែកបៃតង": 0.75, "ទឹកសណ្តែកក្រហម": 0.75, "ទឹកល្ពៅ": 0.75, "ទឹកពោត": 0.75, "ទឹកត្រាវ": 0.75, "ទឹកម្ជូរព្រឹក": 0.75, "ទឹកត្នោត": 0.75, "ស្វាង": 1.13, "សំរ៉ងគ្រាប់ជី": 0.75, "សយហ្វីត": 0.75, "ស្វាយត្រាំ": 2.25, "ម្តេញត្រាំ": 2.25, "អំពិលត្រាំ": 2.25, "ទឹកត្រីក្រហម": 1.88, "ក្តាមប្រៃ": 2.83, "ជ្រក់ទំពាំងខេអេច": 3.75, "ជ្រក់ទំពាំងព្រិច": 4.7, "នំស្រួយតូច": 2.35}}, "Makro (Cambodia) Company Limited": {"currency": "USD", "rate": 4000, "customPricesByName": {"ទឹកសណ្តែកស": 0.75, "ទឹកសណ្តែកបៃតង": 0.75, "ទឹកសណ្តែកក្រហម": 0.75, "ទឹកល្ពៅ": 0.75, "ទឹកពោត": 0.75, "ទឹកត្រាវ": 0.75, "ទឺកម្ជូរព្រឹក": 0.75, "ទឹកត្នោត": 0.75, "សយហ្វីត": 0.75, "ទឹកសំរ៉ងគ្រាប់ជី": 0.75, "ស្វាង": 1.13, "ទឹកត្រីពិសេស": 1.05, "ទឹកត្រីក្រហម": 1.74, "ជ្រក់ទំពាំងព្រិច": 4.4}}, "Heng Sovisal (16400556)": {"currency": "USD", "rate": 4000, "customPricesByName": {"ទឹកសណ្តែកសយហ្វីត": 0.75}}, "BKH24 Mart (កោះនរាហ៍)": {"currency": "USD", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 0.48, "ចាហួយល្ពៅ": 0.48, "ចាហួយខ្ទិះដូង": 0.48, "ទឹកសណ្តែកស": 0.75, "ទឹកសណ្តែកបៃតង": 0.75, "ទឹកសណ្តែកក្រហម": 0.75, "ទឹកល្ពៅ": 0.75, "ទឹកពោត": 0.75, "ទឹកត្រាវ": 0.75, "ទឹកម្ជូរព្រឹក": 0.75, "ទឹកត្នោត": 0.75, "ស្វាង": 1.13, "សំរ៉ងគ្រាប់ជី": 0.75, "សយហ្វីត": 0.75, "ស្វាយត្រាំ": 2.25, "ម្តេញត្រាំ": 2.25, "អំពិលត្រាំ": 2.25, "ទឹកត្រីក្រហម": 1.88, "ក្តាមប្រៃ": 2.83, "ជ្រក់ទំពាំងខេអេច": 3.75, "ជ្រក់ទំពាំងព្រិច": 4.7, "នំស្រួយតូច": 2.35}}, "Olympic Supermart (ទួលស្វាយព្រៃ)": {"currency": "USD", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 0.48, "ចាហួយល្ពៅ": 0.48, "ចាហួយខ្ទិះដូង": 0.48, "ទឹកសណ្តែកស": 0.75, "ទឹកសណ្តែកបៃតង": 0.75, "ទឹកសណ្តែកក្រហម": 0.75, "ទឹកល្ពៅ": 0.75, "ទឹកពោត": 0.75, "ទឹកត្រាវ": 0.75, "ទឹកម្ជូរព្រឹក": 0.75, "ទឹកត្នោត": 0.75, "ស្វាង": 1.13, "សំរ៉ងគ្រាប់ជី": 0.75, "សយហ្វីត": 0.75, "ស្វាយត្រាំ": 2.25, "ម្តេញត្រាំ": 2.25, "អំពិលត្រាំ": 2.25, "ទឹកត្រីក្រហម": 1.88, "ក្តាមប្រៃ": 2.83, "ជ្រក់ទំពាំងខេអេច": 3.75, "ជ្រក់ទំពាំងព្រិច": 4.7, "នំស្រួយតូច": 2.35}}, "LH Mart (ស្ទឹងមានជ័យ)": {"currency": "USD", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 0.48, "ចាហួយល្ពៅ": 0.48, "ចាហួយខ្ទិះដូង": 0.48, "ទឹកសណ្តែកស": 0.75, "ទឹកសណ្តែកបៃតង": 0.75, "ទឹកសណ្តែកក្រហម": 0.75, "ទឹកល្ពៅ": 0.75, "ទឹកពោត": 0.75, "ទឹកត្រាវ": 0.75, "ទឹកម្ជូរព្រឹក": 0.75, "ទឹកត្នោត": 0.75, "ស្វាង": 1.13, "សំរ៉ងគ្រាប់ជី": 0.75, "សយហ្វីត": 0.75, "ស្វាយត្រាំ": 2.25, "ម្តេញត្រាំ": 2.25, "អំពិលត្រាំ": 2.25, "ទឹកត្រីក្រហម": 1.88, "ក្តាមប្រៃ": 2.83, "ជ្រក់ទំពាំងខេអេច": 3.75, "ជ្រក់ទំពាំងព្រិច": 4.7, "នំស្រួយតូច": 2.35}}, "Funan Farm (ភ្នំពេញថ្មី)": {"currency": "USD", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 0.48, "ចាហួយល្ពៅ": 0.48, "ចាហួយខ្ទិះដូង": 0.48, "ទឹកសណ្តែកស": 0.75, "ទឹកសណ្តែកបៃតង": 0.75, "ទឹកសណ្តែកក្រហម": 0.75, "ទឹកល្ពៅ": 0.75, "ទឹកពោត": 0.75, "ទឹកត្រាវ": 0.75, "ទឹកម្ជូរព្រឹក": 0.75, "ទឹកត្នោត": 0.75, "ស្វាង": 1.13, "សំរ៉ងគ្រាប់ជី": 0.75, "សយហ្វីត": 0.75, "ស្វាយត្រាំ": 2.25, "ម្តេញត្រាំ": 2.25, "អំពិលត្រាំ": 2.25, "ទឹកត្រីក្រហម": 1.88, "ក្តាមប្រៃ": 2.83, "ជ្រក់ទំពាំងខេអេច": 3.75, "ជ្រក់ទំពាំងព្រិច": 4.7, "នំស្រួយតូច": 2.35}}, "7Mart2500 (វាលស្បូវ)": {"currency": "USD", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 0.48, "ចាហួយល្ពៅ": 0.48, "ចាហួយខ្ទិះដូង": 0.48, "ទឹកសណ្តែកស": 0.75, "ទឹកសណ្តែកបៃតង": 0.75, "ទឹកសណ្តែកក្រហម": 0.75, "ទឹកល្ពៅ": 0.75, "ទឹកពោត": 0.75, "ទឹកត្រាវ": 0.75, "ទឹកម្ជូរព្រឹក": 0.75, "ទឹកត្នោត": 0.75, "ស្វាង": 1.13, "សំរ៉ងគ្រាប់ជី": 0.75, "សយហ្វីត": 0.75, "ស្វាយត្រាំ": 2.25, "ម្តេញត្រាំ": 2.25, "អំពិលត្រាំ": 2.25, "ទឹកត្រីក្រហម": 1.88, "ក្តាមប្រៃ": 2.83, "ជ្រក់ទំពាំងខេអេច": 3.75, "ជ្រក់ទំពាំងព្រិច": 4.7, "នំស្រួយតូច": 2.35}}, "Total Energies (ភ្នំតាម៉ៅ)": {"currency": "USD", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 0.48, "ចាហួយល្ពៅ": 0.48, "ចាហួយខ្ទិះដូង": 0.48, "ទឹកសណ្តែកស": 0.75, "ទឹកសណ្តែកបៃតង": 0.75, "ទឹកសណ្តែកក្រហម": 0.75, "ទឹកល្ពៅ": 0.75, "ទឹកពោត": 0.75, "ទឹកត្រាវ": 0.75, "ទឹកម្ជូរព្រឹក": 0.75, "ទឹកត្នោត": 0.75, "ស្វាង": 1.13, "សំរ៉ងគ្រាប់ជី": 0.75, "សយហ្វីត": 0.75, "ស្វាយត្រាំ": 2.25, "ម្តេញត្រាំ": 2.25, "អំពិលត្រាំ": 2.25, "ទឹកត្រីក្រហម": 1.88, "ក្តាមប្រៃ": 2.83, "ជ្រក់ទំពាំងខេអេច": 3.75, "ជ្រក់ទំពាំងព្រិច": 4.7, "នំស្រួយតូច": 2.35}}, "Direct Sell": {"currency": "KHR", "rate": 4000, "customPricesByName": {"ចាហួយតយ": 1900.0, "ចាហួយល្ពៅ": 1900.0, "ចាហួយខ្ទិះដូង": 1900.0, "ទឹកសណ្តែកស": 3000.0, "ទឹកសណ្តែកបៃតង": 3000.0, "ទឹកសណ្តែកក្រហម": 3000.0, "ទឹកល្ពៅ": 3000.0, "ទឹកពោត": 3000.0, "ទឹកត្រាវ": 3000.0, "ទឹកម្ជូរព្រឹក": 3000.0, "ទឹកត្នោត": 3000.0, "ស្វាង": 4500.0, "សំរ៉ងគ្រាប់ជី": 3000.0, "សយហ្វីត": 3000.0, "ស្វាយត្រាំ": 9000.0, "ម្តេញត្រាំ": 9000.0, "អំពិលត្រាំ": 9000.0, "ទឹកត្រីក្រហម": 7500.0, "ក្តាមប្រៃ": 11300.0, "ជ្រក់ទំពាំងខេអេច": 15000.0, "ជ្រក់ទំពាំងព្រិច": 18800.0, "នំស្រួយតូច": 9400.0}}};
         let shopList = Array.from(new Set([...(JSON.parse(localStorage.getItem('skhf_shop_list') || 'null') || []), ...DEFAULT_SHOPS]));
         // shopProfiles: { [shopName]: { currency: 'KHR' | 'USD', rate: number, customPrices: { [productId]: number } } }
         let shopProfiles = { ...DEFAULT_SHOP_PROFILES, ...JSON.parse(localStorage.getItem('skhf_shop_profiles') || '{}') };
+        let shopMeta = JSON.parse(localStorage.getItem('skhf_shop_meta') || '{}');
+        CONSIGNMENT_STORE_META.forEach(m => {
+            if (!shopMeta[m.displayName]) {
+                shopMeta[m.displayName] = { chain: m.chain, code: m.code, name: m.name, province: m.province };
+            }
+        });
+        let monthlySalesReportActuals = JSON.parse(localStorage.getItem('skhf_monthly_report_actuals') || '{}');
+        let consignmentStatusFilter = 'all'; // 'all' | 'delivered' | 'undelivered'
+        const DEFAULT_TAXI_DIRECTORY = [
+            { id: 'tx_kampot', province: 'កំពត', taxiName: 'តាក់ស៊ីកំពត', taxiPhone: '', receiverInfo: '' },
+            { id: 'tx_kohkong', province: 'កោះកុង', taxiName: 'តាក់ស៊ីកោះកុង', taxiPhone: '', receiverInfo: '' },
+            { id: 'tx_battambang', province: 'បាត់ដំបង', taxiName: 'តាក់ស៊ីបាត់ដំបង', taxiPhone: '', receiverInfo: '' },
+            { id: 'tx_siemreap', province: 'សៀមរាប', taxiName: 'តាក់ស៊ីសៀមរាប', taxiPhone: '', receiverInfo: '' }
+        ];
+        let taxiDirectory = JSON.parse(localStorage.getItem('skhf_taxi_directory') || 'null') || [...DEFAULT_TAXI_DIRECTORY];
         const DEFAULT_PRICE_REASONS = ['ភ្ញៀវតថ្លៃ', 'ភ្ញៀវប្រចាំ', 'ទិញច្រើន/លក់ដុំ', 'ប្រូម៉ូសិន', 'ទំនិញជិតផុតកំណត់'];
         let priceReasons = JSON.parse(localStorage.getItem('skhf_price_reasons') || 'null') || [...DEFAULT_PRICE_REASONS];
         const DEFAULT_VOID_REASONS = ['ចុចខុសមុខទំនិញ', 'ចុចខុសចំនួន', 'ភ្ញៀវដូរចិត្ត / លែងទិញ', 'ចុចលើសដង (ស្ទួន)', 'ចុចខុសវិធីទូទាត់'];
@@ -2044,6 +2110,7 @@
             if (tab === 'history') renderHistory();
             if (tab === 'inventory') {
                 renderShopsUI();
+        renderTaxiDirectory();
                 renderReasonsUI();
                 renderCategoriesUI();
                 renderStaffUI();
@@ -2854,16 +2921,51 @@
             if (badge) badge.textContent = `${shopList.length} ហាង`;
             const searchInp = document.getElementById('checkoutShopSearch');
             const q = searchInp ? searchInp.value.trim().toLowerCase() : '';
-            const filteredShops = q ? shopList.filter(name => name.toLowerCase().includes(q)) : shopList;
+            const filteredShops = q
+                ? shopList.filter(name => {
+                    const meta = shopMeta[name] || {};
+                    const hay = `${name} ${meta.code || ''} ${meta.name || ''} ${meta.chain || ''} ${meta.province || ''}`.toLowerCase();
+                    return hay.includes(q);
+                })
+                : shopList;
             const sel = document.getElementById('checkoutShopSelect');
             if (sel) {
                 const prev = sel.value;
                 sel.innerHTML = filteredShops.length
-                    ? filteredShops.map(name => `<option value="${name}">${name}</option>`).join('')
+                    ? filteredShops.map(name => {
+                        const prov = shopMeta[name]?.province ? ` (${shopMeta[name].province})` : '';
+                        return `<option value="${name}">${name}${prov}</option>`;
+                    }).join('')
                     : `<option value="">— រកមិនឃើញ —</option>`;
                 if (filteredShops.includes(prev)) sel.value = prev;
+                else if (filteredShops.length > 0) sel.value = filteredShops[0];
+            }
+            const quickPills = document.getElementById('checkoutShopQuickMatches');
+            if (quickPills) {
+                if (!q) {
+                    quickPills.innerHTML = '';
+                } else {
+                    quickPills.innerHTML = filteredShops.slice(0, 8).map(name => {
+                        const safeN = name.replace(/'/g, "\'");
+                        return `<button type="button" onclick="pickMatchedShop('${safeN}')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-white hover:bg-blue-100 text-blue-900 border border-blue-200 truncate max-w-full text-left transition">${name}</button>`;
+                    }).join('');
+                }
             }
         }
+
+        window.pickMatchedShop = (shopName) => {
+            const sel = document.getElementById('checkoutShopSelect');
+            if (sel) {
+                if (![...sel.options].some(o => o.value === shopName)) {
+                    const opt = document.createElement('option');
+                    opt.value = shopName;
+                    opt.textContent = shopName;
+                    sel.appendChild(opt);
+                }
+                sel.value = shopName;
+                onCheckoutShopChanged();
+            }
+        };
 
         window.filterCheckoutShops = () => {
             renderShopsUI();
@@ -4555,6 +4657,147 @@
                 }
             }
 
+            // Consignment Store Daily Status & End-of-Month Sales Report Reconciliation
+            const cListEl = document.getElementById('dashConsignmentList');
+            const cBadgeEl = document.getElementById('dashConsignmentBadge');
+            if (cListEl) {
+                const storeStats = {};
+                shopList.forEach(sName => {
+                    if (sName === 'Direct Sell') return;
+                    storeStats[sName] = {
+                        deliveredQty: 0,
+                        returnedQty: 0,
+                        netQty: 0,
+                        soldAmount: 0,
+                        prodCounts: {}
+                    };
+                });
+
+                sales.filter(s => s.status !== 'voided' && (s.dateStr || '').startsWith(curPrefix) && s.shopName).forEach(s => {
+                    const stName = s.shopName;
+                    if (!storeStats[stName]) {
+                        storeStats[stName] = { deliveredQty: 0, returnedQty: 0, netQty: 0, soldAmount: 0, prodCounts: {} };
+                    }
+                    storeStats[stName].soldAmount += Number(s.totalAmount || 0);
+                    (s.items || []).forEach(it => {
+                        const q = Number(it.qty || 0);
+                        const sp = Number(it.spoiledQty || 0);
+                        storeStats[stName].deliveredQty += q;
+                        storeStats[stName].returnedQty += sp;
+                        storeStats[stName].netQty += (q - sp);
+                        const pN = it.name || 'ទំនិញ';
+                        storeStats[stName].prodCounts[pN] = (storeStats[stName].prodCounts[pN] || 0) + q;
+                    });
+                });
+
+                const allStoreEntries = Object.entries(storeStats);
+                const deliveredCount = allStoreEntries.filter(([, v]) => v.deliveredQty !== 0 || v.returnedQty !== 0 || v.soldAmount > 0).length;
+                if (cBadgeEl) cBadgeEl.textContent = `${deliveredCount} / ${allStoreEntries.length} ហាង`;
+
+                const filteredStoreEntries = allStoreEntries.filter(([, v]) => {
+                    const hasAct = v.deliveredQty !== 0 || v.returnedQty !== 0 || v.soldAmount > 0;
+                    if (consignmentStatusFilter === 'delivered') return hasAct;
+                    if (consignmentStatusFilter === 'undelivered') return !hasAct;
+                    return true;
+                }).slice(0, 60);
+
+                cListEl.innerHTML = filteredStoreEntries.length
+                    ? filteredStoreEntries.map(([stName, st]) => {
+                        const hasAct = st.deliveredQty !== 0 || st.returnedQty !== 0 || st.soldAmount > 0;
+                        const statusTag = hasAct
+                            ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ដាក់រួច</span>`
+                            : `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800">មិនទាន់ដាក់</span>`;
+                        const netCls = st.netQty < 0 ? 'text-red-600' : 'text-emerald-700';
+                        const topProd = Object.entries(st.prodCounts).sort((a, b) => b[1] - a[1])[0];
+                        const topTxt = topProd ? ` • នាំមុខ៖ ${topProd[0]} (${topProd[1]})` : '';
+                        const repKey = `${curPrefix}__${stName}`;
+                        const actualSold = Number(monthlySalesReportActuals[repKey] ?? '');
+                        const hasActual = monthlySalesReportActuals[repKey] !== undefined && monthlySalesReportActuals[repKey] !== '';
+                        const sellThroughPct = (hasActual && st.netQty > 0) ? ((actualSold / st.netQty) * 100).toFixed(1) : null;
+                        const expectedRem = hasActual ? (st.netQty - actualSold) : null;
+                        const safeKey = repKey.replace(/'/g, "\'");
+
+                        const profCur = shopProfiles[stName]?.currency || 'KHR';
+                        const sRate = Number(shopProfiles[stName]?.rate || rateDash) || rateDash;
+                        const amtVal = Number(st.soldAmount || 0);
+                        const dispUSD = profCur === 'USD' ? amtVal : Number((amtVal / sRate).toFixed(2));
+                        const dispKHR = profCur === 'USD' ? Math.round(amtVal * sRate) : Math.round(amtVal);
+
+                        return `
+                            <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold text-gray-800 truncate">${stName} ${statusTag}</span>
+                                    <span class="font-bold text-xs shrink-0 ${netCls}">សុទ្ធ: ${st.netQty}</span>
+                                </div>
+                                <p class="text-[10px] text-gray-600">ដាក់ចូល: <strong>+${st.deliveredQty}</strong> • ដក/ខូច: <strong class="text-red-600">-${st.returnedQty}</strong>${topTxt}</p>
+                                <p class="text-[10px] font-semibold text-teal-900">ទឹកប្រាក់៖ <strong>$${dispUSD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> (${formatKHR(dispKHR)}) • អត្រា ${sRate.toLocaleString('en-US')}៛</p>
+                                <div class="flex items-center justify-between gap-2 pt-1 border-t border-gray-100 text-[10px]">
+                                    <label class="flex items-center gap-1 text-gray-600">
+                                        <span>Sales Report លក់បាន:</span>
+                                        <input type="number" min="0" value="${hasActual ? actualSold : ''}" onchange="saveMonthlySalesReportActual('${safeKey}', this.value)" placeholder="0" class="w-14 px-1.5 py-0.5 rounded border border-gray-300 bg-white font-bold text-gray-800 text-center">
+                                    </label>
+                                    <span class="font-semibold text-teal-800">${sellThroughPct !== null ? `${sellThroughPct}% • សល់ ${expectedRem}` : '—'}</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')
+                    : `<p class="text-gray-400 text-center py-2">គ្មានហាងត្រូវតាមលក្ខខណ្ឌដែលជ្រើសទេ</p>`;
+
+                // Update dual currency total & FX rate bar
+                const rateDispEl = document.getElementById('dashConsignmentRateDisp');
+                const dualTotEl = document.getElementById('dashConsignmentDualTotal');
+                let totalConsKHR = 0;
+                allStoreEntries.forEach(([sN, v]) => {
+                    const pCur = shopProfiles[sN]?.currency || 'KHR';
+                    const pR = Number(shopProfiles[sN]?.rate || rateDash) || rateDash;
+                    totalConsKHR += (pCur === 'USD') ? Math.round(Number(v.soldAmount || 0) * pR) : Math.round(Number(v.soldAmount || 0));
+                });
+                const totalConsUSD = (totalConsKHR / rateDash).toFixed(2);
+                if (rateDispEl) rateDispEl.textContent = `${rateDash.toLocaleString('en-US')} ៛/$`;
+                if (dualTotEl) dualTotEl.textContent = `សរុប: $${Number(totalConsUSD).toLocaleString('en-US')} (${formatKHR(totalConsKHR)})`;
+
+                // Annual Sales vs Spoiled/Return per Store & Branch (e.g., Greenat Store: Sensok, Prekleap, Kilo6)
+                const annualBox = document.getElementById('dashAnnualBranchComparison');
+                const annualBadge = document.getElementById('dashAnnualBranchBadge');
+                const yearPrefix = (curPrefix || '').slice(0, 4);
+                if (annualBox) {
+                    if (annualBadge) annualBadge.textContent = yearPrefix ? `ឆ្នាំ ${yearPrefix}` : 'ប្រចាំឆ្នាំ';
+                    const branchStats = {};
+                    sales.filter(s => s.status !== 'voided' && s.shopName && (!yearPrefix || (s.dateStr || '').startsWith(yearPrefix))).forEach(s => {
+                        const bKey = s.shopName;
+                        if (!branchStats[bKey]) branchStats[bKey] = { soldQty: 0, spoiledQty: 0, amtKHR: 0 };
+                        const sRate = s.currency === 'USD' ? (Number(shopProfiles[bKey]?.rate || rateDash) || rateDash) : 1;
+                        branchStats[bKey].amtKHR += Math.round(Number(s.totalAmount || 0) * sRate);
+                        (s.items || []).forEach(it => {
+                            branchStats[bKey].soldQty += Number(it.qty || 0);
+                            branchStats[bKey].spoiledQty += Number(it.spoiledQty || 0);
+                        });
+                    });
+                    const bEntries = Object.entries(branchStats)
+                        .filter(([, v]) => v.soldQty > 0 || v.spoiledQty > 0 || v.amtKHR > 0)
+                        .sort((a, b) => b[1].amtKHR - a[1].amtKHR)
+                        .slice(0, 30);
+                    annualBox.innerHTML = bEntries.length
+                        ? bEntries.map(([bName, bSt]) => {
+                            const spRate = bSt.soldQty > 0 ? ((bSt.spoiledQty / bSt.soldQty) * 100).toFixed(1) : '0.0';
+                            const bUSD = (bSt.amtKHR / rateDash).toFixed(2);
+                            return `
+                                <div class="p-2 rounded-xl bg-teal-50/40 border border-teal-100 flex items-center justify-between gap-2">
+                                    <div class="min-w-0 flex-1">
+                                        <p class="font-bold text-gray-800 truncate">${bName}</p>
+                                        <p class="text-[10px] text-gray-600">លក់: <strong>${bSt.soldQty}</strong> • ខូច/ដូរ: <strong class="text-red-600">${bSt.spoiledQty} (${spRate}%)</strong></p>
+                                    </div>
+                                    <div class="text-right shrink-0">
+                                        <p class="font-bold text-teal-800 text-[11px]">$${Number(bUSD).toLocaleString('en-US')}</p>
+                                        <p class="text-[10px] text-gray-600">${formatKHR(bSt.amtKHR)}</p>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')
+                        : `<p class="text-gray-400 text-center py-2">មិនទាន់មានទិន្នន័យលក់/ខូចតាមសាខាក្នុងឆ្នាំ ${yearPrefix || ''} ទេ</p>`;
+                }
+            }
+
             // Staff list
             const staffListEl = document.getElementById('dashStaffList');
             const staffEntries = Object.entries(cur.byStaff).sort((a, b) => b[1] - a[1]);
@@ -5741,6 +5984,89 @@
 
         window.closeInvoiceModal = () => {
             document.getElementById('invoiceModal').classList.add('hidden');
+        };
+
+        window.setConsignmentFilter = (fVal) => {
+            consignmentStatusFilter = fVal || 'all';
+            ['all', 'delivered', 'undelivered'].forEach(k => {
+                const b = document.getElementById(`cFilter-${k}`);
+                if (!b) return;
+                b.className = (k === consignmentStatusFilter)
+                    ? 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-teal-600 text-white whitespace-nowrap transition'
+                    : 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-100 text-gray-600 whitespace-nowrap transition';
+            });
+            renderDashboard();
+        };
+
+        window.saveMonthlySalesReportActual = (repKey, val) => {
+            if (!repKey) return;
+            const trimmed = String(val ?? '').trim();
+            if (trimmed === '') {
+                delete monthlySalesReportActuals[repKey];
+            } else {
+                const num = Number(trimmed);
+                if (!isNaN(num) && num >= 0) monthlySalesReportActuals[repKey] = num;
+            }
+            localStorage.setItem('skhf_monthly_report_actuals', JSON.stringify(monthlySalesReportActuals));
+            renderDashboard();
+        };
+
+        function renderTaxiDirectory() {
+            const listEl = document.getElementById('taxiDirectoryList');
+            const badgeEl = document.getElementById('taxiDirectoryCountBadge');
+            if (!listEl) return;
+            const q = (document.getElementById('taxiProvinceSearch')?.value || '').trim().toLowerCase();
+            const filtered = q
+                ? taxiDirectory.filter(t => `${t.province || ''} ${t.taxiName || ''} ${t.taxiPhone || ''} ${t.receiverInfo || ''}`.toLowerCase().includes(q))
+                : taxiDirectory;
+            const uniqueProvs = new Set(taxiDirectory.map(t => (t.province || '').trim()).filter(Boolean));
+            if (badgeEl) badgeEl.textContent = `${uniqueProvs.size} ខេត្ត (${taxiDirectory.length})`;
+
+            listEl.innerHTML = filtered.length
+                ? filtered.map(t => {
+                    const telHref = t.taxiPhone ? `tel:${String(t.taxiPhone).replace(/[^+\d]/g, '')}` : '';
+                    return `
+                        <div class="p-2 rounded-xl bg-amber-50/50 border border-amber-200 flex items-center justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <p class="font-bold text-gray-900 truncate">📍 ${t.province || '—'} — ${t.taxiName || 'តាក់ស៊ី'}</p>
+                                <p class="text-[10px] text-gray-700 truncate">📞 តាក់ស៊ី: <strong>${t.taxiPhone || 'មិនទាន់ដាក់លេខ'}</strong>${t.receiverInfo ? ` • អ្នកទទួល: <strong>${t.receiverInfo}</strong>` : ''}</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                ${telHref ? `<a href="${telHref}" class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold">Call</a>` : ''}
+                                <button type="button" onclick="deleteTaxiDirectoryEntry('${t.id}')" class="w-6 h-6 rounded-lg bg-red-50 text-red-500 text-xs font-bold">&times;</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('')
+                : `<p class="text-gray-400 text-center py-2">រកមិនឃើញតាក់ស៊ីសម្រាប់ខេត្តនេះទេ</p>`;
+        }
+
+        window.addTaxiDirectoryEntry = () => {
+            const prov = (document.getElementById('taxiProvinceInput')?.value || '').trim();
+            const tName = (document.getElementById('taxiNameInput')?.value || '').trim();
+            const tPhone = (document.getElementById('taxiPhoneInput')?.value || '').trim();
+            const recInfo = (document.getElementById('taxiReceiverInput')?.value || '').trim();
+            if (!prov && !tName && !tPhone) {
+                showToast("សូមវាយឈ្មោះខេត្ត ឬលេខតាក់ស៊ីជាមុនសិន!", true);
+                return;
+            }
+            taxiDirectory = [
+                { id: 'tx_' + Date.now(), province: prov || 'ផ្សេងៗ', taxiName: tName || 'តាក់ស៊ី', taxiPhone: tPhone, receiverInfo: recInfo },
+                ...taxiDirectory
+            ];
+            localStorage.setItem('skhf_taxi_directory', JSON.stringify(taxiDirectory));
+            ['taxiProvinceInput', 'taxiNameInput', 'taxiPhoneInput', 'taxiReceiverInput'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            renderTaxiDirectory();
+            showToast("✅ បានរក្សាទុកព័ត៌មានតាក់ស៊ី/អ្នកទទួល!");
+        };
+
+        window.deleteTaxiDirectoryEntry = (id) => {
+            taxiDirectory = taxiDirectory.filter(t => t.id !== id);
+            localStorage.setItem('skhf_taxi_directory', JSON.stringify(taxiDirectory));
+            renderTaxiDirectory();
         };
 
         
