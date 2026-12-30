@@ -6100,7 +6100,6 @@
                 () => renderReasonsUI(),
                 () => renderStaffUI(),
                 () => populateExpenseMaterialSelect(),
-                () => renderExpensesView(),
                 () => initAppUI()
             ];
             for (const fn of steps) {
@@ -6114,6 +6113,13 @@
             if (!currentUser && loginScreen) {
                 loginScreen.classList.remove('hidden');
             }
+            setTimeout(() => {
+                try {
+                    renderExpensesView();
+                } catch (err) {
+                    console.error('POS deferred expenses view warning:', err);
+                }
+            }, 50);
         }
         safeBootPos();
     </script>
