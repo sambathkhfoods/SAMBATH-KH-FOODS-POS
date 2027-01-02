@@ -507,6 +507,82 @@
                 </div>
             </div>
 
+            <!-- Interactive Multi-Topic Report Hub (ស្តុក / ចំណូល / ចំណាយ / ចំណេញ / ខាត / បំណុល) -->
+            <div id="dashInteractiveHubCard" class="bg-white rounded-2xl p-4 shadow-sm border-2 border-indigo-200 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-bold text-sm text-gray-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-sliders text-indigo-600"></i> ផ្ទាំងចុចមើលរបាយការណ៍លម្អិត + ក្រាហ្វ &amp; ប្រៀបធៀប
+                        </h3>
+                        <p class="text-[10px] text-gray-500">ចុចលើពាក្យខាងក្រោមដើម្បីបង្ហាញតួលេខ ក្រាហ្វ និងការប្រៀបធៀបតាមរយៈពេលដែលបានរើស</p>
+                    </div>
+                    <span id="hubActivePeriodBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">—</span>
+                </div>
+
+                <!-- 6 Clickable Topic Buttons: ស្តុក / ចំណូល / ចំណាយ / ចំណេញ / ខាត / បំណុល -->
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                    <button type="button" onclick="selectReportHubTopic('stock')" id="hubBtn-stock" class="hub-topic-btn py-2 px-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-900 text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer">
+                        <i class="fa-solid fa-boxes-stacked"></i><span>ស្តុក</span>
+                    </button>
+                    <button type="button" onclick="selectReportHubTopic('revenue')" id="hubBtn-revenue" class="hub-topic-btn py-2 px-2 rounded-xl border border-gray-200 bg-gray-50 text-gray-700 text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer">
+                        <i class="fa-solid fa-coins"></i><span>ចំណូល</span>
+                    </button>
+                    <button type="button" onclick="selectReportHubTopic('expense')" id="hubBtn-expense" class="hub-topic-btn py-2 px-2 rounded-xl border border-gray-200 bg-gray-50 text-gray-700 text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer">
+                        <i class="fa-solid fa-file-invoice-dollar"></i><span>ចំណាយ</span>
+                    </button>
+                    <button type="button" onclick="selectReportHubTopic('profit')" id="hubBtn-profit" class="hub-topic-btn py-2 px-2 rounded-xl border border-gray-200 bg-gray-50 text-gray-700 text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer">
+                        <i class="fa-solid fa-arrow-trend-up"></i><span>ចំណេញ</span>
+                    </button>
+                    <button type="button" onclick="selectReportHubTopic('loss')" id="hubBtn-loss" class="hub-topic-btn py-2 px-2 rounded-xl border border-gray-200 bg-gray-50 text-gray-700 text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer">
+                        <i class="fa-solid fa-arrow-trend-down"></i><span>ខាត</span>
+                    </button>
+                    <button type="button" onclick="selectReportHubTopic('debt')" id="hubBtn-debt" class="hub-topic-btn py-2 px-2 rounded-xl border border-gray-200 bg-gray-50 text-gray-700 text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer">
+                        <i class="fa-solid fa-hand-holding-dollar"></i><span>បំណុល</span>
+                    </button>
+                </div>
+
+                <!-- Dynamic Result Panel (Figures + Comparison + Chart + Breakdown List) -->
+                <div id="hubResultPanel" class="bg-slate-50/80 border border-slate-200 rounded-2xl p-3 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
+                        <div>
+                            <h4 id="hubResultTitle" class="font-bold text-sm text-gray-900">ស្តុកផលិតផល &amp; តម្លៃក្នុងឃ្លាំង</h4>
+                            <p id="hubResultSubtitle" class="text-[10px] text-gray-500">ប្រៀបធៀបជាមួយរយៈពេលមុន</p>
+                        </div>
+                        <span id="hubComparisonPill" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">—</span>
+                    </div>
+
+                    <!-- Primary & Secondary KPI Figures (KHR + USD + Period Comparison) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
+                        <div class="bg-white rounded-xl p-2.5 border border-slate-200">
+                            <p id="hubMetric1Label" class="text-[10px] text-gray-500 font-semibold">តួលេខសំខាន់ (៛)</p>
+                            <p id="hubMetric1Value" class="text-sm sm:text-base font-extrabold text-gray-900 mt-0.5">0 ៛</p>
+                            <p id="hubMetric1Usd" class="text-[10px] font-bold text-emerald-700">$0.00</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-2.5 border border-slate-200">
+                            <p id="hubMetric2Label" class="text-[10px] text-gray-500 font-semibold">ធៀបរយៈពេលមុន</p>
+                            <p id="hubMetric2Value" class="text-sm sm:text-base font-extrabold text-indigo-700 mt-0.5">0 ៛</p>
+                            <p id="hubMetric2Sub" class="text-[10px] font-semibold text-gray-500">—</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-2.5 border border-slate-200">
+                            <p id="hubMetric3Label" class="text-[10px] text-gray-500 font-semibold">ចំនួន / ព័ត៌មានបន្ថែម</p>
+                            <p id="hubMetric3Value" class="text-sm sm:text-base font-extrabold text-blue-800 mt-0.5">0</p>
+                            <p id="hubMetric3Sub" class="text-[10px] font-semibold text-gray-500">—</p>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Chart for Selected Topic -->
+                    <div class="bg-white rounded-xl p-2.5 border border-slate-200">
+                        <p id="hubChartCaption" class="text-[11px] font-bold text-gray-700 mb-2">ក្រាហ្វវិភាគ</p>
+                        <div class="relative h-52 w-full">
+                            <canvas id="reportHubChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Breakdown Rows for Selected Topic -->
+                    <div id="hubBreakdownRows" class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5 text-xs"></div>
+                </div>
+            </div>
+
             <!-- Stock Valuation & Break-Even / KPI Target Card (Dashboard) -->
             <div id="dashValuationAndKpiCard" class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200 space-y-3">
                 <div class="flex items-center justify-between gap-2">
@@ -6092,6 +6168,321 @@
             }
         }
 
+        
+        let activeReportHubTopic = 'stock';
+        let reportHubChartInstance = null;
+        let lastReportHubContext = null;
+
+        window.selectReportHubTopic = (topic) => {
+            const valid = ['stock', 'revenue', 'expense', 'profit', 'loss', 'debt'];
+            activeReportHubTopic = valid.includes(topic) ? topic : 'stock';
+            document.querySelectorAll('.hub-topic-btn').forEach(b => {
+                b.className = 'hub-topic-btn py-2 px-2 rounded-xl border border-gray-200 bg-gray-50 text-gray-700 text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer';
+            });
+            const activeStyles = {
+                stock: 'border-2 border-indigo-600 bg-indigo-50 text-indigo-950 shadow-sm',
+                revenue: 'border-2 border-emerald-600 bg-emerald-50 text-emerald-950 shadow-sm',
+                expense: 'border-2 border-amber-600 bg-amber-50 text-amber-950 shadow-sm',
+                profit: 'border-2 border-teal-600 bg-teal-50 text-teal-950 shadow-sm',
+                loss: 'border-2 border-red-600 bg-red-50 text-red-950 shadow-sm',
+                debt: 'border-2 border-purple-600 bg-purple-50 text-purple-950 shadow-sm'
+            };
+            const btn = document.getElementById(`hubBtn-${activeReportHubTopic}`);
+            if (btn) {
+                btn.className = `hub-topic-btn py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer ${activeStyles[activeReportHubTopic]}`;
+            }
+            if (lastReportHubContext) {
+                renderReportHubContent(lastReportHubContext);
+            }
+        };
+
+        function renderInteractiveReportHub(ctxData) {
+            lastReportHubContext = ctxData;
+            const badge = document.getElementById('hubActivePeriodBadge');
+            if (badge) badge.textContent = `${ctxData.label || ''} • ធៀប${ctxData.prevName || ''}`;
+            renderReportHubContent(ctxData);
+        }
+
+        function renderReportHubContent(ctx) {
+            const fx = Number(ctx.rateDash || expenseFxRate || nbcDailyRate || 4000) || 4000;
+            const toUsd = (khrVal) => '$' + (Number(khrVal || 0) / fx).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const fmtDelta = (curVal, prevVal, isCount = false) => {
+                const diff = Number(curVal || 0) - Number(prevVal || 0);
+                const sign = diff > 0 ? '+' : (diff < 0 ? '-' : '');
+                const absVal = Math.abs(Math.round(diff));
+                const amtStr = isCount ? `${sign}${absVal.toLocaleString('en-US')}` : `${sign}${formatKHR(absVal)}`;
+                const pctStr = prevVal > 0 ? `${diff >= 0 ? '+' : ''}${((diff / prevVal) * 100).toFixed(1)}%` : (curVal > 0 ? '+100%' : '0.0%');
+                return { diff, amtStr, pctStr };
+            };
+
+            const titleEl = document.getElementById('hubResultTitle');
+            const subEl = document.getElementById('hubResultSubtitle');
+            const compPill = document.getElementById('hubComparisonPill');
+            const m1Lbl = document.getElementById('hubMetric1Label');
+            const m1Val = document.getElementById('hubMetric1Value');
+            const m1Usd = document.getElementById('hubMetric1Usd');
+            const m2Lbl = document.getElementById('hubMetric2Label');
+            const m2Val = document.getElementById('hubMetric2Value');
+            const m2Sub = document.getElementById('hubMetric2Sub');
+            const m3Lbl = document.getElementById('hubMetric3Label');
+            const m3Val = document.getElementById('hubMetric3Value');
+            const m3Sub = document.getElementById('hubMetric3Sub');
+            const chartCap = document.getElementById('hubChartCaption');
+            const rowsEl = document.getElementById('hubBreakdownRows');
+            if (!titleEl || !rowsEl) return;
+
+            let chartLabels = [];
+            let chartValues = [];
+            let chartColors = [];
+            let chartType = 'bar';
+
+            const activeSales = (sales || []).filter(s => s && s.status !== 'voided');
+            const curPeriodSales = activeSales.filter(s => matchesDateScope(s.dateStr, ctx.curScope));
+            const prevPeriodSales = activeSales.filter(s => matchesDateScope(s.dateStr, ctx.prevScope));
+
+            const curPeriodExp = (dailyExpenses || []).filter(e => matchesDateScope(e.dateStr, ctx.curScope));
+            const prevPeriodExp = (dailyExpenses || []).filter(e => matchesDateScope(e.dateStr, ctx.prevScope));
+
+            const sumSalesKHR = (list) => list.reduce((acc, s) => acc + getSaleAmountInKHR(s, fx), 0);
+            const sumExpKHR = (list) => list.reduce((acc, e) => acc + (Number(e.totalKHR) || (e.currency === 'USD' ? Math.round((Number(e.totalNative) || 0) * fx) : Math.round(Number(e.totalNative) || 0))), 0);
+
+            if (activeReportHubTopic === 'stock') {
+                let totalUnits = 0, whVal = 0, retVal = 0;
+                const prodRows = (products || []).map(p => {
+                    const st = Number(p.stock || 0);
+                    const retP = Number(p.price || 0);
+                    const whP = Number(p.wholesalePrice || 0) > 0 ? Number(p.wholesalePrice) : retP;
+                    const vWh = st * whP;
+                    const vRet = st * retP;
+                    totalUnits += st;
+                    whVal += vWh;
+                    retVal += vRet;
+                    return { name: p.name || 'ផ្សេងៗ', stock: st, vWh, vRet };
+                }).sort((a, b) => b.vWh - a.vWh);
+
+                const curProdIn = (stockLogs || []).filter(l => l.type === 'production' && matchesDateScope(l.dateStr, ctx.curScope)).reduce((a, l) => a + Math.abs(Number(l.qty || 0)), 0);
+                const prevProdIn = (stockLogs || []).filter(l => l.type === 'production' && matchesDateScope(l.dateStr, ctx.prevScope)).reduce((a, l) => a + Math.abs(Number(l.qty || 0)), 0);
+                const dProd = fmtDelta(curProdIn, prevProdIn, true);
+
+                titleEl.textContent = '📦 របាយការណ៍ស្តុក & តម្លៃក្នុងឃ្លាំង';
+                subEl.textContent = `ស្តុកបច្ចុប្បន្ន • ផលិតចូល${ctx.label} ធៀប${ctx.prevName}`;
+                compPill.textContent = `ផលិតចូល: ${curProdIn} (${dProd.pctStr})`;
+                m1Lbl.textContent = 'តម្លៃស្តុកតាមដុំ (៛)';
+                m1Val.textContent = formatKHR(Math.round(whVal));
+                m1Usd.textContent = `${toUsd(whVal)} • រាយ: ${formatKHR(Math.round(retVal))}`;
+                m2Lbl.textContent = `ផលិតចូល (${ctx.label})`;
+                m2Val.textContent = `+${curProdIn.toLocaleString('en-US')}`;
+                m2Sub.textContent = `មុន: +${prevProdIn} (${dProd.amtStr})`;
+                m3Lbl.textContent = 'ចំនួនស្តុកសរុប';
+                m3Val.textContent = `${totalUnits.toLocaleString('en-US')}`;
+                m3Sub.textContent = `${prodRows.length} មុខផលិតផល`;
+                chartCap.textContent = 'ក្រាហ្វតម្លៃស្តុកតាមដុំ (៛) តាមមុខផលិតផល';
+
+                const topP = prodRows.slice(0, 8);
+                chartLabels = topP.map(x => x.name);
+                chartValues = topP.map(x => Math.round(x.vWh));
+                chartColors = '#4f46e5';
+
+                rowsEl.innerHTML = prodRows.map(r => `
+                    <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-xl border border-slate-100">
+                        <div class="min-w-0 flex-1">
+                            <p class="font-bold text-gray-800 truncate">${r.name}</p>
+                            <p class="text-[10px] text-gray-500">ស្តុក: <strong>${r.stock}</strong> • តម្លៃរាយសរុប: <strong>${formatKHR(Math.round(r.vRet))}</strong></p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p class="font-bold text-indigo-800">${formatKHR(Math.round(r.vWh))}</p>
+                            <p class="text-[10px] font-semibold text-emerald-700">${toUsd(r.vWh)}</p>
+                        </div>
+                    </div>
+                `).join('');
+            } else if (activeReportHubTopic === 'revenue') {
+                const curRev = sumSalesKHR(curPeriodSales);
+                const prevRev = sumSalesKHR(prevPeriodSales);
+                const dRev = fmtDelta(curRev, prevRev, false);
+
+                titleEl.textContent = `💰 របាយការណ៍ចំណូល (${ctx.label})`;
+                subEl.textContent = `ប្រៀបធៀបជាមួយ${ctx.prevName}`;
+                compPill.textContent = `${dRev.pctStr} (${dRev.amtStr})`;
+                m1Lbl.textContent = `ចំណូល${ctx.label} (៛)`;
+                m1Val.textContent = formatKHR(Math.round(curRev));
+                m1Usd.textContent = toUsd(curRev);
+                m2Lbl.textContent = `ចំណូល${ctx.prevName}`;
+                m2Val.textContent = formatKHR(Math.round(prevRev));
+                m2Sub.textContent = `ភាពខុសគ្នា: ${dRev.amtStr}`;
+                m3Lbl.textContent = 'វិក្កយបត្រ / ឯកតា';
+                m3Val.textContent = `${curPeriodSales.length} វិក្កយ.`;
+                m3Sub.textContent = `${curPeriodSales.reduce((a, s) => a + Number(s.totalQty || 0), 0)} ដប/ឯកតា`;
+                chartCap.textContent = `ក្រាហ្វប្រៀបធៀបចំណូល (${ctx.label} vs ${ctx.prevName})`;
+
+                chartLabels = [ctx.label || 'បច្ចុប្បន្ន', ctx.prevName || 'មុន'];
+                chartValues = [Math.round(curRev), Math.round(prevRev)];
+                chartColors = ['#059669', '#94a3b8'];
+
+                const byProd = ctx.cur?.byProduct || {};
+                const pEntries = Object.entries(byProd).sort((a, b) => b[1] - a[1]);
+                rowsEl.innerHTML = pEntries.length
+                    ? pEntries.map(([pn, pv]) => `
+                        <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-xl border border-slate-100">
+                            <span class="font-bold text-gray-800 truncate pr-2">${pn}</span>
+                            <span class="font-bold text-emerald-700 shrink-0">${formatKHR(Math.round(pv))} <span class="text-[10px] text-gray-500">(${toUsd(pv)})</span></span>
+                        </div>
+                    `).join('')
+                    : `<p class="text-gray-400 text-center py-3">មិនមានទិន្នន័យចំណូលក្នុងរយៈពេលនេះទេ</p>`;
+            } else if (activeReportHubTopic === 'expense') {
+                const curExp = sumExpKHR(curPeriodExp) + Number(ctx.periodFixedAllocKHR || 0);
+                const prevExp = sumExpKHR(prevPeriodExp);
+                const dExp = fmtDelta(curExp, prevExp, false);
+
+                titleEl.textContent = `🧾 របាយការណ៍ចំណាយ (${ctx.label})`;
+                subEl.textContent = `រួមបញ្ចូលចំណាយប្រចាំថ្ងៃ & ចំណាយថេរ • ធៀប${ctx.prevName}`;
+                compPill.textContent = `${dExp.pctStr} (${dExp.amtStr})`;
+                m1Lbl.textContent = `ចំណាយសរុប${ctx.label} (៛)`;
+                m1Val.textContent = formatKHR(Math.round(curExp));
+                m1Usd.textContent = toUsd(curExp);
+                m2Lbl.textContent = `ចំណាយ${ctx.prevName}`;
+                m2Val.textContent = formatKHR(Math.round(prevExp));
+                m2Sub.textContent = `ភាពខុសគ្នា: ${dExp.amtStr}`;
+                m3Lbl.textContent = 'ចំណាយថេរ (Fixed)';
+                m3Val.textContent = formatKHR(Math.round(ctx.periodFixedAllocKHR || 0));
+                m3Sub.textContent = `${curPeriodExp.length} ប្រតិបត្តិការចំណាយ`;
+                chartCap.textContent = `ក្រាហ្វប្រៀបធៀបចំណាយ (${ctx.label} vs ${ctx.prevName})`;
+
+                chartLabels = [ctx.label || 'បច្ចុប្បន្ន', ctx.prevName || 'មុន'];
+                chartValues = [Math.round(curExp), Math.round(prevExp)];
+                chartColors = ['#d97706', '#94a3b8'];
+
+                const secTotals = {};
+                curPeriodExp.forEach(e => {
+                    const sec = e.section || 'ផ្សេងៗ';
+                    const v = Number(e.totalKHR) || (e.currency === 'USD' ? Math.round((Number(e.totalNative) || 0) * fx) : Math.round(Number(e.totalNative) || 0));
+                    secTotals[sec] = (secTotals[sec] || 0) + v;
+                });
+                const sEntries = Object.entries(secTotals).sort((a, b) => b[1] - a[1]);
+                rowsEl.innerHTML = sEntries.length
+                    ? sEntries.map(([sn, sv]) => `
+                        <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-xl border border-slate-100">
+                            <span class="font-bold text-gray-800 truncate pr-2">${sn}</span>
+                            <span class="font-bold text-amber-700 shrink-0">${formatKHR(Math.round(sv))} <span class="text-[10px] text-gray-500">(${toUsd(sv)})</span></span>
+                        </div>
+                    `).join('')
+                    : `<p class="text-gray-400 text-center py-3">មិនមានទិន្នន័យចំណាយក្នុងរយៈពេលនេះទេ</p>`;
+            } else if (activeReportHubTopic === 'profit' || activeReportHubTopic === 'loss') {
+                const isProfitMode = activeReportHubTopic === 'profit';
+                const curNet = Number(ctx.periodNetKHR || 0);
+                const prevNet = sumSalesKHR(prevPeriodSales) - sumExpKHR(prevPeriodExp);
+                const curShown = isProfitMode ? Math.max(0, curNet) : Math.max(0, -curNet);
+                const prevShown = isProfitMode ? Math.max(0, prevNet) : Math.max(0, -prevNet);
+                const dNet = fmtDelta(curShown, prevShown, false);
+
+                titleEl.textContent = isProfitMode ? `📈 របាយការណ៍ចំណេញ (${ctx.label})` : `📉 របាយការណ៍ខាត (${ctx.label})`;
+                subEl.textContent = `គណនាពី ចំណូលលក់ − ចំណាយសរុប • ធៀប${ctx.prevName}`;
+                compPill.textContent = curNet >= 0 ? `ចំណេញសុទ្ធ +${formatKHR(Math.round(curNet))}` : `ខាតសុទ្ធ -${formatKHR(Math.abs(Math.round(curNet)))}`;
+                m1Lbl.textContent = isProfitMode ? `ចំណេញ${ctx.label} (៛)` : `ខាត${ctx.label} (៛)`;
+                m1Val.textContent = isProfitMode ? `+${formatKHR(Math.round(curShown))}` : `-${formatKHR(Math.round(curShown))}`;
+                m1Val.className = `text-sm sm:text-base font-extrabold mt-0.5 ${isProfitMode ? 'text-emerald-700' : 'text-red-600'}`;
+                m1Usd.textContent = toUsd(curShown);
+                m2Lbl.textContent = isProfitMode ? `ចំណេញ${ctx.prevName}` : `ខាត${ctx.prevName}`;
+                m2Val.textContent = formatKHR(Math.round(prevShown));
+                m2Sub.textContent = `ការប្រែប្រួល: ${dNet.amtStr} (${dNet.pctStr})`;
+                m3Lbl.textContent = 'ចំណូល vs ចំណាយ';
+                m3Val.textContent = `${formatKHR(Math.round(ctx.periodRevKHR || 0))}`;
+                m3Sub.textContent = `ចំណាយ: ${formatKHR(Math.round(ctx.periodExpKHR || 0))}`;
+                chartCap.textContent = `ក្រាហ្វធៀប ចំណូល • ចំណាយ • ${isProfitMode ? 'ចំណេញ' : 'ខាត'} (${ctx.label})`;
+
+                chartLabels = ['ចំណូល', 'ចំណាយ', isProfitMode ? 'ចំណេញ' : 'ខាត'];
+                chartValues = [Math.round(ctx.periodRevKHR || 0), Math.round(ctx.periodExpKHR || 0), Math.round(curShown)];
+                chartColors = ['#059669', '#d97706', isProfitMode ? '#0d9488' : '#dc2626'];
+
+                rowsEl.innerHTML = `
+                    <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-xl border border-slate-100">
+                        <span class="text-gray-700 font-semibold">ចំណូលសរុប (${ctx.label})</span>
+                        <span class="font-bold text-emerald-700">${formatKHR(Math.round(ctx.periodRevKHR || 0))} (${toUsd(ctx.periodRevKHR || 0)})</span>
+                    </div>
+                    <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-xl border border-slate-100">
+                        <span class="text-gray-700 font-semibold">ចំណាយសរុប (${ctx.label})</span>
+                        <span class="font-bold text-red-600">-${formatKHR(Math.round(ctx.periodExpKHR || 0))} (${toUsd(ctx.periodExpKHR || 0)})</span>
+                    </div>
+                    <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-xl border border-slate-100">
+                        <span class="text-gray-900 font-bold">លទ្ធផលសុទ្ធ (Net)</span>
+                        <span class="font-extrabold ${curNet >= 0 ? 'text-emerald-700' : 'text-red-600'}">${curNet >= 0 ? '+' : '-'}${formatKHR(Math.abs(Math.round(curNet)))}</span>
+                    </div>
+                `;
+            } else if (activeReportHubTopic === 'debt') {
+                const unpaidSales = activeSales.filter(s => s.paymentMethod === 'ជំពាក់' || s.paymentStatus === 'unpaid');
+                let totalDebtKHR = 0;
+                const byShopDebt = {};
+                unpaidSales.forEach(s => {
+                    const amtKhr = getSaleAmountInKHR(s, fx);
+                    totalDebtKHR += amtKhr;
+                    const sh = s.shopName || s.location || 'ផ្សេងៗ';
+                    byShopDebt[sh] = (byShopDebt[sh] || 0) + amtKhr;
+                });
+
+                titleEl.textContent = '💳 របាយការណ៍បំណុល / ហាងជំពាក់ (មិនទាន់ទូទាត់)';
+                subEl.textContent = 'បញ្ជីវិក្កយបត្រ និងហាងដែលកំពុងជំពាក់ / ផ្ញើលក់';
+                compPill.textContent = `${unpaidSales.length} វិក្កយបត្រជំពាក់`;
+                m1Lbl.textContent = 'បំណុលសរុប (៛)';
+                m1Val.textContent = formatKHR(Math.round(totalDebtKHR));
+                m1Val.className = 'text-sm sm:text-base font-extrabold text-red-600 mt-0.5';
+                m1Usd.textContent = toUsd(totalDebtKHR);
+                m2Lbl.textContent = 'ហាងជំពាក់';
+                m2Val.textContent = `${Object.keys(byShopDebt).length} ហាង`;
+                m2Sub.textContent = 'មិនទាន់ទូទាត់រួច';
+                m3Lbl.textContent = 'វិក្កយបត្រជំពាក់';
+                m3Val.textContent = `${unpaidSales.length}`;
+                m3Sub.textContent = 'ចុច «✅ សងរួច» ក្នុងប្រវត្តិលក់';
+                chartCap.textContent = 'ក្រាហ្វបំណុលតាមហាង (៛)';
+
+                const dEntries = Object.entries(byShopDebt).sort((a, b) => b[1] - a[1]);
+                chartLabels = dEntries.length ? dEntries.map(x => x[0]) : ['គ្មានបំណុល'];
+                chartValues = dEntries.length ? dEntries.map(x => Math.round(x[1])) : [0];
+                chartColors = '#dc2626';
+
+                rowsEl.innerHTML = dEntries.length
+                    ? dEntries.map(([sh, dv]) => `
+                        <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-xl border border-red-100">
+                            <span class="font-bold text-gray-800 truncate pr-2">${sh}</span>
+                            <span class="font-bold text-red-600 shrink-0">${formatKHR(Math.round(dv))} <span class="text-[10px] text-gray-500">(${toUsd(dv)})</span></span>
+                        </div>
+                    `).join('')
+                    : `<p class="text-emerald-700 font-semibold text-center py-3">✅ មិនមានបំណុលហាងជំពាក់ទេ</p>`;
+            }
+
+            const canvasEl = document.getElementById('reportHubChart');
+            if (canvasEl && typeof Chart !== 'undefined') {
+                if (reportHubChartInstance) {
+                    reportHubChartInstance.destroy();
+                }
+                reportHubChartInstance = new Chart(canvasEl, {
+                    type: chartType,
+                    data: {
+                        labels: chartLabels,
+                        datasets: [{
+                            label: 'ទឹកប្រាក់ (៛)',
+                            data: chartValues,
+                            backgroundColor: chartColors,
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: (v) => Number(v).toLocaleString('en-US') + ' ៛',
+                                    font: { size: 10 }
+                                }
+                            },
+                            x: { ticks: { font: { size: 10 } } }
+                        }
+                    }
+                });
+            }
+        }
+
         function renderDashboard() {
             populateDashFilterOptions();
             const { curScope, prevScope, curPrefix, prevPrefix, label, prevName } = getPeriodKeys(dashPeriod);
@@ -6603,7 +6994,12 @@
             // Voided Sales Audit Log
             const voidedSales = sales.filter(s => s.status === 'voided' && (!curPrefix || (s.dateStr || '').startsWith(curPrefix)));
             const voidedListEl = document.getElementById('dashVoidedList');
-            const voidedCountEl = document.getElementById('dashVoidedCount');
+        
+            renderInteractiveReportHub({
+                curScope, prevScope, curPrefix, prevPrefix, label, prevName,
+                cur, rateDash, periodRevKHR, periodExpKHR, periodNetKHR, periodFixedAllocKHR
+            });
+    const voidedCountEl = document.getElementById('dashVoidedCount');
             if (voidedCountEl) voidedCountEl.textContent = `${voidedSales.length}`;
             if (voidedListEl) {
                 voidedListEl.innerHTML = voidedSales.length
