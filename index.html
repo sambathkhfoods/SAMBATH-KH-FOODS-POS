@@ -523,16 +523,23 @@
                         <span id="dashStockTotalUnits" class="text-[10px] font-bold text-emerald-800">0 ដប/ឯកតា</span>
                     </div>
                     <div class="grid grid-cols-2 gap-2 text-center">
-                        <div class="bg-white rounded-lg p-2 border border-emerald-100">
-                            <p class="text-[10px] text-gray-500">គិតតាមតម្លៃដុំ / ដាក់ហាង</p>
+                        <button type="button" onclick="toggleStockValueBreakdown('wholesale')" id="btnStockVal-wholesale" class="bg-white hover:bg-blue-50/50 rounded-lg p-2 border border-emerald-100 transition cursor-pointer text-center">
+                            <p class="text-[10px] text-gray-500 font-semibold">គិតតាមតម្លៃដុំ / ដាក់ហាង <i class="fa-solid fa-chevron-down text-[9px] text-blue-600 ml-0.5"></i></p>
                             <p id="dashStockWholesaleValue" class="text-xs sm:text-sm font-bold text-blue-800 mt-0.5">0 ៛</p>
                             <p id="dashStockWholesaleValueUsd" class="text-[10px] font-bold text-emerald-700">$0.00</p>
-                        </div>
-                        <div class="bg-white rounded-lg p-2 border border-emerald-100">
-                            <p class="text-[10px] text-gray-500">គិតតាមតម្លៃលក់រាយ</p>
+                        </button>
+                        <button type="button" onclick="toggleStockValueBreakdown('retail')" id="btnStockVal-retail" class="bg-white hover:bg-emerald-50/50 rounded-lg p-2 border border-emerald-100 transition cursor-pointer text-center">
+                            <p class="text-[10px] text-gray-500 font-semibold">គិតតាមតម្លៃលក់រាយ <i class="fa-solid fa-chevron-down text-[9px] text-emerald-600 ml-0.5"></i></p>
                             <p id="dashStockRetailValue" class="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5">0 ៛</p>
                             <p id="dashStockRetailValueUsd" class="text-[10px] font-bold text-blue-800">$0.00</p>
+                        </button>
+                    </div>
+                    <div id="dashStockValueBreakdownBox" class="hidden mt-2 p-2.5 rounded-xl bg-white border border-emerald-200 space-y-1.5 text-xs">
+                        <div class="flex items-center justify-between gap-2 pb-1 border-b border-gray-100">
+                            <span id="dashStockValueBreakdownTitle" class="font-bold text-gray-900 text-[11px]">តម្លៃស្តុកតាមផលិតផលនីមួយៗ</span>
+                            <button type="button" onclick="toggleStockValueBreakdown('')" class="text-[10px] font-bold text-red-600 hover:underline">បិទ</button>
                         </div>
+                        <div id="dashStockValueBreakdownList" class="space-y-1 max-h-56 overflow-y-auto pr-0.5"></div>
                     </div>
                 </div>
 
@@ -543,21 +550,21 @@
                         <span id="dashBreakEvenPct" class="text-[10px] font-bold text-blue-800">0%</span>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
-                        <div class="bg-white rounded-lg p-2 border border-blue-100">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-center items-stretch">
+                        <div class="sm:col-span-3 bg-white rounded-xl p-2.5 border border-blue-100 flex flex-col justify-center">
                             <p class="text-[10px] text-gray-500">ត្រូវលក់ឱ្យរួចខ្លួន</p>
                             <p id="dashBreakEvenTarget" class="text-xs font-bold text-gray-900 mt-0.5">0 ៛</p>
                             <p id="dashBreakEvenTargetUsd" class="text-[10px] font-bold text-blue-700">$0.00</p>
                         </div>
-                        <div class="bg-white rounded-lg p-2 border border-blue-100">
+                        <div id="dashBreakEvenCenterCard" class="sm:col-span-6 bg-red-50/70 rounded-2xl p-3 border-2 border-red-300 shadow-sm flex flex-col justify-center">
+                            <p id="dashBreakEvenGapLabel" class="text-xs font-bold text-red-800">នៅខ្វះរួចខ្លួន</p>
+                            <p id="dashBreakEvenGapAmount" class="text-base sm:text-lg font-extrabold text-red-600 mt-0.5">0 ៛</p>
+                            <p id="dashBreakEvenGapAmountUsd" class="text-xs font-bold text-red-600">$0.00</p>
+                        </div>
+                        <div class="sm:col-span-3 bg-white rounded-xl p-2.5 border border-blue-100 flex flex-col justify-center">
                             <p class="text-[10px] text-gray-500">លក់បានបច្ចុប្បន្ន</p>
                             <p id="dashCurrentRevForKpi" class="text-xs font-bold text-emerald-700 mt-0.5">0 ៛</p>
                             <p id="dashCurrentRevForKpiUsd" class="text-[10px] font-bold text-blue-700">$0.00</p>
-                        </div>
-                        <div class="bg-white rounded-lg p-2 border border-blue-100">
-                            <p id="dashBreakEvenGapLabel" class="text-[10px] text-gray-500">នៅខ្វះ / លើស</p>
-                            <p id="dashBreakEvenGapAmount" class="text-xs font-bold text-red-600 mt-0.5">0 ៛</p>
-                            <p id="dashBreakEvenGapAmountUsd" class="text-[10px] font-bold text-red-600">$0.00</p>
                         </div>
                     </div>
 
@@ -5881,6 +5888,82 @@
             renderDashboard();
         };
 
+        
+        let activeStockValMode = '';
+
+        window.toggleStockValueBreakdown = (mode) => {
+            if (!mode) {
+                activeStockValMode = '';
+            } else if (activeStockValMode === mode) {
+                activeStockValMode = '';
+            } else {
+                activeStockValMode = mode;
+            }
+            const fx = Number(expenseFxRate || nbcDailyRate || 4000) || 4000;
+            renderStockValueBreakdownList(fx);
+        };
+
+        function renderStockValueBreakdownList(fxRateUse) {
+            const fx = Number(fxRateUse || expenseFxRate || nbcDailyRate || 4000) || 4000;
+            const toUsd = (khrVal) => '$' + (Number(khrVal || 0) / fx).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const boxEl = document.getElementById('dashStockValueBreakdownBox');
+            const titleEl = document.getElementById('dashStockValueBreakdownTitle');
+            const listEl = document.getElementById('dashStockValueBreakdownList');
+            const btnWh = document.getElementById('btnStockVal-wholesale');
+            const btnRet = document.getElementById('btnStockVal-retail');
+
+            if (btnWh) {
+                btnWh.className = activeStockValMode === 'wholesale'
+                    ? 'bg-blue-50/70 rounded-lg p-2 border-2 border-blue-600 transition cursor-pointer text-center shadow-sm'
+                    : 'bg-white hover:bg-blue-50/50 rounded-lg p-2 border border-emerald-100 transition cursor-pointer text-center';
+            }
+            if (btnRet) {
+                btnRet.className = activeStockValMode === 'retail'
+                    ? 'bg-emerald-50/70 rounded-lg p-2 border-2 border-emerald-600 transition cursor-pointer text-center shadow-sm'
+                    : 'bg-white hover:bg-emerald-50/50 rounded-lg p-2 border border-emerald-100 transition cursor-pointer text-center';
+            }
+
+            if (!boxEl || !listEl) return;
+            if (!activeStockValMode) {
+                boxEl.classList.add('hidden');
+                return;
+            }
+            boxEl.classList.remove('hidden');
+            const isWh = activeStockValMode === 'wholesale';
+            if (titleEl) {
+                titleEl.textContent = isWh
+                    ? 'តម្លៃស្តុកតាមផលិតផល (គិតតាមតម្លៃដុំ / ដាក់ហាង)'
+                    : 'តម្លៃស្តុកតាមផលិតផល (គិតតាមតម្លៃលក់រាយ)';
+            }
+
+            const items = (products || []).map(p => {
+                const st = Number(p.stock || 0);
+                const retP = Number(p.price || 0);
+                const whP = Number(p.wholesalePrice || 0) > 0 ? Number(p.wholesalePrice) : retP;
+                const unitP = isWh ? whP : retP;
+                const totalVal = st * unitP;
+                return { id: p.id, name: p.name || 'ផ្សេងៗ', stock: st, unitPrice: unitP, totalVal };
+            }).sort((a, b) => b.totalVal - a.totalVal);
+
+            if (!items.length) {
+                listEl.innerHTML = `<p class="text-gray-400 text-center py-2">មិនទាន់មានផលិតផលទេ</p>`;
+                return;
+            }
+
+            listEl.innerHTML = items.map(it => `
+                <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-gray-50 border border-gray-100">
+                    <div class="min-w-0 flex-1">
+                        <p class="font-bold text-gray-800 truncate">${it.name}</p>
+                        <p class="text-[10px] text-gray-500">ស្តុក: <strong>${it.stock}</strong> × ${formatKHR(it.unitPrice)}</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <p class="font-bold ${isWh ? 'text-blue-800' : 'text-emerald-700'}">${formatKHR(Math.round(it.totalVal))}</p>
+                        <p class="text-[10px] font-semibold text-gray-600">${toUsd(it.totalVal)}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
         function renderStockValuationAndKpi(periodRevKHR, periodExpKHR, periodNetKHR, label) {
             const fx = Number(expenseFxRate || nbcDailyRate || 4000) || 4000;
             const toUsd = (khrVal) => '$' + (Number(khrVal || 0) / fx).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -5935,27 +6018,33 @@
             if (curRevUsdEl) curRevUsdEl.textContent = toUsd(periodRevKHR);
             if (pctEl) pctEl.textContent = `${pctBreakEven.toFixed(1)}% (${label || ''})`;
 
+            const centerCardEl = document.getElementById('dashBreakEvenCenterCard');
             if (gapLblEl && gapAmtEl) {
                 if (gapToBreakEven < 0) {
                     const absGap = Math.abs(Math.round(gapToBreakEven));
                     gapLblEl.textContent = 'នៅខ្វះរួចខ្លួន';
+                    gapLblEl.className = 'text-xs font-bold text-red-800';
                     gapAmtEl.textContent = `-${formatKHR(absGap)}`;
-                    gapAmtEl.className = 'text-xs font-bold text-red-600 mt-0.5';
+                    gapAmtEl.className = 'text-base sm:text-lg font-extrabold text-red-600 mt-0.5';
                     if (gapAmtUsdEl) {
                         gapAmtUsdEl.textContent = `-${toUsd(absGap)}`;
-                        gapAmtUsdEl.className = 'text-[10px] font-bold text-red-600';
+                        gapAmtUsdEl.className = 'text-xs font-bold text-red-600';
                     }
+                    if (centerCardEl) centerCardEl.className = 'sm:col-span-6 bg-red-50/70 rounded-2xl p-3 border-2 border-red-300 shadow-sm flex flex-col justify-center';
                 } else {
                     const absGap = Math.round(gapToBreakEven);
                     gapLblEl.textContent = 'លើសរួចខ្លួន';
+                    gapLblEl.className = 'text-xs font-bold text-emerald-900';
                     gapAmtEl.textContent = `+${formatKHR(absGap)}`;
-                    gapAmtEl.className = 'text-xs font-bold text-emerald-700 mt-0.5';
+                    gapAmtEl.className = 'text-base sm:text-lg font-extrabold text-emerald-700 mt-0.5';
                     if (gapAmtUsdEl) {
                         gapAmtUsdEl.textContent = `+${toUsd(absGap)}`;
-                        gapAmtUsdEl.className = 'text-[10px] font-bold text-emerald-700';
+                        gapAmtUsdEl.className = 'text-xs font-bold text-emerald-700';
                     }
+                    if (centerCardEl) centerCardEl.className = 'sm:col-span-6 bg-emerald-50/70 rounded-2xl p-3 border-2 border-emerald-400 shadow-sm flex flex-col justify-center';
                 }
             }
+            renderStockValueBreakdownList(fx);
 
             const totalSalesForKpi = Math.max(0, Math.round(periodExpKHR + dashKpiProfitGoalKHR));
             const remainingForKpi = totalSalesForKpi - periodRevKHR;
