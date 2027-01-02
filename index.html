@@ -526,10 +526,12 @@
                         <div class="bg-white rounded-lg p-2 border border-emerald-100">
                             <p class="text-[10px] text-gray-500">គិតតាមតម្លៃដុំ / ដាក់ហាង</p>
                             <p id="dashStockWholesaleValue" class="text-xs sm:text-sm font-bold text-blue-800 mt-0.5">0 ៛</p>
+                            <p id="dashStockWholesaleValueUsd" class="text-[10px] font-bold text-emerald-700">$0.00</p>
                         </div>
                         <div class="bg-white rounded-lg p-2 border border-emerald-100">
                             <p class="text-[10px] text-gray-500">គិតតាមតម្លៃលក់រាយ</p>
                             <p id="dashStockRetailValue" class="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5">0 ៛</p>
+                            <p id="dashStockRetailValueUsd" class="text-[10px] font-bold text-blue-800">$0.00</p>
                         </div>
                     </div>
                 </div>
@@ -545,14 +547,17 @@
                         <div class="bg-white rounded-lg p-2 border border-blue-100">
                             <p class="text-[10px] text-gray-500">ត្រូវលក់ឱ្យរួចខ្លួន</p>
                             <p id="dashBreakEvenTarget" class="text-xs font-bold text-gray-900 mt-0.5">0 ៛</p>
+                            <p id="dashBreakEvenTargetUsd" class="text-[10px] font-bold text-blue-700">$0.00</p>
                         </div>
                         <div class="bg-white rounded-lg p-2 border border-blue-100">
                             <p class="text-[10px] text-gray-500">លក់បានបច្ចុប្បន្ន</p>
                             <p id="dashCurrentRevForKpi" class="text-xs font-bold text-emerald-700 mt-0.5">0 ៛</p>
+                            <p id="dashCurrentRevForKpiUsd" class="text-[10px] font-bold text-blue-700">$0.00</p>
                         </div>
                         <div class="bg-white rounded-lg p-2 border border-blue-100">
                             <p id="dashBreakEvenGapLabel" class="text-[10px] text-gray-500">នៅខ្វះ / លើស</p>
                             <p id="dashBreakEvenGapAmount" class="text-xs font-bold text-red-600 mt-0.5">0 ៛</p>
+                            <p id="dashBreakEvenGapAmountUsd" class="text-[10px] font-bold text-red-600">$0.00</p>
                         </div>
                     </div>
 
@@ -562,13 +567,14 @@
                             <label for="dashKpiProfitGoalInput" class="text-[10px] font-bold text-blue-950">គោលដៅចំណេញ KPI (៛):</label>
                             <input type="number" step="any" inputmode="numeric" id="dashKpiProfitGoalInput" oninput="saveDashKpiGoal()" placeholder="ឧ. 500000" class="w-32 px-2 py-1 rounded-lg border border-blue-300 bg-white text-xs font-bold text-blue-900 text-right focus:ring-2 focus:ring-blue-500 outline-none">
                         </div>
-                        <div class="flex items-center justify-between text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-blue-100">
+                        <p id="dashKpiGoalUsdHint" class="text-[10px] text-right font-semibold text-blue-700">≈ $0.00</p>
+                        <div class="flex items-center justify-between gap-2 text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-blue-100">
                             <span class="text-gray-600 font-medium">ត្រូវលក់សរុបដើម្បីបាន KPI:</span>
-                            <strong id="dashKpiSalesNeeded" class="text-blue-800 font-bold">0 ៛</strong>
+                            <span class="text-right"><strong id="dashKpiSalesNeeded" class="text-blue-800 font-bold">0 ៛</strong> <span id="dashKpiSalesNeededUsd" class="text-[10px] font-bold text-emerald-700">($0.00)</span></span>
                         </div>
-                        <div class="flex items-center justify-between text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-blue-100">
+                        <div class="flex items-center justify-between gap-2 text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-blue-100">
                             <span id="dashKpiRemainingLabel" class="text-gray-600 font-medium">ត្រូវលក់បន្ថែមទៀត:</span>
-                            <strong id="dashKpiRemainingAmount" class="text-amber-700 font-bold">0 ៛</strong>
+                            <span class="text-right"><strong id="dashKpiRemainingAmount" class="text-amber-700 font-bold">0 ៛</strong> <span id="dashKpiRemainingAmountUsd" class="text-[10px] font-bold text-amber-700">($0.00)</span></span>
                         </div>
                     </div>
                 </div>
@@ -5876,6 +5882,9 @@
         };
 
         function renderStockValuationAndKpi(periodRevKHR, periodExpKHR, periodNetKHR, label) {
+            const fx = Number(expenseFxRate || nbcDailyRate || 4000) || 4000;
+            const toUsd = (khrVal) => '$' + (Number(khrVal || 0) / fx).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
             let totalUnits = 0;
             let wholesaleVal = 0;
             let retailVal = 0;
@@ -5890,59 +5899,93 @@
 
             const unitsEl = document.getElementById('dashStockTotalUnits');
             const whEl = document.getElementById('dashStockWholesaleValue');
+            const whUsdEl = document.getElementById('dashStockWholesaleValueUsd');
             const retEl = document.getElementById('dashStockRetailValue');
+            const retUsdEl = document.getElementById('dashStockRetailValueUsd');
             if (unitsEl) unitsEl.textContent = `${totalUnits.toLocaleString('en-US')} ដប/ឯកតា`;
             if (whEl) whEl.textContent = formatKHR(Math.round(wholesaleVal));
+            if (whUsdEl) whUsdEl.textContent = toUsd(wholesaleVal);
             if (retEl) retEl.textContent = formatKHR(Math.round(retailVal));
+            if (retUsdEl) retUsdEl.textContent = toUsd(retailVal);
 
             const kpiInp = document.getElementById('dashKpiProfitGoalInput');
             if (kpiInp && document.activeElement !== kpiInp) {
                 kpiInp.value = dashKpiProfitGoalKHR > 0 ? String(dashKpiProfitGoalKHR) : '';
             }
+            const kpiGoalUsdEl = document.getElementById('dashKpiGoalUsdHint');
+            if (kpiGoalUsdEl) kpiGoalUsdEl.textContent = `≈ ${toUsd(dashKpiProfitGoalKHR)} (1$ = ${fx.toLocaleString('en-US')}៛)`;
 
             const breakEvenSalesKHR = Math.max(0, Math.round(periodExpKHR));
-            const gapToBreakEven = periodRevKHR - breakEvenSalesKHR; // < 0 means still short, >= 0 means break-even / profit
+            const gapToBreakEven = periodRevKHR - breakEvenSalesKHR;
             const pctBreakEven = breakEvenSalesKHR > 0 ? Math.min(999, (periodRevKHR / breakEvenSalesKHR) * 100) : (periodRevKHR > 0 ? 100 : 0);
 
             const beTargetEl = document.getElementById('dashBreakEvenTarget');
+            const beTargetUsdEl = document.getElementById('dashBreakEvenTargetUsd');
             const curRevEl = document.getElementById('dashCurrentRevForKpi');
+            const curRevUsdEl = document.getElementById('dashCurrentRevForKpiUsd');
             const gapLblEl = document.getElementById('dashBreakEvenGapLabel');
             const gapAmtEl = document.getElementById('dashBreakEvenGapAmount');
+            const gapAmtUsdEl = document.getElementById('dashBreakEvenGapAmountUsd');
             const pctEl = document.getElementById('dashBreakEvenPct');
             const badgeEl = document.getElementById('dashKpiStatusBadge');
 
             if (beTargetEl) beTargetEl.textContent = formatKHR(breakEvenSalesKHR);
+            if (beTargetUsdEl) beTargetUsdEl.textContent = toUsd(breakEvenSalesKHR);
             if (curRevEl) curRevEl.textContent = formatKHR(Math.round(periodRevKHR));
+            if (curRevUsdEl) curRevUsdEl.textContent = toUsd(periodRevKHR);
             if (pctEl) pctEl.textContent = `${pctBreakEven.toFixed(1)}% (${label || ''})`;
 
             if (gapLblEl && gapAmtEl) {
                 if (gapToBreakEven < 0) {
+                    const absGap = Math.abs(Math.round(gapToBreakEven));
                     gapLblEl.textContent = 'នៅខ្វះរួចខ្លួន';
-                    gapAmtEl.textContent = `-${formatKHR(Math.abs(Math.round(gapToBreakEven)))}`;
+                    gapAmtEl.textContent = `-${formatKHR(absGap)}`;
                     gapAmtEl.className = 'text-xs font-bold text-red-600 mt-0.5';
+                    if (gapAmtUsdEl) {
+                        gapAmtUsdEl.textContent = `-${toUsd(absGap)}`;
+                        gapAmtUsdEl.className = 'text-[10px] font-bold text-red-600';
+                    }
                 } else {
+                    const absGap = Math.round(gapToBreakEven);
                     gapLblEl.textContent = 'លើសរួចខ្លួន';
-                    gapAmtEl.textContent = `+${formatKHR(Math.round(gapToBreakEven))}`;
+                    gapAmtEl.textContent = `+${formatKHR(absGap)}`;
                     gapAmtEl.className = 'text-xs font-bold text-emerald-700 mt-0.5';
+                    if (gapAmtUsdEl) {
+                        gapAmtUsdEl.textContent = `+${toUsd(absGap)}`;
+                        gapAmtUsdEl.className = 'text-[10px] font-bold text-emerald-700';
+                    }
                 }
             }
 
             const totalSalesForKpi = Math.max(0, Math.round(periodExpKHR + dashKpiProfitGoalKHR));
             const remainingForKpi = totalSalesForKpi - periodRevKHR;
             const kpiSalesEl = document.getElementById('dashKpiSalesNeeded');
+            const kpiSalesUsdEl = document.getElementById('dashKpiSalesNeededUsd');
             const kpiRemLblEl = document.getElementById('dashKpiRemainingLabel');
             const kpiRemAmtEl = document.getElementById('dashKpiRemainingAmount');
+            const kpiRemAmtUsdEl = document.getElementById('dashKpiRemainingAmountUsd');
 
             if (kpiSalesEl) kpiSalesEl.textContent = formatKHR(totalSalesForKpi);
+            if (kpiSalesUsdEl) kpiSalesUsdEl.textContent = `(${toUsd(totalSalesForKpi)})`;
             if (kpiRemLblEl && kpiRemAmtEl) {
                 if (remainingForKpi > 0) {
+                    const remAbs = Math.round(remainingForKpi);
                     kpiRemLblEl.textContent = 'ត្រូវលក់បន្ថែមទៀត៖';
-                    kpiRemAmtEl.textContent = formatKHR(Math.round(remainingForKpi));
+                    kpiRemAmtEl.textContent = formatKHR(remAbs);
                     kpiRemAmtEl.className = 'text-amber-700 font-bold';
+                    if (kpiRemAmtUsdEl) {
+                        kpiRemAmtUsdEl.textContent = `(${toUsd(remAbs)})`;
+                        kpiRemAmtUsdEl.className = 'text-[10px] font-bold text-amber-700';
+                    }
                 } else {
+                    const remAbs = Math.abs(Math.round(remainingForKpi));
                     kpiRemLblEl.textContent = 'លើសគោលដៅ KPI៖';
-                    kpiRemAmtEl.textContent = `+${formatKHR(Math.abs(Math.round(remainingForKpi)))}`;
+                    kpiRemAmtEl.textContent = `+${formatKHR(remAbs)}`;
                     kpiRemAmtEl.className = 'text-emerald-700 font-bold';
+                    if (kpiRemAmtUsdEl) {
+                        kpiRemAmtUsdEl.textContent = `(+${toUsd(remAbs)})`;
+                        kpiRemAmtUsdEl.className = 'text-[10px] font-bold text-emerald-700';
+                    }
                 }
             }
 
