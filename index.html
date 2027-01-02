@@ -51,10 +51,10 @@
         /* Dynamic @page size controlled by #printPageSizeStyle */
         @media print {
             html, body { background: white !important; height: auto !important; overflow: visible !important; }
-            body > *:not(#invoiceModal) { display: none !important; }
-            #invoiceModal { position: static !important; background: white !important; padding: 0 !important; overflow: visible !important; display: block !important; }
-            #invoiceModal .no-print { display: none !important; }
-            #invoicePrintableCard { box-shadow: none !important; max-width: 100% !important; width: 100% !important; max-height: none !important; overflow: visible !important; border-radius: 0 !important; padding: 4px !important; }
+            body > *:not(#invoiceModal):not(#summaryInvoiceModal) { display: none !important; }
+            #invoiceModal, #summaryInvoiceModal { position: static !important; background: white !important; padding: 0 !important; overflow: visible !important; display: block !important; }
+            #invoiceModal .no-print, #summaryInvoiceModal .no-print { display: none !important; }
+            #invoicePrintableCard, #summaryInvoiceCard { box-shadow: none !important; max-width: 100% !important; width: 100% !important; max-height: none !important; overflow: visible !important; border-radius: 0 !important; padding: 4px !important; }
             body.print-paper-a5 #invoicePrintableCard { font-size: 8.5px !important; line-height: 1.2 !important; }
             body.print-paper-a5 #invoicePrintableCard h2 { font-size: 12px !important; }
             body.print-paper-a5 #invoicePrintableCard #invViewLogoBox { width: 38px !important; height: 38px !important; }
@@ -196,6 +196,16 @@
                 <button onclick="filterCategory('ទាំងអស់')" class="cat-pill cat-pill-active px-3 py-1 rounded-full text-xs font-medium border border-gray-300 whitespace-nowrap transition">ទាំងអស់</button>
             </div>
 
+            <!-- Direct Shop Order / Delivery Invoice Bar -->
+            <div class="bg-blue-50/80 px-3 py-1.5 border-b border-blue-100 flex items-center justify-between gap-2 shrink-0">
+                <span class="text-[11px] font-bold text-blue-950 truncate">
+                    <i class="fa-solid fa-file-invoice-dollar mr-1 text-blue-700"></i> ចេញវិក្កយបត្រតាមហាងកុម្ម៉ង់
+                </span>
+                <button type="button" onclick="openDirectShopInvoiceModal()" class="bg-blue-700 hover:bg-blue-800 active:scale-95 text-white text-[11px] font-bold px-3 py-1 rounded-lg shadow-sm flex items-center gap-1 whitespace-nowrap shrink-0 transition">
+                    <i class="fa-solid fa-store"></i> រើសហាង &amp; ចេញ Invoice
+                </button>
+            </div>
+
             <!-- Staff Quick Stock Actions (Production / Transfer to Expo / Damaged/Return) -->
             <div id="staffStockQuickBar" class="bg-emerald-50/70 px-3 py-1.5 border-b border-emerald-100 flex items-center justify-between gap-2 shrink-0">
                 <span class="text-[11px] font-medium text-emerald-900 shrink-0"><i class="fa-solid fa-boxes-packing mr-1"></i> កត់ស្តុក៖</span>
@@ -246,7 +256,12 @@
                     <h2 class="font-bold text-sm text-gray-800">ប្រវត្តិលក់ថ្ងៃនេះ</h2>
                     <p id="historySubtitle" class="text-[11px] text-gray-500">បង្ហាញការលក់ចុងក្រោយ</p>
                 </div>
-                <span id="historyCount" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">0 វិក្កយបត្រ</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="openDirectShopInvoiceModal()" class="bg-blue-700 hover:bg-blue-800 text-white text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 transition">
+                        <i class="fa-solid fa-plus"></i> Invoice ហាង
+                    </button>
+                    <span id="historyCount" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">0 វិក្កយបត្រ</span>
+                </div>
             </div>
             <div id="salesHistoryList" class="space-y-2.5"></div>
         </section>
@@ -307,11 +322,16 @@
                 </div>
             </div>
 
-            <!-- Daily Stock Actions Card (Production / Transfer / Damaged) -->
+            <!-- Daily Stock Actions Card (Production / Transfer / Damaged / View Stock) -->
             <div class="bg-white rounded-2xl p-3.5 shadow-sm">
-                <h3 class="font-bold text-xs text-gray-700 flex items-center gap-1.5 mb-2.5">
-                    <i class="fa-solid fa-boxes-packing text-emerald-600"></i> ចលនាស្តុកប្រចាំថ្ងៃ (ផលិត / ផ្ទេរ / ខូច)
-                </h3>
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <h3 class="font-bold text-xs text-gray-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-boxes-packing text-emerald-600"></i> ចលនាស្តុកប្រចាំថ្ងៃ (ផលិត / ផ្ទេរ / ខូច)
+                    </h3>
+                    <button type="button" onclick="openStockViewModal()" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-[11px] font-bold px-3 py-1 rounded-lg shadow-sm flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-eye"></i> មើលស្តុក
+                    </button>
+                </div>
                 <div class="grid grid-cols-3 gap-2">
                     <button type="button" onclick="openStockLogModal('production')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl py-2.5 px-1.5 text-[11px] font-bold flex flex-col items-center gap-1 transition">
                         <i class="fa-solid fa-industry text-sm"></i>
@@ -405,22 +425,53 @@
         <section id="view-dashboard" class="hidden p-3 pb-32 space-y-3">
             <!-- Analytics Filter Bar -->
             <div class="bg-white rounded-2xl p-3 shadow-sm space-y-2.5">
-                <div class="grid grid-cols-3 gap-1.5 bg-gray-100 p-1 rounded-xl">
-                    <button type="button" onclick="setDashPeriod('day')" id="period-day" class="period-btn py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition">ប្រចាំថ្ងៃ</button>
-                    <button type="button" onclick="setDashPeriod('month')" id="period-month" class="period-btn py-1.5 rounded-lg text-xs font-bold text-gray-600 transition">ប្រចាំខែ</button>
-                    <button type="button" onclick="setDashPeriod('year')" id="period-year" class="period-btn py-1.5 rounded-lg text-xs font-bold text-gray-600 transition">ប្រចាំឆ្នាំ</button>
+                <div class="grid grid-cols-4 gap-1 bg-gray-100 p-1 rounded-xl">
+                    <button type="button" onclick="setDashPeriod('day')" id="period-day" class="period-btn py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow-sm transition">ប្រចាំថ្ងៃ</button>
+                    <button type="button" onclick="setDashPeriod('month')" id="period-month" class="period-btn py-1.5 rounded-lg text-[11px] font-bold text-gray-600 transition">ប្រចាំខែ</button>
+                    <button type="button" onclick="setDashPeriod('year')" id="period-year" class="period-btn py-1.5 rounded-lg text-[11px] font-bold text-gray-600 transition">ប្រចាំឆ្នាំ</button>
+                    <button type="button" onclick="setDashPeriod('range')" id="period-range" class="period-btn py-1.5 rounded-lg text-[11px] font-bold text-gray-600 transition">ចន្លោះថ្ងៃ</button>
                 </div>
-                <!-- Date / Month / Year Picker -->
-                <div class="flex items-center gap-1.5">
+                <div id="dashSinglePeriodRow" class="flex items-center gap-1.5">
                     <button type="button" onclick="shiftDashPeriod(-1)" title="មុន" class="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-700 flex items-center justify-center shrink-0 transition">
                         <i class="fa-solid fa-chevron-left text-xs"></i>
                     </button>
-                    <input type="date" id="dashDateInput" onchange="renderDashboard()" class="flex-1 px-3 py-2 rounded-xl border border-gray-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none text-center">
-                    <input type="month" id="dashMonthInput" onchange="renderDashboard()" class="hidden flex-1 px-3 py-2 rounded-xl border border-gray-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none text-center">
-                    <select id="dashYearInput" onchange="renderDashboard()" class="hidden flex-1 px-3 py-2 rounded-xl border border-gray-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none text-center"></select>
+                    <input type="date" id="dashDateInput" onchange="onPrimaryPeriodChanged()" class="flex-1 px-3 py-2 rounded-xl border border-gray-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none text-center">
+                    <input type="month" id="dashMonthInput" onchange="onPrimaryPeriodChanged()" class="hidden flex-1 px-3 py-2 rounded-xl border border-gray-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none text-center">
+                    <select id="dashYearInput" onchange="onPrimaryPeriodChanged()" class="hidden flex-1 px-3 py-2 rounded-xl border border-gray-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none text-center"></select>
                     <button type="button" onclick="shiftDashPeriod(1)" title="បន្ទាប់" class="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-700 flex items-center justify-center shrink-0 transition">
                         <i class="fa-solid fa-chevron-right text-xs"></i>
                     </button>
+                </div>
+                <div id="dashRangeRowA" class="hidden grid grid-cols-2 gap-1.5 bg-emerald-50/50 p-2 rounded-xl border border-emerald-200">
+                    <div>
+                        <label for="dashRangeStartA" class="block text-[10px] font-bold text-emerald-900 mb-0.5">ចន្លោះទី១៖ ចាប់ពីថ្ងៃ</label>
+                        <input type="date" id="dashRangeStartA" onchange="renderDashboard()" class="w-full px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-[11px] font-semibold">
+                    </div>
+                    <div>
+                        <label for="dashRangeEndA" class="block text-[10px] font-bold text-emerald-900 mb-0.5">ដល់ថ្ងៃ</label>
+                        <input type="date" id="dashRangeEndA" onchange="renderDashboard()" class="w-full px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-[11px] font-semibold">
+                    </div>
+                </div>
+                <div class="bg-blue-50/40 border border-blue-200 rounded-xl p-2 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-blue-950"><i class="fa-solid fa-code-compare mr-1 text-blue-700"></i> ធៀបជាមួយ</span>
+                        <button type="button" onclick="autoDefaultCompareTarget()" class="text-[10px] font-semibold text-blue-700 hover:underline">រយៈពេលមុនស្វ័យប្រវត្តិ</button>
+                    </div>
+                    <div id="dashCompareSingleRow" class="grid grid-cols-1">
+                        <input type="date" id="dashCompareDateInput" onchange="renderDashboard()" class="px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-[11px] font-semibold">
+                        <input type="month" id="dashCompareMonthInput" onchange="renderDashboard()" class="hidden px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-[11px] font-semibold">
+                        <select id="dashCompareYearInput" onchange="renderDashboard()" class="hidden px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-[11px] font-semibold"></select>
+                    </div>
+                    <div id="dashRangeRowB" class="hidden grid grid-cols-2 gap-1.5">
+                        <div>
+                            <label for="dashRangeStartB" class="block text-[10px] font-semibold text-blue-900 mb-0.5">ចន្លោះទី២៖ ពីថ្ងៃ</label>
+                            <input type="date" id="dashRangeStartB" onchange="renderDashboard()" class="w-full px-2 py-1.5 rounded-lg border border-blue-200 bg-white text-[11px] font-semibold">
+                        </div>
+                        <div>
+                            <label for="dashRangeEndB" class="block text-[10px] font-semibold text-blue-900 mb-0.5">ដល់ថ្ងៃ</label>
+                            <input type="date" id="dashRangeEndB" onchange="renderDashboard()" class="w-full px-2 py-1.5 rounded-lg border border-blue-200 bg-white text-[11px] font-semibold">
+                        </div>
+                    </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <select id="dashCategoryFilter" onchange="renderDashboard()" class="px-2.5 py-2 rounded-xl border border-gray-300 text-xs bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
@@ -456,6 +507,73 @@
                 </div>
             </div>
 
+            <!-- Stock Valuation & Break-Even / KPI Target Card (Dashboard) -->
+            <div id="dashValuationAndKpiCard" class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-bold text-sm text-gray-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-warehouse text-emerald-700"></i> តម្លៃស្តុកក្នុងឃ្លាំង &amp; ចំណុចរួចខ្លួន / KPI
+                    </h3>
+                    <span id="dashKpiStatusBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">—</span>
+                </div>
+
+                <!-- 1. Stock Value in Warehouse -->
+                <div class="bg-emerald-50/50 border border-emerald-200 rounded-xl p-2.5 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-emerald-950">១. ទឹកប្រាក់សរុបនៃផលិតផលក្នុងស្តុក / ឃ្លាំង</span>
+                        <span id="dashStockTotalUnits" class="text-[10px] font-bold text-emerald-800">0 ដប/ឯកតា</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-center">
+                        <div class="bg-white rounded-lg p-2 border border-emerald-100">
+                            <p class="text-[10px] text-gray-500">គិតតាមតម្លៃដុំ / ដាក់ហាង</p>
+                            <p id="dashStockWholesaleValue" class="text-xs sm:text-sm font-bold text-blue-800 mt-0.5">0 ៛</p>
+                        </div>
+                        <div class="bg-white rounded-lg p-2 border border-emerald-100">
+                            <p class="text-[10px] text-gray-500">គិតតាមតម្លៃលក់រាយ</p>
+                            <p id="dashStockRetailValue" class="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5">0 ៛</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Break-Even & KPI Target -->
+                <div class="bg-blue-50/40 border border-blue-200 rounded-xl p-2.5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-blue-950">២. ចំណុចរួចខ្លួន (Break-Even) &amp; គោលដៅ KPI</span>
+                        <span id="dashBreakEvenPct" class="text-[10px] font-bold text-blue-800">0%</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
+                        <div class="bg-white rounded-lg p-2 border border-blue-100">
+                            <p class="text-[10px] text-gray-500">ត្រូវលក់ឱ្យរួចខ្លួន</p>
+                            <p id="dashBreakEvenTarget" class="text-xs font-bold text-gray-900 mt-0.5">0 ៛</p>
+                        </div>
+                        <div class="bg-white rounded-lg p-2 border border-blue-100">
+                            <p class="text-[10px] text-gray-500">លក់បានបច្ចុប្បន្ន</p>
+                            <p id="dashCurrentRevForKpi" class="text-xs font-bold text-emerald-700 mt-0.5">0 ៛</p>
+                        </div>
+                        <div class="bg-white rounded-lg p-2 border border-blue-100">
+                            <p id="dashBreakEvenGapLabel" class="text-[10px] text-gray-500">នៅខ្វះ / លើស</p>
+                            <p id="dashBreakEvenGapAmount" class="text-xs font-bold text-red-600 mt-0.5">0 ៛</p>
+                        </div>
+                    </div>
+
+                    <!-- KPI Profit Goal Input -->
+                    <div class="pt-1 border-t border-blue-100 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="dashKpiProfitGoalInput" class="text-[10px] font-bold text-blue-950">គោលដៅចំណេញ KPI (៛):</label>
+                            <input type="number" step="any" inputmode="numeric" id="dashKpiProfitGoalInput" oninput="saveDashKpiGoal()" placeholder="ឧ. 500000" class="w-32 px-2 py-1 rounded-lg border border-blue-300 bg-white text-xs font-bold text-blue-900 text-right focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-blue-100">
+                            <span class="text-gray-600 font-medium">ត្រូវលក់សរុបដើម្បីបាន KPI:</span>
+                            <strong id="dashKpiSalesNeeded" class="text-blue-800 font-bold">0 ៛</strong>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-blue-100">
+                            <span id="dashKpiRemainingLabel" class="text-gray-600 font-medium">ត្រូវលក់បន្ថែមទៀត:</span>
+                            <strong id="dashKpiRemainingAmount" class="text-amber-700 font-bold">0 ៛</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Expense & Profit/Loss Comparison Card (Dashboard) -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
@@ -479,6 +597,32 @@
                     </div>
                 </div>
                 <div id="dashPnlSectionBreakdown" class="space-y-1 pt-1 border-t border-gray-100 text-xs"></div>
+            </div>
+
+            <!-- Side-by-Side Comparison: Product vs Product & Shop vs Shop -->
+            <div id="dashSideBySideCompareCard" class="bg-white rounded-2xl p-4 shadow-sm border border-purple-200 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-bold text-sm text-gray-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrows-left-right text-purple-700"></i> ប្រៀបធៀប ផលិតផល និង ហាង/ក្រុមហ៊ុន (A vs B)
+                    </h3>
+                    <span id="dashAbComparePeriodLbl" class="text-[10px] font-bold bg-purple-50 text-purple-800 border border-purple-200 px-2 py-0.5 rounded-full">—</span>
+                </div>
+                <div class="bg-purple-50/40 border border-purple-100 rounded-xl p-2.5 space-y-2">
+                    <p class="text-[11px] font-bold text-purple-950">១. ធៀបផលិតផល A និង ផលិតផល B</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        <select id="compareProdA" onchange="renderAbComparisons()" class="px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold"></select>
+                        <select id="compareProdB" onchange="renderAbComparisons()" class="px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold"></select>
+                    </div>
+                    <div id="compareProdResultBox" class="grid grid-cols-3 gap-1.5 text-center text-xs"></div>
+                </div>
+                <div class="bg-blue-50/40 border border-blue-100 rounded-xl p-2.5 space-y-2">
+                    <p class="text-[11px] font-bold text-blue-950">២. ធៀបហាង / ក្រុមហ៊ុន A និង B</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        <select id="compareShopA" onchange="renderAbComparisons()" class="px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold"></select>
+                        <select id="compareShopB" onchange="renderAbComparisons()" class="px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold"></select>
+                    </div>
+                    <div id="compareShopResultBox" class="grid grid-cols-3 gap-1.5 text-center text-xs"></div>
+                </div>
             </div>
 
             <!-- Product Unit Cost & Ingredients Summary Card (Day / Month / Year) -->
@@ -561,6 +705,61 @@
                 <div class="bg-white p-3 rounded-2xl shadow-sm border-l-4 border-purple-600">
                     <p class="text-[11px] text-gray-500 font-medium">🎪 កន្លែងពិព័រណ៍</p>
                     <p id="dashExpoTotal" class="text-sm font-bold text-gray-800 mt-1">0 ៛</p>
+                </div>
+            </div>
+
+            <!-- Shop / Company Sales Report & Summary Invoice Card -->
+            <div id="dashShopSalesReportCard" class="bg-white rounded-2xl p-4 shadow-sm border border-blue-200 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-bold text-sm text-gray-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-building text-blue-700"></i> របាយការណ៍លក់ &amp; Summary Invoice តាមហាង / ក្រុមហ៊ុន
+                    </h3>
+                    <span id="dashShopReportCount" class="text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-0.5 rounded-full">0 វិក្កយបត្រ</span>
+                </div>
+                <p class="text-[10px] text-gray-500">
+                    សរុបតាមរយៈពេលដែលបានរើសខាងលើ (<span id="dashShopReportPeriodLbl">ថ្ងៃនេះ</span>) — រើសហាង/ក្រុមហ៊ុន ឬវាយឈ្មោះដើម្បីមើល Summary Invoice និងបើក Print
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label for="dashShopReportSelect" class="block text-[10px] font-semibold text-gray-600 mb-1">ជ្រើសរើសហាង / ក្រុមហ៊ុន</label>
+                        <select id="dashShopReportSelect" onchange="renderShopSalesReport()" class="w-full px-2.5 py-2 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="ទាំងអស់">ទាំងអស់ (All Shops / Companies)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="dashShopReportSearch" class="block text-[10px] font-semibold text-gray-600 mb-1">ស្វែងរកឈ្មោះក្រុមហ៊ុន / សាខា / លេខវិក្កយ.</label>
+                        <input type="text" id="dashShopReportSearch" oninput="renderShopSalesReport()" placeholder="ឧ. Lucky, Chip Mong, Makro, SKHF-001..." class="w-full px-2.5 py-2 rounded-xl border border-gray-300 bg-gray-50 text-xs font-semibold focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- Summary Totals Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                    <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-2">
+                        <p class="text-[10px] text-blue-900 font-medium">សរុបទឹកប្រាក់ (KHR)</p>
+                        <p id="dashShopSumKHR" class="text-xs sm:text-sm font-bold text-blue-800 mt-0.5">0 ៛</p>
+                    </div>
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2">
+                        <p class="text-[10px] text-emerald-900 font-medium">សរុបដុល្លារ (USD)</p>
+                        <p id="dashShopSumUSD" class="text-xs sm:text-sm font-bold text-emerald-800 mt-0.5">$0</p>
+                    </div>
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-2">
+                        <p class="text-[10px] text-gray-600 font-medium">ចំនួនគិតលុយ</p>
+                        <p id="dashShopSumQty" class="text-xs sm:text-sm font-bold text-gray-900 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2">
+                        <p class="text-[10px] text-amber-900 font-medium">ដូរ / ប្រូម៉ូសិន</p>
+                        <p id="dashShopSumFree" class="text-xs sm:text-sm font-bold text-amber-800 mt-0.5">0</p>
+                    </div>
+                </div>
+
+                <!-- Per-Shop Breakdown -->
+                <div id="dashShopBreakdownList" class="space-y-1.5 text-xs max-h-48 overflow-y-auto pr-0.5"></div>
+
+                <!-- Matching Invoices List (Click to open full Printable Invoice) -->
+                <div class="pt-2 border-t border-gray-100 space-y-1.5">
+                    <p class="text-[11px] font-bold text-gray-700">បញ្ជីវិក្កយបត្រ / Summary Invoices (ចុចមើល / Print)</p>
+                    <div id="dashShopInvoicesList" class="space-y-1.5 text-xs max-h-60 overflow-y-auto pr-0.5"></div>
                 </div>
             </div>
 
@@ -849,9 +1048,113 @@
         </section>
     </main>
 
-            <!-- Checkout Modal -->
+    <!-- Direct Shop Order & Invoice Modal (For Sales / Delivery Team) -->
+    <div id="directShopInvoiceModal" class="hidden fixed inset-0 bg-black/55 z-50 flex items-end sm:items-center justify-center pb-14 sm:pb-0 sm:p-3">
+        <div class="bg-white w-full max-w-md sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 max-h-[93vh] overflow-y-auto flex flex-col">
+            <div class="flex items-center justify-between mb-2.5 pb-2 border-b gap-2">
+                <div>
+                    <h3 class="font-bold text-sm sm:text-base text-gray-900">ចេញវិក្កយបត្រតាមហាងកុម្ម៉ង់</h3>
+                    <p class="text-[10px] text-gray-500">រើសហាង/សាខា ហើយបញ្ចូលទំនិញតាមការកុម្ម៉ង់ដោយផ្ទាល់</p>
+                </div>
+                <button type="button" onclick="closeDirectShopInvoiceModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Shop / Branch + Invoice No. + Date -->
+            <div class="bg-blue-50/60 border border-blue-200 rounded-2xl p-2.5 mb-2.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <label for="dsiShopSelect" class="text-xs font-bold text-blue-950">
+                        ១. ជ្រើសរើសហាង / សាខា * <span id="dsiShopRuleHint" class="text-[10px] font-normal text-emerald-700"></span>
+                    </label>
+                    <span id="dsiShopCurBadge" class="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">KHR (៛)</span>
+                </div>
+                <div class="grid grid-cols-12 gap-1.5">
+                    <input type="text" id="dsiShopSearch" oninput="populateDirectShopSelect()" placeholder="🔍 ស្វែងរកហាង/សាខា..." class="col-span-5 px-2.5 py-1.5 rounded-xl border border-blue-200 bg-white text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                    <select id="dsiShopSelect" onchange="onDirectShopOrderChanged()" class="col-span-7 px-2.5 py-1.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-900 focus:ring-2 focus:ring-blue-500 outline-none"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-0.5">
+                    <div>
+                        <label for="dsiInvoiceNo" class="block text-[10px] font-semibold text-gray-600 mb-0.5">លេខវិក្កយបត្រ (Inv No.)</label>
+                        <input type="text" id="dsiInvoiceNo" placeholder="SKHF-001" class="w-full px-2.5 py-1.5 rounded-xl border border-blue-300 bg-white text-xs font-bold text-blue-900 focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="dsiSaleDate" class="block text-[10px] font-semibold text-gray-600 mb-0.5">កាលបរិច្ឆេទលក់/ដឹក</label>
+                        <input type="date" id="dsiSaleDate" class="w-full px-2.5 py-1.5 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Ordered Products for Selected Shop -->
+            <div class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-2.5 mb-2.5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <label for="dsiProdSearch" class="text-xs font-bold text-emerald-950">២. រើសទំនិញតាមហាងកុម្ម៉ង់</label>
+                    <span id="dsiProdCountBadge" class="text-[10px] font-bold text-emerald-700">0 មុខ</span>
+                </div>
+                <input type="text" id="dsiProdSearch" oninput="renderDirectShopProductPicker()" placeholder="🔍 ស្វែងរកឈ្មោះទំនិញ..." class="w-full px-3 py-1.5 rounded-xl border border-emerald-200 bg-white text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                <div id="dsiProductPickerList" class="grid grid-cols-1 gap-1.5 max-h-36 overflow-y-auto pr-0.5"></div>
+            </div>
+
+            <!-- Selected Order Lines -->
+            <div class="mb-2.5">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-bold text-gray-800">៣. បញ្ជីទំនិញក្នុងវិក្កយបត្រ</span>
+                    <span id="dsiOrderItemsCount" class="text-[10px] font-bold bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full">0 មុខ</span>
+                </div>
+                <div id="dsiOrderLinesList" class="space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
+            </div>
+
+            <!-- Payment Method + Discount + Total -->
+            <div class="mb-2.5">
+                <p class="text-[11px] font-semibold text-gray-600 mb-1">វិធីទូទាត់៖</p>
+                <div class="grid grid-cols-5 gap-1">
+                    <button type="button" onclick="selectDsiPayment('សាច់ប្រាក់')" id="dsi-pay-cash" class="dsi-pay-btn border-2 border-emerald-600 bg-emerald-50 text-emerald-800 rounded-xl py-1.5 px-1 flex flex-col items-center gap-0.5 text-[10px] font-bold transition">
+                        <span>💵</span><span>សាច់ប្រាក់</span>
+                    </button>
+                    <button type="button" onclick="selectDsiPayment('ABA')" id="dsi-pay-aba" class="dsi-pay-btn border-2 border-gray-200 bg-white text-gray-600 rounded-xl py-1.5 px-1 flex flex-col items-center gap-0.5 text-[10px] font-bold transition">
+                        <span>🔵</span><span>ABA</span>
+                    </button>
+                    <button type="button" onclick="selectDsiPayment('ទាន់ចិត្ត')" id="dsi-pay-toanchet" class="dsi-pay-btn border-2 border-gray-200 bg-white text-gray-600 rounded-xl py-1.5 px-1 flex flex-col items-center gap-0.5 text-[10px] font-bold transition">
+                        <span>🟡</span><span>ទាន់ចិត្ត</span>
+                    </button>
+                    <button type="button" onclick="selectDsiPayment('LOLC')" id="dsi-pay-lolc" class="dsi-pay-btn border-2 border-gray-200 bg-white text-gray-600 rounded-xl py-1.5 px-1 flex flex-col items-center gap-0.5 text-[10px] font-bold transition">
+                        <span>🟠</span><span>LOLC</span>
+                    </button>
+                    <button type="button" onclick="selectDsiPayment('ជំពាក់')" id="dsi-pay-credit" class="dsi-pay-btn border-2 border-gray-200 bg-white text-gray-600 rounded-xl py-1.5 px-1 flex flex-col items-center gap-0.5 text-[10px] font-bold transition">
+                        <span>⏳</span><span>ជំពាក់</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 p-2.5 rounded-xl mb-3 space-y-1 text-xs border border-gray-200">
+                <div class="flex items-center justify-between text-gray-600">
+                    <span>សរុបមុនបញ្ចុះ (Sub Total)</span>
+                    <span id="dsiSubTotalText" class="font-bold text-gray-900">0 ៛</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-gray-600">
+                    <span>បញ្ចុះតម្លៃ (Discount %)</span>
+                    <div class="flex items-center gap-1">
+                        <input type="number" id="dsiDiscountPct" min="0" max="100" step="0.5" value="0" oninput="renderDirectShopOrderLines()" class="w-16 px-2 py-0.5 rounded-lg border border-amber-300 bg-white text-right font-bold text-amber-700 focus:ring-2 focus:ring-amber-400 outline-none">
+                        <span class="font-bold text-amber-700">%</span>
+                        <span id="dsiDiscountAmtText" class="font-bold text-red-600 ml-1">(-0 ៛)</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between pt-1.5 border-t border-gray-200">
+                    <span class="text-sm font-bold text-gray-800">ទឹកប្រាក់សរុប (Grand Total)</span>
+                    <span id="dsiGrandTotalText" class="text-xl font-bold text-blue-800">0 ៛</span>
+                </div>
+            </div>
+
+            <button type="button" onclick="confirmDirectShopInvoice()" id="btnConfirmDirectShopInvoice" class="w-full bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white font-bold py-3.5 rounded-xl shadow-lg text-sm sm:text-base transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-file-invoice"></i> រក្សាទុក &amp; បើកវិក្កយបត្រ (Invoice)
+            </button>
+        </div>
+    </div>
+
+
+                        <!-- Checkout Modal -->
     <div id="checkoutModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center pb-14 sm:pb-0">
-        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] flex flex-col">
+        <div class="bg-white w-full max-w-md sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 max-h-[92vh] overflow-y-auto flex flex-col">
             <div class="flex items-center justify-between mb-2.5 pb-2 border-b gap-2">
                 <h3 class="font-bold text-base text-gray-800 shrink-0">បញ្ជាក់ការលក់ និងទូទាត់</h3>
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -865,55 +1168,64 @@
                 </div>
             </div>
 
-            <div class="mb-2.5 bg-emerald-50/70 border border-emerald-200 rounded-2xl p-2.5">
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-xs font-bold text-emerald-900"><i class="fa-solid fa-layer-group mr-1"></i> បន្ថែមមុខទំនិញផ្សេងទៀតឱ្យហាងនេះ</span>
-                    <span id="checkoutQuickProdCount" class="text-[10px] font-bold text-emerald-700"></span>
+            <div class="mb-2 bg-emerald-50/60 border border-emerald-200 rounded-2xl p-2">
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" onclick="toggleQuickAddPanel()" class="flex items-center gap-1.5 text-left text-xs font-bold text-emerald-900">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>បន្ថែមមុខទំនិញផ្សេងទៀត</span>
+                        <span id="checkoutQuickProdCount" class="text-[10px] font-bold text-emerald-700"></span>
+                    </button>
+                    <button type="button" onclick="toggleQuickAddPanel()" id="btnToggleQuickAdd" class="text-[10px] font-bold bg-white text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-lg shrink-0">
+                        ពង្រីក / បង្រួម
+                    </button>
                 </div>
-                <input type="text" id="checkoutProdSearch" oninput="renderCheckoutQuickProducts()" placeholder="🔍 ស្វែងរកឈ្មោះទំនិញដើម្បីបន្ថែមរហ័ស..." class="w-full px-3 py-1.5 rounded-xl border border-emerald-200 bg-white text-xs mb-1.5 focus:ring-2 focus:ring-emerald-500 outline-none">
-                <div id="checkoutQuickProductsList" class="grid grid-cols-1 gap-1.5 max-h-36 overflow-y-auto pr-0.5"></div>
+                <div id="checkoutQuickAddBody" class="hidden mt-1.5 pt-1.5 border-t border-emerald-200/70">
+                    <input type="text" id="checkoutProdSearch" oninput="renderCheckoutQuickProducts()" placeholder="🔍 ស្វែងរកឈ្មោះទំនិញដើម្បីបន្ថែមរហ័ស..." class="w-full px-3 py-1.5 rounded-xl border border-emerald-200 bg-white text-xs mb-1.5 focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <div id="checkoutQuickProductsList" class="grid grid-cols-1 gap-1.5 max-h-32 overflow-y-auto pr-1"></div>
+                </div>
             </div>
 
-            <div id="checkoutItemsList" class="overflow-y-auto flex-1 space-y-2 mb-4 max-h-52"></div>
+            <div id="checkoutItemsList" class="overflow-y-auto space-y-2.5 mb-3 max-h-[58vh] sm:max-h-[460px] pr-1"></div>
 
             <!-- Shop Selector (shown ONLY for 'ដឹកឱ្យហាង') -->
-            <div id="checkoutShopGroup" class="hidden mb-3 bg-blue-50/50 border border-blue-200 rounded-2xl p-2.5">
-                <div class="flex items-center justify-between mb-1.5">
-                    <label class="block text-xs font-bold text-blue-900">ជ្រើសរើសឈ្មោះហាង / សាខា *</label>
-                    <span id="checkoutShopCountBadge" class="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">0 ហាង</span>
+            <div id="checkoutShopGroup" class="hidden mb-2.5 bg-blue-50/50 border border-blue-200 rounded-2xl p-2 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                    <label for="checkoutShopSelect" class="text-[11px] font-bold text-blue-900 truncate">ហាង / សាខា * <span id="checkoutShopPriceRuleHint" class="text-[10px] font-normal text-emerald-700"></span></label>
+                    <span id="checkoutShopCountBadge" class="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full shrink-0">0 ហាង</span>
                 </div>
-                <input type="text" id="checkoutShopSearch" oninput="filterCheckoutShops(this.value)" placeholder="🔍 ស្វែងរកឈ្មោះហាង ឬសាខា..." class="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs mb-1.5 focus:ring-2 focus:ring-blue-500 outline-none">
-                <select id="checkoutShopSelect" onchange="onCheckoutShopChanged()" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-blue-500 outline-none"></select>
+                <div class="grid grid-cols-12 gap-1.5">
+                    <input type="text" id="checkoutShopSearch" oninput="filterCheckoutShops(this.value)" placeholder="🔍 ស្វែងរក..." class="col-span-5 px-2 py-1.5 rounded-xl border border-blue-200 bg-white text-[11px] focus:ring-2 focus:ring-blue-500 outline-none">
+                    <select id="checkoutShopSelect" onchange="onCheckoutShopChanged()" class="col-span-7 px-2 py-1.5 rounded-xl border border-gray-300 text-[11px] font-semibold bg-white focus:ring-2 focus:ring-blue-500 outline-none"></select>
+                </div>
             </div>
 
             <!-- Payment Method Selection -->
-            <div class="mb-4">
-                <p class="text-xs font-semibold text-gray-600 mb-2">ជ្រើសរើសវិធីទូទាត់៖</p>
-                <div id="paymentGrid" class="grid grid-cols-3 gap-2">
-                    <button onclick="selectPayment('សាច់ប្រាក់')" id="pay-cash" class="pay-btn border-2 border-emerald-600 bg-emerald-50 text-emerald-800 rounded-xl py-2.5 px-1 flex flex-col items-center gap-1 text-[11px] font-bold transition">
-                        <span class="text-base">💵</span>
+            <div class="mb-2.5">
+                <div id="paymentGrid" class="grid grid-cols-5 gap-1">
+                    <button onclick="selectPayment('សាច់ប្រាក់')" id="pay-cash" class="pay-btn border-2 border-emerald-600 bg-emerald-50 text-emerald-800 rounded-xl py-1.5 px-1 flex flex-col items-center gap-0.5 text-[10px] font-bold transition">
+                        <span>💵</span>
                         <span>សាច់ប្រាក់</span>
                     </button>
-                    <button onclick="selectPayment('ABA')" id="pay-aba" class="pay-btn border-2 border-gray-200 bg-white text-gray-600 rounded-xl py-2.5 px-1 flex flex-col items-center gap-1 text-[11px] font-bold transition">
-                        <span class="text-base">🔵</span>
+                    <button onclick="selectPayment('ABA')" id="pay-aba" class="pay-btn border-2 border-gray-200 bg-white text-gray-600 rounded-xl py-1.5 px-1 flex flex-col items-center gap-0.5 text-[10px] font-bold transition">
+                        <span>🔵</span>
                         <span>ABA</span>
                     </button>
-                    <button onclick="selectPayment('ទាន់ចិត្ត')" id="pay-toanchet" class="pay-btn border-2 border-gray-200 bg-white text-gray-600 rounded-xl py-2.5 px-1 flex flex-col items-center gap-1 text-[11px] font-bold transition">
-                        <span class="text-base">🟡</span>
+                    <button onclick="selectPayment('ទាន់ចិត្ត')" id="pay-toanchet" class="pay-btn border-2 border-gray-200 bg-white text-gray-600 rounded-xl py-1.5 px-1 flex flex-col items-center gap-0.5 text-[10px] font-bold transition">
+                        <span>🟡</span>
                         <span>ទាន់ចិត្ត</span>
                     </button>
-                    <button onclick="selectPayment('LOLC')" id="pay-lolc" class="pay-btn border-2 border-gray-200 bg-white text-gray-600 rounded-xl py-2.5 px-1 flex flex-col items-center gap-1 text-[11px] font-bold transition">
-                        <span class="text-base">🟠</span>
+                    <button onclick="selectPayment('LOLC')" id="pay-lolc" class="pay-btn border-2 border-gray-200 bg-white text-gray-600 rounded-xl py-1.5 px-1 flex flex-col items-center gap-0.5 text-[10px] font-bold transition">
+                        <span>🟠</span>
                         <span>LOLC</span>
                     </button>
-                    <button onclick="selectPayment('ជំពាក់')" id="pay-credit" class="hidden pay-btn border-2 border-gray-200 bg-white text-gray-600 rounded-xl py-2.5 px-1 flex flex-col items-center gap-1 text-[10px] font-bold transition">
-                        <span class="text-base">⏳</span>
-                        <span>ជំពាក់/ផ្ញើលក់</span>
+                    <button onclick="selectPayment('ជំពាក់')" id="pay-credit" class="hidden pay-btn border-2 border-gray-200 bg-white text-gray-600 rounded-xl py-1.5 px-1 flex flex-col items-center gap-0.5 text-[9px] font-bold transition">
+                        <span>⏳</span>
+                        <span>ជំពាក់</span>
                     </button>
                 </div>
             </div>
 
-            <div class="bg-gray-50 p-3 rounded-xl mb-4 space-y-1.5 text-xs">
+            <div class="bg-gray-50 p-2.5 rounded-xl mb-2.5 space-y-1 text-xs">
                 <div class="flex items-center justify-between text-gray-600">
                     <span>សរុបមុនបញ្ចុះ (Sub Total)</span>
                     <span id="modalSubTotalAmount" class="font-bold text-gray-800">0 ៛</span>
@@ -1166,7 +1478,83 @@
         </div>
     </div>
 
-    <!-- Stock Log Modal (Production / Transfer / Damaged) - Multi-item Batch -->
+    <!-- Stock & Date Range Viewer Modal (មើលស្តុកតាមចន្លោះថ្ងៃ) -->
+    <div id="stockViewModal" class="hidden fixed inset-0 bg-black/55 z-50 flex items-end sm:items-center justify-center pb-14 sm:pb-0 sm:p-3">
+        <div class="bg-white w-full max-w-md sm:max-w-2xl rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 max-h-[92vh] flex flex-col">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b shrink-0 gap-2">
+                <div>
+                    <h3 class="font-bold text-sm sm:text-base text-gray-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-boxes-stacked text-indigo-600"></i> មើលស្តុកផលិតផល &amp; ចលនាតាមចន្លោះថ្ងៃ
+                    </h3>
+                    <p class="text-[10px] text-gray-500">បង្ហាញស្តុកបច្ចុប្បន្ន និងចលនា ផលិត / ផ្ទេរ / លក់ / ខូច ពីថ្ងៃនេះ ដល់ថ្ងៃនោះ</p>
+                </div>
+                <button type="button" onclick="closeStockViewModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Date Range Controls -->
+            <div class="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-2.5 mb-3 space-y-2 shrink-0">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="svmFromDate" class="block text-[10px] font-bold text-indigo-950 mb-0.5">ពីថ្ងៃ (From Date)</label>
+                        <input type="date" id="svmFromDate" onchange="renderStockViewModal()" class="w-full px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-white text-xs font-semibold">
+                    </div>
+                    <div>
+                        <label for="svmToDate" class="block text-[10px] font-bold text-indigo-950 mb-0.5">ដល់ថ្ងៃ (To Date)</label>
+                        <input type="date" id="svmToDate" onchange="renderStockViewModal()" class="w-full px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-white text-xs font-semibold">
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="setStockViewPreset('today')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition">ថ្ងៃនេះ</button>
+                        <button type="button" onclick="setStockViewPreset('7d')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition">៧ ថ្ងៃ</button>
+                        <button type="button" onclick="setStockViewPreset('month')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition">ខែនេះ</button>
+                    </div>
+                    <input type="text" id="svmSearch" oninput="renderStockViewModal()" placeholder="🔍 ស្វែងរកឈ្មោះផលិតផល..." class="flex-1 min-w-[140px] px-2.5 py-1 rounded-lg border border-indigo-200 bg-white text-xs">
+                </div>
+            </div>
+
+            <!-- Summary Totals Strip (Clickable to inspect & filter) -->
+            <div class="grid grid-cols-4 gap-1.5 text-center mb-2 shrink-0 text-[10px]">
+                <button type="button" onclick="selectStockSummaryCard('all')" id="svmCard-all" class="svm-sum-card bg-gray-100 border-2 border-gray-400 rounded-xl p-1.5 transition cursor-pointer hover:shadow-sm">
+                    <span class="block text-gray-700 font-bold">ស្តុកបច្ចុប្បន្ន</span>
+                    <strong id="svmTotalCurrentStock" class="text-xs font-bold text-gray-900">0</strong>
+                </button>
+                <button type="button" onclick="selectStockSummaryCard('prod')" id="svmCard-prod" class="svm-sum-card bg-emerald-50 border border-emerald-200 rounded-xl p-1.5 transition cursor-pointer hover:shadow-sm">
+                    <span class="block text-emerald-800 font-bold">ផលិតចូល</span>
+                    <strong id="svmTotalProd" class="text-xs font-bold text-emerald-700">+0</strong>
+                </button>
+                <button type="button" onclick="selectStockSummaryCard('sold')" id="svmCard-sold" class="svm-sum-card bg-blue-50 border border-blue-200 rounded-xl p-1.5 transition cursor-pointer hover:shadow-sm">
+                    <span class="block text-blue-800 font-bold">លក់/ដូរ/ប្រូម៉ូ</span>
+                    <strong id="svmTotalSold" class="text-xs font-bold text-blue-700">-0</strong>
+                </button>
+                <button type="button" onclick="selectStockSummaryCard('damaged')" id="svmCard-damaged" class="svm-sum-card bg-red-50 border border-red-200 rounded-xl p-1.5 transition cursor-pointer hover:shadow-sm">
+                    <span class="block text-red-700 font-bold">ខូច/ប្តូរ</span>
+                    <strong id="svmTotalDamaged" class="text-xs font-bold text-red-600">-0</strong>
+                </button>
+            </div>
+
+            <!-- Drilldown Result Panel when a summary card is clicked -->
+            <div id="svmDrilldownBox" class="hidden mb-2.5 p-2.5 rounded-2xl bg-indigo-50/50 border border-indigo-200 shrink-0 text-xs space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="svmDrilldownTitle" class="font-bold text-indigo-950 text-[11px]">លទ្ធផលលម្អិត</span>
+                    <button type="button" onclick="selectStockSummaryCard('all')" class="text-[10px] font-bold text-indigo-700 hover:underline">បង្ហាញទាំងអស់</button>
+                </div>
+                <div id="svmDrilldownList" class="space-y-1 max-h-36 overflow-y-auto"></div>
+            </div>
+
+            <!-- Per-Product Stock List -->
+            <div id="svmProductList" class="space-y-2 overflow-y-auto flex-1 pr-0.5 text-xs"></div>
+
+            <button type="button" onclick="closeStockViewModal()" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-2.5 rounded-xl text-xs mt-3 shrink-0 transition">
+                បិទផ្ទាំង
+            </button>
+        </div>
+    </div>
+
+
+        <!-- Stock Log Modal (Production / Transfer / Damaged) - Multi-item Batch -->
     <div id="stockLogModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center pb-14 sm:pb-0 sm:p-4">
         <div class="bg-white w-full max-w-md sm:max-w-2xl md:max-w-3xl rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] sm:max-h-[94vh] flex flex-col">
             <div class="flex items-center justify-between mb-3 pb-2 border-b shrink-0">
@@ -1244,7 +1632,91 @@
         </div>
     </div>
 
-    <!-- Printable Invoice Modal (SAMBATH KH FOODS) -->
+    <!-- Printable Summary Invoice Modal (SAMBATH KH FOODS - Per Shop / Combined or Per Branch) -->
+    <div id="summaryInvoiceModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div id="summaryInvoiceCard" class="bg-white w-full max-w-3xl rounded-2xl p-4 sm:p-6 shadow-2xl max-h-[94vh] overflow-y-auto text-gray-900">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-gray-200 no-print">
+                <span class="text-xs font-bold text-gray-800">
+                    <i class="fa-solid fa-file-invoice mr-1 text-blue-700"></i> Summary Invoice (តាមហាង / ក្រុមហ៊ុន)
+                </span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="setSummaryGroupingMode('all')" id="sumModeAllBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-700 text-white transition">
+                        គ្រប់សាខាជាមួយគ្នា
+                    </button>
+                    <button type="button" onclick="setSummaryGroupingMode('branch')" id="sumModeBranchBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition">
+                        តាមសាខាផ្សេងៗ
+                    </button>
+                    <label for="sumInvDateInput" class="text-[10px] font-semibold text-gray-600 ml-1">Summary Inv. Date:</label>
+                    <input type="text" id="sumInvDateInput" oninput="renderSummaryInvoiceModal()" class="w-28 px-2 py-1 rounded-lg border border-gray-300 text-[11px] font-semibold">
+                    <button type="button" onclick="window.print()" class="bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-1">
+                        <i class="fa-solid fa-print"></i> Print / PDF
+                    </button>
+                    <button type="button" onclick="closeSummaryInvoiceModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Company Header (Matches Summary for General Market Nov-2026.xlsx) -->
+            <div class="flex items-start gap-3 pb-2 mb-2">
+                <div id="sumInvLogoBox" class="w-16 h-16 flex items-center justify-center overflow-hidden shrink-0">
+                    <i class="fa-solid fa-bottle-droplet text-2xl text-blue-700"></i>
+                </div>
+                <div class="flex-1">
+                    <h2 class="font-bold text-base sm:text-lg text-gray-900 leading-tight">សម្បត្តិ ខេ អេច ហ្វ៊ូដ</h2>
+                    <p class="text-[11px] font-bold text-gray-700 mt-0.5">គុណភាព សុវត្ថិភាព អនាម័យ</p>
+                    <p class="text-[10px] text-gray-700">#63, St. 19, Songkat Choamchao I, Khan Posenchey, Phnom Penh, Cambodia.</p>
+                    <p class="text-[10px] text-gray-700">Email: sambathrua@gmail.com &nbsp;&nbsp; Phone: +855 (81) 88 09 85</p>
+                </div>
+            </div>
+
+            <div class="text-center my-2">
+                <h3 class="font-bold text-base sm:text-lg text-gray-900 underline underline-offset-4">Summary Invoice</h3>
+            </div>
+
+            <!-- Customer & Summary Meta -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-3 text-xs text-gray-900">
+                <div class="sm:col-span-7 space-y-1">
+                    <div><strong>Customer’s Name:</strong> <span id="sumInvCustomerName" class="font-bold text-blue-800 ml-1">—</span></div>
+                    <div><strong>Address:</strong> <span id="sumInvCustomerAddr" class="ml-1">Phnom Penh, Cambodia</span></div>
+                    <div><strong>Tel:</strong> <span id="sumInvCustomerTel" class="ml-1">—</span></div>
+                </div>
+                <div class="sm:col-span-5 sm:text-right space-y-1">
+                    <div><strong>Summary Inv. Date:</strong> <span id="sumInvDateDisplay" class="font-semibold ml-1">—</span></div>
+                    <div><strong>Collector’s Phone:</strong> <span class="font-semibold ml-1">081 880 985</span></div>
+                </div>
+            </div>
+
+            <!-- Dynamic Summary Body (Combined or Per Branch) -->
+            <div id="sumInvSectionsContainer" class="space-y-4 mb-3"></div>
+
+            <!-- Payment & Signature Footer (Matches Excel Template) -->
+            <div class="text-[11px] text-gray-900 space-y-1 pt-1">
+                <p>Please kindly help to check with your invoices.</p>
+                <p>Thank for your support and payment.</p>
+                <p class="font-semibold pt-0.5">You can also do the payment via my bank accounts as shown below:</p>
+                <p class="pl-4">ABA Dollar (Name: Sam Sambath; Acc: 000339002)</p>
+                <p class="pl-4">ABA Khmer (Name: Sam Sambath; Acc: 081880985)</p>
+                <p class="pl-4">ToanChet (Name: Sam Sambath; Phone: 081880985)</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mt-5 pt-2 text-[11px] text-gray-900">
+                <div>
+                    <p class="font-bold">Prepared and Approved By:</p>
+                    <p class="text-gray-400 mt-5">........................................</p>
+                    <p class="font-bold mt-0.5">Sambath Sam</p>
+                </div>
+                <div class="text-right">
+                    <p class="font-bold">Customer Received By:</p>
+                    <p class="text-gray-400 mt-5">.........................................</p>
+                    <p class="mt-0.5">Date of Receipt: ...........................</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+        <!-- Printable Invoice Modal (SAMBATH KH FOODS) -->
     <div id="invoiceModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
         <div id="invoicePrintableCard" class="bg-white w-full max-w-3xl rounded-2xl p-4 sm:p-6 shadow-2xl max-h-[94vh] overflow-y-auto text-gray-900">
             <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-gray-200 no-print">
@@ -1305,8 +1777,8 @@
                             <th class="border border-gray-400 px-1.5 py-1 text-center font-bold">ល.រ<br>N.o</th>
                             <th class="border border-gray-400 px-1.5 py-1 text-center font-bold">កូដផលិតផល<br>Product's Code</th>
                             <th class="border border-gray-400 px-1.5 py-1 text-left font-bold">ឈ្មោះផលិតផល<br>Product's Name</th>
-                            <th class="border border-gray-400 px-1.5 py-1 text-center font-bold">ចំនួនថែម<br>Order Quan.</th>
-                            <th class="border border-gray-400 px-1.5 py-1 text-center font-bold">ចំនួនដូរ<br>Spoiled Quan.</th>
+                            <th class="border border-gray-400 px-1.5 py-1 text-center font-bold">ចំនួនគិតលុយ<br>Order Quan.</th>
+                            <th class="border border-gray-400 px-1.5 py-1 text-center font-bold">ដូរ / ប្រូម៉ូសិន<br>Free Exch / Promo</th>
                             <th class="border border-gray-400 px-1.5 py-1 text-right font-bold">តម្លៃរាយ<br>Unit Price</th>
                             <th class="border border-gray-400 px-1.5 py-1 text-right font-bold">តម្លៃសរុប<br>Amount</th>
                         </tr>
@@ -1493,7 +1965,8 @@
         let sales = [];
         let cart = {}; // { productId: qty }
         let cartPrices = {}; // { productId: customUnitPrice }
-        let cartSpoiled = {}; // { productId: spoiled/return qty }
+        let cartSpoiled = {}; // { productId: spoiled/return qty (free 0 KHR) }
+        let cartPromo = {}; // { productId: promo/bonus qty (free 0 KHR) }
         let cartPriceReasons = {}; // { productId: reasonText }
         let selectedCategory = 'ទាំងអស់';
         let selectedPayment = 'សាច់ប្រាក់';
@@ -1949,6 +2422,7 @@
             cartPrices = {};
             cartPriceReasons = {};
             cartSpoiled = {};
+            cartPromo = {};
             const discEl = document.getElementById('checkoutDiscountPct');
             if (discEl) discEl.value = '0';
             ['checkoutModal', 'productModal', 'shopProfileModal', 'pinModal', 'editSaleModal', 'voidSaleModal', 'stockLogModal', 'invoiceModal'].forEach(mid => {
@@ -2232,7 +2706,847 @@
             });
         }
 
-        // Category Filter
+
+        function renderShopSalesReport(periodPrefix = '', periodLabel = '') {
+            const sel = document.getElementById('dashShopReportSelect');
+            const searchInp = document.getElementById('dashShopReportSearch');
+            const pLblEl = document.getElementById('dashShopReportPeriodLbl');
+            const cntBadge = document.getElementById('dashShopReportCount');
+            const sumKHRld = document.getElementById('dashShopSumKHR');
+            const sumUSDld = document.getElementById('dashShopSumUSD');
+            const sumQtyEl = document.getElementById('dashShopSumQty');
+            const sumFreeEl = document.getElementById('dashShopSumFree');
+            const brkEl = document.getElementById('dashShopBreakdownList');
+            const invListEl = document.getElementById('dashShopInvoicesList');
+            if (!sel || !brkEl || !invListEl) return;
+
+            const activePrefix = periodPrefix || getPeriodKeys(dashPeriod).curPrefix;
+            const activeLabel = periodLabel || getPeriodKeys(dashPeriod).label;
+            if (pLblEl) pLblEl.textContent = activeLabel;
+
+            const shopNamesSet = new Set(shopList || []);
+            sales.forEach(s => {
+                if (s && s.shopName) shopNamesSet.add(String(s.shopName).trim());
+            });
+            const allShopOptions = Array.from(shopNamesSet).filter(Boolean).sort((a, b) => a.localeCompare(b));
+            const prevShopVal = sel.value || 'ទាំងអស់';
+            sel.innerHTML = `<option value="ទាំងអស់">ទាំងអស់ (All Shops / Companies)</option>` +
+                allShopOptions.map(sh => `<option value="${sh.replace(/"/g, '&quot;')}">${sh}</option>`).join('');
+            if ([...sel.options].some(o => o.value === prevShopVal)) {
+                sel.value = prevShopVal;
+            }
+
+            const chosenShop = sel.value || 'ទាំងអស់';
+            const q = (searchInp?.value || '').trim().toLowerCase();
+
+            const matchingSales = sales.filter(s => {
+                if (!s || s.status === 'voided') return false;
+                if (activePrefix && !(s.dateStr || '').startsWith(activePrefix)) return false;
+                const sShop = String(s.shopName || '').trim();
+                const hasShopOrSearch = Boolean(sShop) || Boolean(q);
+                if (!hasShopOrSearch) return false;
+                if (chosenShop !== 'ទាំងអស់' && sShop !== chosenShop) return false;
+                if (q) {
+                    const hay = `${sShop} ${s.txId || ''} ${s.invoiceNo || ''} ${s.sellerName || ''} ${s.location || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            let totKHR = 0;
+            let totUSD = 0;
+            let totQty = 0;
+            let totFree = 0;
+            const byShop = {};
+
+            matchingSales.forEach(s => {
+                const shKey = String(s.shopName || '').trim() || (s.location || 'ផ្សេងៗ');
+                const cur = s.currency || 'KHR';
+                const amt = Number(s.totalAmount || 0);
+                const qty = Number(s.totalQty || 0);
+                const freeQ = (s.items || []).reduce((acc, it) => acc + (Number(it.spoiledQty || 0) || 0) + (Number(it.promoQty || 0) || 0), 0);
+
+                if (cur === 'USD') totUSD += amt;
+                else totKHR += amt;
+
+                totQty += qty;
+                totFree += freeQ;
+
+                if (!byShop[shKey]) byShop[shKey] = { khr: 0, usd: 0, qty: 0, free: 0, count: 0 };
+                if (cur === 'USD') byShop[shKey].usd += amt;
+                else byShop[shKey].khr += amt;
+                byShop[shKey].qty += qty;
+                byShop[shKey].free += freeQ;
+                byShop[shKey].count += 1;
+            });
+
+            if (cntBadge) cntBadge.textContent = `${matchingSales.length} វិក្កយបត្រ`;
+            if (sumKHRld) sumKHRld.textContent = formatKHR(totKHR);
+            if (sumUSDld) sumUSDld.textContent = formatMoneyByCurrency(totUSD, 'USD');
+            if (sumQtyEl) sumQtyEl.textContent = `${totQty}`;
+            if (sumFreeEl) sumFreeEl.textContent = `${totFree}`;
+
+            const brkEntries = Object.entries(byShop).sort((a, b) => (b[1].khr + b[1].usd * 4000) - (a[1].khr + a[1].usd * 4000));
+            brkEl.innerHTML = brkEntries.length
+                ? brkEntries.map(([shName, info]) => {
+                    const moneyParts = [];
+                    if (info.khr > 0 || info.usd === 0) moneyParts.push(formatKHR(info.khr));
+                    if (info.usd > 0) moneyParts.push(formatMoneyByCurrency(info.usd, 'USD'));
+                    const safeSh = shName.replace(/'/g, "\'");
+                    return `
+                        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-gray-50 border border-gray-200">
+                            <div class="min-w-0 flex-1">
+                                <p class="font-bold text-gray-800 truncate">${shName}</p>
+                                <p class="text-[10px] text-gray-500">${info.count} វិក្កយ. • គិតលុយ: <strong>${info.qty}</strong>${info.free > 0 ? ` • ដូរ/ប្រូម៉ូសិន: <strong class="text-amber-700">${info.free}</strong>` : ''}</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="font-bold text-blue-800">${moneyParts.join(' • ')}</span>
+                                <button type="button" onclick="openSummaryInvoiceModal('${safeSh}', '${activePrefix}')" class="bg-blue-700 hover:bg-blue-800 text-white text-[10px] font-bold px-2 py-1 rounded-lg flex items-center gap-1">
+                                    <i class="fa-solid fa-file-invoice"></i> Summary
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('')
+                : `<p class="text-gray-400 text-center py-2">មិនទាន់មានទិន្នន័យលក់តាមហាង/ក្រុមហ៊ុនក្នុង${activeLabel}ទេ</p>`;
+
+            invListEl.innerHTML = matchingSales.length
+                ? matchingSales.map(s => {
+                    const cur = s.currency || 'KHR';
+                    const isUnpaid = s.paymentMethod === 'ជំពាក់' || s.paymentStatus === 'unpaid';
+                    const statusTag = isUnpaid
+                        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">⏳ ជំពាក់</span>`
+                        : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">${s.paymentMethod || 'រួច'}</span>`;
+                    return `
+                        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-blue-50/30 border border-blue-100">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <strong class="text-gray-900">${s.txId || s.id}</strong>
+                                    <span class="text-[10px] text-gray-500">${s.dateStr || ''}</span>
+                                    ${statusTag}
+                                </div>
+                                <p class="text-[11px] font-semibold text-blue-900 truncate mt-0.5">${s.shopName || s.location || '—'}</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="font-bold text-emerald-700">${formatMoneyByCurrency(s.totalAmount || 0, cur)}</span>
+                                <button type="button" onclick="openInvoiceModal('${s.id}')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg flex items-center gap-1">
+                                    <i class="fa-solid fa-print"></i> Invoice
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('')
+                : `<p class="text-gray-400 text-center py-2">គ្មានវិក្កយបត្រដែលត្រូវនឹងលក្ខខណ្ឌនេះទេ</p>`;
+        }
+
+        let summaryGroupingMode = 'all'; // 'all' (combined branches) | 'branch' (separate per branch)
+        let activeSummaryShop = '';
+        let activeSummaryPrefix = '';
+
+        window.setSummaryGroupingMode = (mode) => {
+            summaryGroupingMode = (mode === 'branch') ? 'branch' : 'all';
+            const allBtn = document.getElementById('sumModeAllBtn');
+            const brBtn = document.getElementById('sumModeBranchBtn');
+            if (allBtn) {
+                allBtn.className = summaryGroupingMode === 'all'
+                    ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-700 text-white transition'
+                    : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition';
+            }
+            if (brBtn) {
+                brBtn.className = summaryGroupingMode === 'branch'
+                    ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-700 text-white transition'
+                    : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition';
+            }
+            renderSummaryInvoiceModal();
+        };
+
+        window.openSummaryInvoiceModal = (shopName, periodPrefix = '') => {
+            activeSummaryShop = shopName || '';
+            activeSummaryPrefix = periodPrefix || getPeriodKeys(dashPeriod).curPrefix;
+            const dateInp = document.getElementById('sumInvDateInput');
+            if (dateInp && !dateInp.value) {
+                const n = new Date();
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                dateInp.value = `${String(n.getDate()).padStart(2, '0')}-${months[n.getMonth()]}-${n.getFullYear()}`;
+            }
+            setSummaryGroupingMode(summaryGroupingMode);
+            document.getElementById('summaryInvoiceModal').classList.remove('hidden');
+        };
+
+        window.closeSummaryInvoiceModal = () => {
+            document.getElementById('summaryInvoiceModal').classList.add('hidden');
+        };
+
+        function extractCompanyAndBranch(rawShopStr, fallbackLoc = '') {
+            const raw = String(rawShopStr || '').trim();
+            if (!raw) return { company: fallbackLoc || 'ផ្សេងៗ', branch: fallbackLoc || '—' };
+            const m = raw.match(/^(.+?)\s*\((.+?)\)\s*$/);
+            if (m) return { company: m[1].trim(), branch: m[2].trim() };
+            return { company: raw, branch: fallbackLoc || raw };
+        }
+
+        function buildSummaryTableHtml(rows, currency, branchSubtitle = '') {
+            const amtColLabel = currency === 'USD' ? 'Amount(US Dollar)' : 'Amount(Riel)';
+            let subTotal = 0;
+            let maxDiscPct = 0;
+            rows.forEach(r => {
+                subTotal += Number(r.amount || 0);
+                const dp = Number(r.discountPct || 0);
+                if (dp > maxDiscPct) maxDiscPct = dp;
+            });
+            const discAmt = Number((subTotal * (maxDiscPct / 100)).toFixed(2));
+            const grandTotal = Number((subTotal - discAmt).toFixed(2));
+
+            const bodyHtml = rows.map((r, i) => {
+                const invShort = String(r.txId || '').replace(/^SKHF[-_]?0*/i, '') || (r.txId || '—');
+                const isRet = Number(r.amount || 0) < 0;
+                return `
+                    <tr class="${isRet ? 'bg-red-50/50 text-red-700' : ''}">
+                        <td class="border border-gray-400 px-2 py-1 text-center">${i + 1}</td>
+                        <td class="border border-gray-400 px-2 py-1 text-center">${r.dateStr || '—'}</td>
+                        <td class="border border-gray-400 px-2 py-1 text-center">${invShort}</td>
+                        <td class="border border-gray-400 px-2 py-1">${r.branch || '—'}</td>
+                        <td class="border border-gray-400 px-2 py-1 text-right font-semibold">${formatMoneyByCurrency(r.amount || 0, currency)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            return `
+                <div class="space-y-1">
+                    ${branchSubtitle ? `<p class="text-xs font-bold text-blue-900">Branch / សាខា៖ ${branchSubtitle}</p>` : ''}
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-[11px] border-collapse border border-gray-400">
+                            <thead>
+                                <tr class="bg-blue-50 text-gray-900">
+                                    <th class="border border-gray-400 px-2 py-1 text-center font-bold w-10">No</th>
+                                    <th class="border border-gray-400 px-2 py-1 text-center font-bold">Date</th>
+                                    <th class="border border-gray-400 px-2 py-1 text-center font-bold">Invoice No.</th>
+                                    <th class="border border-gray-400 px-2 py-1 text-left font-bold">Branch</th>
+                                    <th class="border border-gray-400 px-2 py-1 text-right font-bold">${amtColLabel}</th>
+                                </tr>
+                            </thead>
+                            <tbody>${bodyHtml}</tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="4" class="border border-gray-400 px-2 py-1 text-right font-bold">ចំនួនទឹកប្រាក់ (Sub Total Amount):</td>
+                                    <td class="border border-gray-400 px-2 py-1 text-right font-bold">${formatMoneyByCurrency(subTotal, currency)}</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="4" class="border border-gray-400 px-2 py-1 text-right font-bold">បញ្ចុះតម្លៃ (Discount %)</td>
+                                    <td class="border border-gray-400 px-2 py-1 text-right font-semibold">${maxDiscPct}%</td>
+                                </tr>
+                                <tr class="bg-gray-100">
+                                    <td colspan="4" class="border border-gray-400 px-2 py-1 text-right font-bold">ចំនួនទឹកប្រាក់សរុបសម្រាប់ការទូទាត់ (Grand Total Amount):</td>
+                                    <td class="border border-gray-400 px-2 py-1 text-right font-bold text-blue-900">${formatMoneyByCurrency(grandTotal, currency)}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSummaryInvoiceModal() {
+            const container = document.getElementById('sumInvSectionsContainer');
+            if (!container) return;
+
+            const logoBox = document.getElementById('sumInvLogoBox');
+            if (logoBox) {
+                logoBox.innerHTML = storeLogo
+                    ? `<img src="${storeLogo}" class="w-full h-full object-contain bg-white">`
+                    : `<i class="fa-solid fa-bottle-droplet text-2xl text-blue-700"></i>`;
+            }
+
+            const dateVal = document.getElementById('sumInvDateInput')?.value || '';
+            const dateDisp = document.getElementById('sumInvDateDisplay');
+            if (dateDisp) dateDisp.textContent = dateVal || activeSummaryPrefix || '—';
+
+            const targetParsed = extractCompanyAndBranch(activeSummaryShop);
+            const targetCompany = targetParsed.company;
+            document.getElementById('sumInvCustomerName').textContent = targetCompany || '—';
+            document.getElementById('sumInvCustomerAddr').textContent = 'Phnom Penh, Cambodia';
+            document.getElementById('sumInvCustomerTel').textContent = '081 880 985';
+
+            const matchedSales = sales.filter(s => {
+                if (!s || s.status === 'voided') return false;
+                if (activeSummaryPrefix && !(s.dateStr || '').startsWith(activeSummaryPrefix)) return false;
+                const sShop = String(s.shopName || '').trim();
+                if (!activeSummaryShop || activeSummaryShop === 'ទាំងអស់') return Boolean(sShop);
+                if (sShop === activeSummaryShop) return true;
+                const parsed = extractCompanyAndBranch(sShop, s.location);
+                return parsed.company.toLowerCase() === targetCompany.toLowerCase();
+            });
+
+            if (!matchedSales.length) {
+                container.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">មិនទាន់មានវិក្កយបត្រសម្រាប់ Summary Invoice នេះទេ</p>`;
+                return;
+            }
+
+            const currency = matchedSales[0]?.currency || 'KHR';
+            const flatRows = matchedSales.map(s => {
+                const parsed = extractCompanyAndBranch(s.shopName, s.location);
+                return {
+                    dateStr: s.dateStr || '',
+                    txId: s.txId || s.id,
+                    branch: parsed.branch,
+                    amount: Number(s.totalAmount || 0),
+                    discountPct: Number(s.discountPct || 0)
+                };
+            });
+
+            if (summaryGroupingMode === 'branch') {
+                const byBranch = {};
+                flatRows.forEach(r => {
+                    const bKey = r.branch || '—';
+                    if (!byBranch[bKey]) byBranch[bKey] = [];
+                    byBranch[bKey].push(r);
+                });
+                container.innerHTML = Object.entries(byBranch)
+                    .map(([bName, bRows]) => buildSummaryTableHtml(bRows, currency, bName))
+                    .join('');
+            } else {
+                container.innerHTML = buildSummaryTableHtml(flatRows, currency, '');
+            }
+        }
+
+
+
+        
+        let dsiDraftCart = {}; // { productId: qty }
+        let dsiDraftPrices = {}; // { productId: unitPrice }
+        let dsiDraftSpoiled = {}; // { productId: spoiledQty }
+        let dsiDraftPromo = {}; // { productId: promoQty }
+        let dsiPaymentMethod = 'សាច់ប្រាក់';
+
+        window.openDirectShopInvoiceModal = () => {
+            dsiDraftCart = {};
+            dsiDraftPrices = {};
+            dsiDraftSpoiled = {};
+            dsiDraftPromo = {};
+            dsiPaymentMethod = 'ជំពាក់';
+            selectDsiPayment('ជំពាក់');
+
+            const discEl = document.getElementById('dsiDiscountPct');
+            if (discEl) discEl.value = '0';
+            const sSearch = document.getElementById('dsiShopSearch');
+            if (sSearch) sSearch.value = '';
+            const pSearch = document.getElementById('dsiProdSearch');
+            if (pSearch) pSearch.value = '';
+
+            const invInp = document.getElementById('dsiInvoiceNo');
+            if (invInp) {
+                let maxN = 0;
+                (sales || []).forEach(sl => {
+                    const cand = String(sl.invoiceNo || sl.txId || '').trim();
+                    const m = cand.match(/^(?:SKHF[-_]?)?(\d+)$/i);
+                    if (m) {
+                        const v = parseInt(m[1], 10);
+                        if (!isNaN(v) && v > maxN) maxN = v;
+                    }
+                });
+                invInp.value = `SKHF-${String(maxN + 1).padStart(3, '0')}`;
+            }
+
+            const dInp = document.getElementById('dsiSaleDate');
+            if (dInp) {
+                const n = new Date();
+                const p = (x) => String(x).padStart(2, '0');
+                dInp.value = `${n.getFullYear()}-${p(n.getMonth() + 1)}-${p(n.getDate())}`;
+            }
+
+            populateDirectShopSelect();
+            onDirectShopOrderChanged();
+            document.getElementById('directShopInvoiceModal').classList.remove('hidden');
+        };
+
+        window.closeDirectShopInvoiceModal = () => {
+            document.getElementById('directShopInvoiceModal').classList.add('hidden');
+        };
+
+        window.populateDirectShopSelect = () => {
+            const sel = document.getElementById('dsiShopSelect');
+            if (!sel) return;
+            const q = (document.getElementById('dsiShopSearch')?.value || '').trim().toLowerCase();
+            const list = q ? shopList.filter(sh => String(sh).toLowerCase().includes(q)) : shopList;
+            const prev = sel.value;
+            sel.innerHTML = list.length
+                ? list.map(sh => `<option value="${String(sh).replace(/"/g, '&quot;')}">${sh}</option>`).join('')
+                : `<option value="">— រកមិនឃើញហាង/សាខា —</option>`;
+            if (list.includes(prev)) sel.value = prev;
+        };
+
+        function getDsiShopProfile() {
+            const shName = document.getElementById('dsiShopSelect')?.value || '';
+            return shName ? resolveShopProfile(shName) : null;
+        }
+
+        window.onDirectShopOrderChanged = () => {
+            dsiDraftPrices = {};
+            const shName = document.getElementById('dsiShopSelect')?.value || '';
+            const prof = getDsiShopProfile();
+            const curBadge = document.getElementById('dsiShopCurBadge');
+            const hintEl = document.getElementById('dsiShopRuleHint');
+            if (curBadge) {
+                if (prof && prof.currency === 'USD') {
+                    curBadge.textContent = `USD ($1 = ${Number(prof.rate || 4000).toLocaleString('en-US')}៛)`;
+                } else {
+                    curBadge.textContent = 'KHR (៛)';
+                }
+            }
+            if (hintEl) {
+                const hasCustom = Boolean(prof && ((prof.customPrices && Object.keys(prof.customPrices).length > 0) || (prof.customPricesByName && Object.keys(prof.customPricesByName).length > 0)));
+                hintEl.textContent = shName ? (hasCustom ? '• តម្លៃពិសេសតាមហាង' : '• តម្លៃដុំ/រាយ') : '';
+            }
+            renderDirectShopProductPicker();
+            renderDirectShopOrderLines();
+        };
+
+        window.renderDirectShopProductPicker = () => {
+            const listEl = document.getElementById('dsiProductPickerList');
+            const countBadge = document.getElementById('dsiProdCountBadge');
+            if (!listEl) return;
+            const q = (document.getElementById('dsiProdSearch')?.value || '').trim().toLowerCase();
+            const shName = document.getElementById('dsiShopSelect')?.value || '';
+            const prof = getDsiShopProfile();
+            const curCode = prof?.currency || 'KHR';
+
+            const matches = products.filter(p => !q || (p.name || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q));
+            if (countBadge) countBadge.textContent = `${matches.length} មុខ`;
+
+            if (!matches.length) {
+                listEl.innerHTML = `<p class="text-[11px] text-gray-400 text-center py-2">រកមិនឃើញមុខទំនិញ</p>`;
+                return;
+            }
+
+            listEl.innerHTML = matches.slice(0, 25).map(p => {
+                const addedQty = dsiDraftCart[p.id] || 0;
+                const unitP = getEffectiveUnitPrice(p, 'ដឹកឱ្យហាង', shName);
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-xl border ${addedQty > 0 ? 'border-blue-400 bg-blue-50/40' : 'border-emerald-100'} text-xs">
+                        <div class="min-w-0 flex-1">
+                            <p class="font-bold text-gray-800 truncate">${p.name}</p>
+                            <p class="text-[10px] text-emerald-700 font-semibold">${formatMoneyByCurrency(unitP, curCode)} • ស្តុក: ${p.stock || 0}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <input type="number" min="1" inputmode="numeric" id="dsi-add-qty-${p.id}" value="1" class="w-12 px-1.5 py-1 rounded-lg border border-gray-300 text-center text-xs font-bold focus:ring-2 focus:ring-blue-500 outline-none">
+                            <button type="button" onclick="addProductToDirectShopOrder('${p.id}')" class="bg-blue-700 hover:bg-blue-800 active:scale-95 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg whitespace-nowrap">
+                                + ថែម${addedQty > 0 ? ` (${addedQty})` : ''}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.addProductToDirectShopOrder = (productId) => {
+            const p = products.find(x => x.id === productId);
+            if (!p) return;
+            const qtyInp = document.getElementById(`dsi-add-qty-${productId}`);
+            const addQ = Math.max(1, Number(qtyInp?.value || 1) || 1);
+            dsiDraftCart[productId] = (dsiDraftCart[productId] || 0) + addQ;
+            delete dsiDraftPrices[productId];
+            renderDirectShopProductPicker();
+            renderDirectShopOrderLines();
+        };
+
+        window.changeDsiQty = (productId, delta) => {
+            const nextQ = (dsiDraftCart[productId] || 0) + delta;
+            if (nextQ <= 0) {
+                delete dsiDraftCart[productId];
+                delete dsiDraftPrices[productId];
+                delete dsiDraftSpoiled[productId];
+                delete dsiDraftPromo[productId];
+            } else {
+                dsiDraftCart[productId] = nextQ;
+            }
+            renderDirectShopProductPicker();
+            renderDirectShopOrderLines();
+        };
+
+        window.updateDsiPrice = (productId, rawVal) => {
+            const v = Number(rawVal);
+            if (isNaN(v) || v < 0) return;
+            dsiDraftPrices[productId] = v;
+            renderDirectShopOrderLines();
+        };
+
+        window.updateDsiSpoiled = (productId, rawVal) => {
+            dsiDraftSpoiled[productId] = Math.max(0, Number(rawVal) || 0);
+            renderDirectShopOrderLines();
+        };
+
+        window.updateDsiPromo = (productId, rawVal) => {
+            dsiDraftPromo[productId] = Math.max(0, Number(rawVal) || 0);
+            renderDirectShopOrderLines();
+        };
+
+        window.selectDsiPayment = (method) => {
+            dsiPaymentMethod = method;
+            const idMap = {
+                'សាច់ប្រាក់': 'dsi-pay-cash',
+                'ABA': 'dsi-pay-aba',
+                'ទាន់ចិត្ត': 'dsi-pay-toanchet',
+                'LOLC': 'dsi-pay-lolc',
+                'ជំពាក់': 'dsi-pay-credit'
+            };
+            document.querySelectorAll('.dsi-pay-btn').forEach(b => {
+                b.className = 'dsi-pay-btn border-2 border-gray-200 bg-white text-gray-600 rounded-xl py-1.5 px-1 flex flex-col items-center gap-0.5 text-[10px] font-bold transition';
+            });
+            const active = document.getElementById(idMap[method]);
+            if (active) {
+                active.className = 'dsi-pay-btn border-2 border-blue-700 bg-blue-50 text-blue-900 rounded-xl py-1.5 px-1 flex flex-col items-center gap-0.5 text-[10px] font-bold transition';
+            }
+        };
+
+        function getDsiSummary() {
+            const shName = document.getElementById('dsiShopSelect')?.value || '';
+            const prof = getDsiShopProfile();
+            const curCode = prof?.currency || 'KHR';
+            let totalQty = 0, totalSpoiled = 0, totalPromo = 0, subTotal = 0;
+            const items = [];
+
+            for (const [pid, qty] of Object.entries(dsiDraftCart)) {
+                const p = products.find(x => x.id === pid);
+                if (!p || qty <= 0) continue;
+                const baseP = getEffectiveUnitPrice(p, 'ដឹកឱ្យហាង', shName);
+                const unitP = (dsiDraftPrices[pid] !== undefined && !isNaN(dsiDraftPrices[pid])) ? Number(dsiDraftPrices[pid]) : baseP;
+                const spQ = Math.max(0, Number(dsiDraftSpoiled[pid] || 0) || 0);
+                const prQ = Math.max(0, Number(dsiDraftPromo[pid] || 0) || 0);
+                const sub = Number((unitP * qty).toFixed(2));
+                totalQty += qty;
+                totalSpoiled += spQ;
+                totalPromo += prQ;
+                subTotal = Number((subTotal + sub).toFixed(2));
+                items.push({
+                    id: p.id,
+                    name: p.name,
+                    price: unitP,
+                    originalPrice: baseP,
+                    priceReason: unitP !== baseP ? 'កែតម្លៃតាមហាងកុម្ម៉ង់' : '',
+                    qty,
+                    spoiledQty: spQ,
+                    promoQty: prQ,
+                    netQty: qty,
+                    subtotal: sub
+                });
+            }
+
+            const discRaw = Number(document.getElementById('dsiDiscountPct')?.value || 0);
+            const discountPct = (!isNaN(discRaw) && discRaw > 0) ? Math.min(100, discRaw) : 0;
+            const discountAmount = Number((subTotal * (discountPct / 100)).toFixed(2));
+            const totalAmount = Number(Math.max(0, subTotal - discountAmount).toFixed(2));
+            return { curCode, totalQty, totalSpoiled, totalPromo, subTotal, discountPct, discountAmount, totalAmount, items };
+        }
+
+        function renderDirectShopOrderLines() {
+            const listEl = document.getElementById('dsiOrderLinesList');
+            const cntBadge = document.getElementById('dsiOrderItemsCount');
+            if (!listEl) return;
+            const { curCode, subTotal, discountAmount, totalAmount, items } = getDsiSummary();
+            const curSym = curCode === 'USD' ? '$' : '៛';
+
+            if (cntBadge) cntBadge.textContent = `${items.length} មុខ`;
+            document.getElementById('dsiSubTotalText').textContent = formatMoneyByCurrency(subTotal, curCode);
+            document.getElementById('dsiDiscountAmtText').textContent = `(-${formatMoneyByCurrency(discountAmount, curCode)})`;
+            document.getElementById('dsiGrandTotalText').textContent = formatMoneyByCurrency(totalAmount, curCode);
+
+            if (!items.length) {
+                listEl.innerHTML = `<p class="text-[11px] text-gray-400 text-center py-3 bg-gray-50 rounded-xl border border-dashed border-gray-200">ចុច «+ ថែម» ពីបញ្ជីខាងលើដើម្បីដាក់ទំនិញតាមការកុម្ម៉ង់របស់ហាង</p>`;
+                return;
+            }
+
+            listEl.innerHTML = items.map(it => `
+                <div class="bg-gray-50 p-2.5 rounded-xl border border-gray-200 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-xs text-gray-900 truncate">${it.name}</span>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="changeDsiQty('${it.id}', -1)" class="w-6 h-6 rounded-lg bg-white border border-gray-300 font-bold text-xs">-</button>
+                            <span class="w-5 text-center text-xs font-bold">${it.qty}</span>
+                            <button type="button" onclick="changeDsiQty('${it.id}', 1)" class="w-6 h-6 rounded-lg bg-blue-700 text-white font-bold text-xs">+</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                        <span class="text-gray-500">តម្លៃ:</span>
+                        <input type="number" step="any" inputmode="decimal" value="${it.price}" oninput="updateDsiPrice('${it.id}', this.value)" class="w-20 px-1.5 py-0.5 rounded-lg border border-gray-300 bg-white text-xs font-bold text-blue-900">
+                        <span>${curSym}</span>
+                        <span class="text-red-600 font-bold ml-1">ដូរ:</span>
+                        <input type="number" min="0" inputmode="numeric" value="${it.spoiledQty}" oninput="updateDsiSpoiled('${it.id}', this.value)" class="w-11 px-1 py-0.5 rounded-lg border border-gray-300 bg-white text-center text-xs font-bold">
+                        <span class="text-amber-700 font-bold ml-1">ប្រូម៉ូសិន:</span>
+                        <input type="number" min="0" inputmode="numeric" value="${it.promoQty}" oninput="updateDsiPromo('${it.id}', this.value)" class="w-11 px-1 py-0.5 rounded-lg border border-gray-300 bg-white text-center text-xs font-bold">
+                        <span class="ml-auto font-bold text-emerald-700">${formatMoneyByCurrency(it.subtotal, curCode)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.confirmDirectShopInvoice = async () => {
+            const shopName = document.getElementById('dsiShopSelect')?.value || '';
+            if (!shopName) {
+                showToast("សូមជ្រើសរើសហាង / សាខាជាមុនសិន!", true);
+                return;
+            }
+            const { curCode, totalQty, totalSpoiled, totalPromo, subTotal, discountPct, discountAmount, totalAmount, items } = getDsiSummary();
+            if (!items.length) {
+                showToast("សូមបន្ថែមមុខទំនិញតាមការកុម្ម៉ង់យ៉ាងតិច ១ មុខ!", true);
+                return;
+            }
+
+            const btn = document.getElementById('btnConfirmDirectShopInvoice');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> កំពុងរក្សាទុក...`;
+
+            const manualInv = (document.getElementById('dsiInvoiceNo')?.value || '').trim();
+            const txId = manualInv || `SKHF-${Date.now().toString().slice(-4)}`;
+            const chosenDate = document.getElementById('dsiSaleDate')?.value || toLocalIsoDate(new Date());
+
+            const saleData = {
+                txId,
+                invoiceNo: txId,
+                items,
+                totalQty,
+                totalSpoiled,
+                totalPromo,
+                subTotalAmount: subTotal,
+                discountPct,
+                discountAmount,
+                totalAmount,
+                paymentMethod: dsiPaymentMethod,
+                sellerName: currentUser?.name || 'Sales/Delivery',
+                sellerRole: currentUser?.role || 'staff',
+                location: 'ដឹកឱ្យហាង',
+                shopName,
+                currency: curCode,
+                paymentStatus: dsiPaymentMethod === 'ជំពាក់' ? 'unpaid' : 'paid',
+                dateStr: chosenDate,
+                createdAt: serverTimestamp(),
+                localTime: Date.now()
+            };
+
+            try {
+                if (navigator.onLine) {
+                    await runTransaction(db, async (transaction) => {
+                        const prodRefs = items.map(item => doc(db, "products", item.id));
+                        const prodDocs = await Promise.all(prodRefs.map(ref => transaction.get(ref)));
+                        prodDocs.forEach((docSnap, idx) => {
+                            if (!docSnap.exists()) throw new Error(`រកមិនឃើញផលិតផល ${items[idx].name}`);
+                            const totalOut = Number(items[idx].qty || 0) + Number(items[idx].spoiledQty || 0) + Number(items[idx].promoQty || 0);
+                            transaction.update(prodRefs[idx], { stock: (docSnap.data().stock || 0) - totalOut });
+                        });
+                        transaction.set(doc(db, "sales", txId), saleData);
+                    });
+                } else {
+                    sales.unshift({ id: txId, ...saleData });
+                    for (const item of items) {
+                        const p = products.find(x => x.id === item.id);
+                        if (p) {
+                            const totalOut = Number(item.qty || 0) + Number(item.spoiledQty || 0) + Number(item.promoQty || 0);
+                            p.stock = (p.stock || 0) - totalOut;
+                            updateDoc(doc(db, "products", item.id), { stock: p.stock }).catch(console.error);
+                        }
+                    }
+                    setDoc(doc(db, "sales", txId), saleData).catch(console.error);
+                    renderHistory();
+                }
+
+                closeDirectShopInvoiceModal();
+                renderPOSProducts();
+                showToast(`✅ បានចេញវិក្កយបត្រ ${txId} ឱ្យ "${shopName}"!`);
+                openInvoiceModal(txId);
+            } catch (err) {
+                console.error(err);
+                showToast(err.message || "មានបញ្ហាក្នុងការរក្សាទុកវិក្កយបត្រ!", true);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-file-invoice"></i> រក្សាទុក &amp; បើកវិក្កយបត្រ (Invoice)`;
+            }
+        };
+
+
+        
+        window.openStockViewModal = () => {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const todayStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            const fromEl = document.getElementById('svmFromDate');
+            const toEl = document.getElementById('svmToDate');
+            if (fromEl && !fromEl.value) fromEl.value = todayStr;
+            if (toEl && !toEl.value) toEl.value = todayStr;
+            const sInp = document.getElementById('svmSearch');
+            if (sInp) sInp.value = '';
+            renderStockViewModal();
+            document.getElementById('stockViewModal').classList.remove('hidden');
+        };
+
+        window.closeStockViewModal = () => {
+            document.getElementById('stockViewModal').classList.add('hidden');
+        };
+
+        window.setStockViewPreset = (preset) => {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const toStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            let fromStr = toStr;
+            if (preset === '7d') {
+                const d7 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+                fromStr = `${d7.getFullYear()}-${pad(d7.getMonth() + 1)}-${pad(d7.getDate())}`;
+            } else if (preset === 'month') {
+                fromStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`;
+            }
+            const fromEl = document.getElementById('svmFromDate');
+            const toEl = document.getElementById('svmToDate');
+            if (fromEl) fromEl.value = fromStr;
+            if (toEl) toEl.value = toStr;
+            renderStockViewModal();
+        };
+
+        let svmSelectedMode = 'all';
+
+        window.selectStockSummaryCard = (mode) => {
+            svmSelectedMode = mode || 'all';
+            const cardStyles = {
+                all: { id: 'svmCard-all', active: 'bg-gray-100 border-2 border-gray-600 shadow-sm', idle: 'bg-gray-50 border border-gray-200' },
+                prod: { id: 'svmCard-prod', active: 'bg-emerald-100 border-2 border-emerald-600 shadow-sm', idle: 'bg-emerald-50 border border-emerald-200' },
+                sold: { id: 'svmCard-sold', active: 'bg-blue-100 border-2 border-blue-600 shadow-sm', idle: 'bg-blue-50 border border-blue-200' },
+                damaged: { id: 'svmCard-damaged', active: 'bg-red-100 border-2 border-red-600 shadow-sm', idle: 'bg-red-50 border border-red-200' }
+            };
+            Object.entries(cardStyles).forEach(([k, cfg]) => {
+                const el = document.getElementById(cfg.id);
+                if (el) el.className = `svm-sum-card rounded-xl p-1.5 transition cursor-pointer hover:shadow-sm ${k === svmSelectedMode ? cfg.active : cfg.idle}`;
+            });
+            renderStockViewModal();
+        };
+
+        window.renderStockViewModal = () => {
+            const listEl = document.getElementById('svmProductList');
+            if (!listEl) return;
+            const fromD = document.getElementById('svmFromDate')?.value || '';
+            const toD = document.getElementById('svmToDate')?.value || '';
+            const q = (document.getElementById('svmSearch')?.value || '').trim().toLowerCase();
+
+            const inRange = (dStr) => {
+                const d = String(dStr || '');
+                if (!d) return false;
+                if (fromD && d < fromD) return false;
+                if (toD && d > toD) return false;
+                return true;
+            };
+
+            const stats = {};
+            const ensureRow = (key, name, cat, curStock) => {
+                if (!stats[key]) {
+                    stats[key] = { name, cat, curStock, prod: 0, transfer: 0, sold: 0, damaged: 0 };
+                }
+                return stats[key];
+            };
+
+            products.forEach(p => {
+                ensureRow(p.id, p.name || 'ផ្សេងៗ', p.category || 'ផ្សេងៗ', Number(p.stock || 0));
+            });
+
+            (stockLogs || []).forEach(l => {
+                if (!inRange(l.dateStr)) return;
+                const matchProd = products.find(p => p.id === l.productId || (l.productName && p.name === l.productName));
+                const key = matchProd ? matchProd.id : (l.productId || l.productName || 'ផ្សេងៗ');
+                const row = ensureRow(key, matchProd?.name || l.productName || 'ផ្សេងៗ', matchProd?.category || 'ផ្សេងៗ', Number(matchProd?.stock || 0));
+                const absQ = Math.abs(Number(l.qty || 0));
+                if (l.type === 'production') row.prod += absQ;
+                else if (l.type === 'transfer') row.transfer += absQ;
+                else if (l.type === 'damaged' || l.type === 'ខូច') row.damaged += absQ;
+            });
+
+            (sales || []).forEach(s => {
+                if (!s || s.status === 'voided' || !inRange(s.dateStr)) return;
+                (s.items || []).forEach(it => {
+                    const matchProd = products.find(p => p.id === it.id || (it.name && p.name === it.name));
+                    const key = matchProd ? matchProd.id : (it.id || it.name || 'ផ្សេងៗ');
+                    const row = ensureRow(key, matchProd?.name || it.name || 'ផ្សេងៗ', matchProd?.category || 'ផ្សេងៗ', Number(matchProd?.stock || 0));
+                    const outQ = Number(it.qty || 0) + Number(it.spoiledQty || 0) + Number(it.promoQty || 0);
+                    row.sold += outQ;
+                });
+            });
+
+            const rows = Object.values(stats)
+                .filter(r => !q || r.name.toLowerCase().includes(q) || r.cat.toLowerCase().includes(q))
+                .sort((a, b) => a.name.localeCompare(b.name));
+
+            let sumCur = 0, sumProd = 0, sumSold = 0, sumDmg = 0;
+            rows.forEach(r => {
+                sumCur += r.curStock;
+                sumProd += r.prod;
+                sumSold += r.sold;
+                sumDmg += r.damaged;
+            });
+
+            const curEl = document.getElementById('svmTotalCurrentStock');
+            const prodEl = document.getElementById('svmTotalProd');
+            const soldEl = document.getElementById('svmTotalSold');
+            const dmgEl = document.getElementById('svmTotalDamaged');
+            if (curEl) curEl.textContent = `${sumCur}`;
+            if (prodEl) prodEl.textContent = `+${sumProd}`;
+            if (soldEl) soldEl.textContent = `-${sumSold}`;
+            if (dmgEl) dmgEl.textContent = `-${sumDmg}`;
+
+            if (!rows.length) {
+                listEl.innerHTML = `<p class="text-gray-400 text-center py-6">មិនមានទិន្នន័យផលិតផលទេ</p>`;
+                return;
+            }
+
+            // Populate Drilldown Panel when a specific card ('prod', 'sold', 'damaged') is selected
+            const drillBox = document.getElementById('svmDrilldownBox');
+            const drillTitle = document.getElementById('svmDrilldownTitle');
+            const drillList = document.getElementById('svmDrilldownList');
+            if (drillBox && drillTitle && drillList) {
+                if (svmSelectedMode === 'all') {
+                    drillBox.classList.add('hidden');
+                } else {
+                    drillBox.classList.remove('hidden');
+                    const modeMeta = {
+                        prod: { label: 'លម្អិត៖ ផលិតចូល', valFn: (x) => x.prod, fmtFn: (v) => `+${v}`, cls: 'text-emerald-700' },
+                        sold: { label: 'លម្អិត៖ លក់ / ដូរ / ប្រូម៉ូសិន', valFn: (x) => x.sold, fmtFn: (v) => `-${v}`, cls: 'text-blue-700' },
+                        damaged: { label: 'លម្អិត៖ ខូច / ប្តូរ', valFn: (x) => x.damaged, fmtFn: (v) => `-${v}`, cls: 'text-red-600' }
+                    };
+                    const meta = modeMeta[svmSelectedMode] || modeMeta.prod;
+                    drillTitle.textContent = `${meta.label} (${fromD || '...'} → ${toD || '...'})`;
+                    const activeRows = rows.filter(x => meta.valFn(x) > 0).sort((a, b) => meta.valFn(b) - meta.valFn(a));
+                    drillList.innerHTML = activeRows.length
+                        ? activeRows.map(x => `
+                            <div class="flex items-center justify-between bg-white px-2.5 py-1 rounded-lg border border-indigo-100 text-[11px]">
+                                <span class="font-bold text-gray-800 truncate pr-2">${x.name}</span>
+                                <span class="font-bold ${meta.cls} shrink-0">${meta.fmtFn(meta.valFn(x))}</span>
+                            </div>
+                        `).join('')
+                        : `<p class="text-[10px] text-gray-400 text-center py-1">គ្មានចលនាក្នុងចន្លោះថ្ងៃនេះទេ</p>`;
+                }
+            }
+
+            listEl.innerHTML = rows.map(r => {
+                const netChange = r.prod - r.sold - r.damaged;
+                const netTxt = netChange > 0 ? `+${netChange}` : `${netChange}`;
+                const netCls = netChange > 0 ? 'text-emerald-700' : (netChange < 0 ? 'text-red-600' : 'text-gray-600');
+                return `
+                    <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-bold text-gray-900 truncate">${r.name}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-gray-200 text-gray-500 shrink-0">${r.cat}</span>
+                            </div>
+                            <p class="text-[10px] text-gray-600 mt-1">
+                                ផលិត: <strong class="text-emerald-700">+${r.prod}</strong>
+                                • លក់/ដូរ/ប្រូម៉ូ: <strong class="text-blue-700">-${r.sold}</strong>
+                                • ខូច: <strong class="text-red-600">-${r.damaged}</strong>
+                                ${r.transfer > 0 ? `• ផ្ទេរពិព័រណ៍: <strong class="text-purple-700">${r.transfer}</strong>` : ''}
+                            </p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p class="text-sm font-bold ${r.curStock <= 10 ? 'text-red-600' : 'text-gray-900'}">ស្តុក: ${r.curStock}</p>
+                            <p class="text-[10px] font-semibold ${netCls}">ចលនា: ${netTxt}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+                // Category Filter
         window.filterCategory = (cat) => {
             selectedCategory = cat;
             renderCategoriesUI();
@@ -2309,6 +3623,7 @@
                 delete cartPrices[productId];
                 delete cartPriceReasons[productId];
                 delete cartSpoiled[productId];
+                delete cartPromo[productId];
             } else {
                 cart[productId] = newQty;
             }
@@ -2531,8 +3846,9 @@
         function getSelectedShopProfile() {
             if (currentUser?.location !== 'ដឹកឱ្យហាង') return null;
             const shopName = document.getElementById('checkoutShopSelect')?.value || '';
-            if (!shopName || !shopProfiles[shopName]) return null;
-            return { shopName, ...shopProfiles[shopName] };
+            const resolved = shopName ? resolveShopProfile(shopName) : null;
+            if (!shopName || !resolved) return null;
+            return { shopName, ...resolved };
         }
 
         function formatMoneyByCurrency(amount, currency = 'KHR') {
@@ -2651,11 +3967,50 @@
             }
         };
 
+        function resolveShopProfile(shopName) {
+            const raw = String(shopName || '').trim();
+            if (!raw) return null;
+            if (shopProfiles[raw]) return shopProfiles[raw];
+
+            const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9\u1780-\u17ff]+/g, ' ').trim();
+            const nRaw = norm(raw);
+            for (const [k, v] of Object.entries(shopProfiles || {})) {
+                if (norm(k) === nRaw) return v;
+            }
+            // Match by brand/chain keyword (e.g., sna dai me / ស្នាដៃម៉ែ, meet mart, greenat / green at, 7mart, funan, tela, makro, lh mart, bkh24, olympic, d fresh)
+            const brandHints = [
+                ['sna dai me', 'ផ្សារស្នាដៃម៉ែ'],
+                ['meet mart', 'Meet Mart'],
+                ['greenat', 'Greenat Store'],
+                ['green at', 'Greenat Store'],
+                ['green nature', 'Green Nature'],
+                ['7mart', '7Mart2500'],
+                ['funan', 'Funan Farm'],
+                ['tela', 'តេលាម៉ាត'],
+                ['makro', 'Makro'],
+                ['lh mart', 'LH Mart'],
+                ['bkh24', 'BKH24 Mart'],
+                ['olympic', 'Olympic'],
+                ['d fresh', 'D Fresh'],
+                ['thyda', 'ផ្សារធីតាបៃតង'],
+                ['plus mart', 'Plus Mart']
+            ];
+            for (const [enHint, khOrCanonHint] of brandHints) {
+                if (nRaw.includes(enHint) || raw.includes(khOrCanonHint)) {
+                    const matchedEntry = Object.entries(shopProfiles || {}).find(([k]) =>
+                        norm(k).includes(enHint) || k.includes(khOrCanonHint)
+                    );
+                    if (matchedEntry) return matchedEntry[1];
+                }
+            }
+            return null;
+        }
+
         function getEffectiveUnitPrice(p, loc, shopName = '') {
             const retail = Number(p?.price || 0);
             const wholesale = Number(p?.wholesalePrice || 0);
             if (loc === 'ដឹកឱ្យហាង') {
-                const prof = shopName ? shopProfiles[shopName] : null;
+                const prof = shopName ? resolveShopProfile(shopName) : null;
                 if (prof && prof.customPrices && prof.customPrices[p?.id] !== undefined) {
                     return Number(prof.customPrices[p.id]);
                 }
@@ -2681,6 +4036,7 @@
         function getCartSummary() {
             let totalQty = 0;
             let totalSpoiled = 0;
+            let totalPromo = 0;
             let subTotalAmount = 0;
             const items = [];
             for (const [id, qty] of Object.entries(cart)) {
@@ -2689,11 +4045,13 @@
                     const activeShop = currentUser?.location === 'ដឹកឱ្យហាង' ? (document.getElementById('checkoutShopSelect')?.value || '') : '';
                     const basePrice = getEffectiveUnitPrice(p, currentUser?.location, activeShop);
                     const unitPrice = (cartPrices[id] !== undefined && !isNaN(cartPrices[id])) ? Number(cartPrices[id]) : basePrice;
-                    const spoiledQty = Math.max(0, Math.min(qty, Number(cartSpoiled[id] || 0) || 0));
-                    const netQty = Math.max(0, qty - spoiledQty);
-                    const lineSubtotal = unitPrice * netQty;
+                    const spoiledQty = Math.max(0, Number(cartSpoiled[id] || 0) || 0);
+                    const promoQty = Math.max(0, Number(cartPromo[id] || 0) || 0);
+                    const netQty = qty;
+                    const lineSubtotal = unitPrice * qty;
                     totalQty += qty;
                     totalSpoiled += spoiledQty;
+                    totalPromo += promoQty;
                     subTotalAmount += lineSubtotal;
                     items.push({
                         id: p.id,
@@ -2703,6 +4061,7 @@
                         priceReason: (unitPrice !== basePrice) ? (cartPriceReasons[id] || '') : '',
                         qty,
                         spoiledQty,
+                        promoQty,
                         netQty,
                         subtotal: lineSubtotal
                     });
@@ -2712,7 +4071,7 @@
             const discountPct = (!isNaN(discPctRaw) && discPctRaw > 0) ? Math.min(100, discPctRaw) : 0;
             const discountAmount = Number((subTotalAmount * (discountPct / 100)).toFixed(2));
             const totalAmount = Number(Math.max(0, subTotalAmount - discountAmount).toFixed(2));
-            return { totalQty, totalSpoiled, subTotalAmount, discountPct, discountAmount, totalAmount, items };
+            return { totalQty, totalSpoiled, totalPromo, subTotalAmount, discountPct, discountAmount, totalAmount, items };
         }
 
         function updateCartBar() {
@@ -3314,6 +4673,12 @@
             cartPrices = {};
             cartPriceReasons = {};
             const prof = getSelectedShopProfile();
+            const hintEl = document.getElementById('checkoutShopPriceRuleHint');
+            if (hintEl) {
+                const chosenShopName = document.getElementById('checkoutShopSelect')?.value || '';
+                const hasCustom = Boolean(prof && ((prof.customPrices && Object.keys(prof.customPrices).length > 0) || (prof.customPricesByName && Object.keys(prof.customPricesByName).length > 0)));
+                hintEl.textContent = chosenShopName ? (hasCustom ? '• តម្លៃពិសេសតាមហាង' : '• តម្លៃដុំ/រាយ') : '';
+            }
             const badge = document.getElementById('checkoutShopCountBadge');
             if (badge) {
                 if (prof && prof.currency === 'USD') {
@@ -3325,6 +4690,15 @@
             renderCheckoutItems();
             renderCheckoutQuickProducts();
             updateCartBar();
+        };
+
+        window.toggleQuickAddPanel = () => {
+            const body = document.getElementById('checkoutQuickAddBody');
+            if (!body) return;
+            body.classList.toggle('hidden');
+            if (!body.classList.contains('hidden')) {
+                renderCheckoutQuickProducts();
+            }
         };
 
         window.renderCheckoutQuickProducts = () => {
@@ -3425,9 +4799,15 @@
         };
 
         window.updateCartItemSpoiled = (productId, rawVal) => {
-            const maxQ = cart[productId] || 0;
-            const val = Math.max(0, Math.min(maxQ, Number(rawVal) || 0));
+            const val = Math.max(0, Number(rawVal) || 0);
             cartSpoiled[productId] = val;
+            renderCheckoutItems();
+            updateCartBar();
+        };
+
+        window.updateCartItemPromo = (productId, rawVal) => {
+            const val = Math.max(0, Number(rawVal) || 0);
+            cartPromo[productId] = val;
             renderCheckoutItems();
             updateCartBar();
         };
@@ -3458,19 +4838,16 @@
                                 oninput="updateCartItemPrice('${item.id}', this.value)"
                                 class="w-20 px-1.5 py-1 rounded-lg border ${isDiscounted ? 'border-amber-400 bg-amber-50 text-amber-800' : 'border-gray-300 bg-white text-emerald-700'} text-xs font-bold focus:ring-2 focus:ring-emerald-500 outline-none">
                             <span class="text-[10px] text-gray-400">${curSym}</span>
-                            <span class="text-[10px] font-bold ml-1 ${Number(item.spoiledQty || 0) > 0 ? 'text-red-600' : 'text-gray-600'}">ដូរ/ខូច/ប្រូម៉ូសិន:</span>
-                            <input type="number" min="0" max="${item.qty}" inputmode="numeric" value="${item.spoiledQty || 0}"
+                            <span class="text-[10px] font-bold ml-1 ${Number(item.spoiledQty || 0) > 0 ? 'text-red-600' : 'text-gray-600'}">ដូរ (0៛):</span>
+                            <input type="number" min="0" inputmode="numeric" value="${item.spoiledQty || 0}"
                                 oninput="updateCartItemSpoiled('${item.id}', this.value)"
                                 class="w-12 px-1.5 py-1 rounded-lg border ${Number(item.spoiledQty || 0) > 0 ? 'border-red-400 bg-red-50 text-red-600 font-bold' : 'border-gray-300 bg-white text-gray-900 font-semibold'} text-center text-xs focus:ring-2 focus:ring-red-400 outline-none">
+                            <span class="text-[10px] font-bold ml-1 ${Number(item.promoQty || 0) > 0 ? 'text-amber-700' : 'text-gray-600'}">ប្រូម៉ូសិន (0៛):</span>
+                            <input type="number" min="0" inputmode="numeric" value="${item.promoQty || 0}"
+                                oninput="updateCartItemPromo('${item.id}', this.value)"
+                                class="w-12 px-1.5 py-1 rounded-lg border ${Number(item.promoQty || 0) > 0 ? 'border-amber-400 bg-amber-50 text-amber-800 font-bold' : 'border-gray-300 bg-white text-gray-900 font-semibold'} text-center text-xs focus:ring-2 focus:ring-amber-400 outline-none">
                         </div>
-                        <div class="flex flex-wrap items-center gap-1 mt-1">
-                            ${['ដូរ', 'ខូច', 'ប្រូម៉ូសិន'].map(tagLbl => {
-                                const curR = cartPriceReasons[item.id] || '';
-                                const activeTag = curR === tagLbl;
-                                return `<button type="button" onclick="setCartItemPriceReason('${item.id}', '${tagLbl}')" class="px-1.5 py-0.5 rounded text-[9px] font-bold border transition ${activeTag ? 'bg-red-600 text-white border-red-600' : 'bg-white text-red-600 border-red-200 hover:bg-red-50'}">${tagLbl}</button>`;
-                            }).join('')}
-                        </div>
-                        <p class="text-[10px] text-gray-500 mt-0.5">កុម្ម៉ង់: <strong class="text-gray-900">${item.qty}</strong> • សុទ្ធ: <strong class="text-gray-900">${item.netQty}</strong>${Number(item.spoiledQty || 0) > 0 ? ` • <strong class="text-red-600">ដូរ/ខូច/ប្រូម៉ូសិន: ${item.spoiledQty}${(cartPriceReasons[item.id]) ? ` (${cartPriceReasons[item.id]})` : ''}</strong>` : ''} • សរុប: <strong id="checkout-sub-${item.id}" class="text-emerald-700">${formatMoneyByCurrency(item.subtotal, curCode)}</strong>${isDiscounted ? ` <span class="text-amber-600">(ដើម ${formatMoneyByCurrency(item.originalPrice, curCode)})</span>` : ''}</p>
+                        <p class="text-[10px] text-gray-500 mt-0.5">គិតលុយ: <strong class="text-gray-900">${item.qty}</strong>${Number(item.spoiledQty || 0) > 0 ? ` • <strong class="text-red-600">ដូរ: +${item.spoiledQty} (0៛)</strong>` : ''}${Number(item.promoQty || 0) > 0 ? ` • <strong class="text-amber-700">ប្រូម៉ូសិន: +${item.promoQty} (0៛)</strong>` : ''} • សរុប: <strong id="checkout-sub-${item.id}" class="text-emerald-700">${formatMoneyByCurrency(item.subtotal, curCode)}</strong>${isDiscounted ? ` <span class="text-amber-600">(ដើម ${formatMoneyByCurrency(item.originalPrice, curCode)})</span>` : ''}</p>
                         <div id="checkout-reason-box-${item.id}" class="${isDiscounted ? '' : 'hidden'} mt-1.5 pt-1.5 border-t border-amber-200/70">
                             <p class="text-[10px] font-semibold text-amber-800 mb-1">មូលហេតុកែតម្លៃ (ចុចរើស ឬវាយបន្ថែម)៖</p>
                             <div class="flex flex-wrap gap-1 mb-1">
@@ -3509,7 +4886,7 @@
         };
 
         window.confirmSale = async () => {
-            const { totalQty, totalSpoiled, subTotalAmount, discountPct, discountAmount, totalAmount, items } = getCartSummary();
+            const { totalQty, totalSpoiled, totalPromo, subTotalAmount, discountPct, discountAmount, totalAmount, items } = getCartSummary();
             if (items.length === 0) return;
 
             const btn = document.getElementById('btnConfirmSale');
@@ -3535,6 +4912,7 @@
                 items,
                 totalQty,
                 totalSpoiled,
+                totalPromo,
                 subTotalAmount,
                 discountPct,
                 discountAmount,
@@ -3544,7 +4922,7 @@
                 sellerRole: currentUser.role,
                 location: currentUser.location || 'កន្លែងផលិត/ផ្ទះ',
                 shopName: currentUser.location === 'ដឹកឱ្យហាង' ? (document.getElementById('checkoutShopSelect')?.value || '') : '',
-                currency: (currentUser.location === 'ដឹកឱ្យហាង' && shopProfiles[document.getElementById('checkoutShopSelect')?.value || '']?.currency === 'USD') ? 'USD' : 'KHR',
+                currency: (currentUser.location === 'ដឹកឱ្យហាង' && resolveShopProfile(document.getElementById('checkoutShopSelect')?.value || '')?.currency === 'USD') ? 'USD' : 'KHR',
                 paymentStatus: selectedPayment === 'ជំពាក់' ? 'unpaid' : 'paid',
                 dateStr: (() => {
                     const chosen = document.getElementById('checkoutSaleDate')?.value;
@@ -3574,7 +4952,8 @@
                         
                         prodDocs.forEach((docSnap, idx) => {
                             if (!docSnap.exists()) throw new Error(`រកមិនឃើញផលិតផល ${items[idx].name}`);
-                            const newStock = (docSnap.data().stock || 0) - items[idx].qty;
+                            const totalOut = Number(items[idx].qty || 0) + Number(items[idx].spoiledQty || 0) + Number(items[idx].promoQty || 0);
+                            const newStock = (docSnap.data().stock || 0) - totalOut;
                             transaction.update(prodRefs[idx], { stock: newStock });
                         });
 
@@ -3586,7 +4965,8 @@
                     for (const item of items) {
                         const p = products.find(x => x.id === item.id);
                         if (p) {
-                            p.stock = (p.stock || 0) - item.qty;
+                            const totalOut = Number(item.qty || 0) + Number(item.spoiledQty || 0) + Number(item.promoQty || 0);
+                            p.stock = (p.stock || 0) - totalOut;
                             updateDoc(doc(db, "products", item.id), { stock: p.stock }).catch(console.error);
                         }
                     }
@@ -4141,7 +5521,16 @@
             }
         };
 
-        // CEO Dashboard & Analytics
+
+        window.toggleDashStaffDetail = (encodedName) => {
+            const name = decodeURIComponent(encodedName || '');
+            if (!name) return;
+            if (!window._expandedDashStaff) window._expandedDashStaff = {};
+            window._expandedDashStaff[name] = !window._expandedDashStaff[name];
+            renderDashboard();
+        };
+
+                // CEO Dashboard & Analytics
         function initDashDateInputs() {
             const now = new Date();
             const pad = (n) => String(n).padStart(2, '0');
@@ -4172,12 +5561,27 @@
         }
 
         function syncDashPickerVisibility() {
+            const singleRow = document.getElementById('dashSinglePeriodRow');
             const dateEl = document.getElementById('dashDateInput');
             const monthEl = document.getElementById('dashMonthInput');
             const yearEl = document.getElementById('dashYearInput');
+            const rangeA = document.getElementById('dashRangeRowA');
+            const rangeB = document.getElementById('dashRangeRowB');
+            const cmpSingleRow = document.getElementById('dashCompareSingleRow');
+            const cDateEl = document.getElementById('dashCompareDateInput');
+            const cMonthEl = document.getElementById('dashCompareMonthInput');
+            const cYearEl = document.getElementById('dashCompareYearInput');
+            const isRange = dashPeriod === 'range';
+            if (singleRow) singleRow.classList.toggle('hidden', isRange);
+            if (rangeA) rangeA.classList.toggle('hidden', !isRange);
+            if (rangeB) rangeB.classList.toggle('hidden', !isRange);
+            if (cmpSingleRow) cmpSingleRow.classList.toggle('hidden', isRange);
             if (dateEl) dateEl.classList.toggle('hidden', dashPeriod !== 'day');
             if (monthEl) monthEl.classList.toggle('hidden', dashPeriod !== 'month');
             if (yearEl) yearEl.classList.toggle('hidden', dashPeriod !== 'year');
+            if (cDateEl) cDateEl.classList.toggle('hidden', dashPeriod !== 'day');
+            if (cMonthEl) cMonthEl.classList.toggle('hidden', dashPeriod !== 'month');
+            if (cYearEl) cYearEl.classList.toggle('hidden', dashPeriod !== 'year');
         }
 
         window.shiftDashPeriod = (delta) => {
@@ -4288,23 +5692,31 @@
                 const dateEl = document.getElementById('dashDateInput');
                 const cur = (dateEl && dateEl.value) ? dateEl.value : `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
                 const [yy, mm, dd] = cur.split('-').map(Number);
-                const dt = new Date(yy, mm - 1, dd);
-                dt.setDate(dt.getDate() - 1);
-                const prev = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
-                return { curPrefix: cur, prevPrefix: prev, label: `ថ្ងៃ ${cur}`, prevName: `ថ្ងៃ ${prev}` };
+                const dt = new Date(yy, mm - 1, dd - 1);
+                const prevDef = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+                const prev = document.getElementById('dashCompareDateInput')?.value || prevDef;
+                return { curScope: { mode: 'prefix', prefix: cur }, prevScope: { mode: 'prefix', prefix: prev }, curPrefix: cur, prevPrefix: prev, label: `ថ្ងៃ ${cur}`, prevName: `ថ្ងៃ ${prev}` };
             }
             if (period === 'month') {
                 const monthEl = document.getElementById('dashMonthInput');
                 const cur = (monthEl && monthEl.value) ? monthEl.value : `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
                 const [yy, mm] = cur.split('-').map(Number);
                 const dt = new Date(yy, mm - 2, 1);
-                const prev = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}`;
-                return { curPrefix: cur, prevPrefix: prev, label: `ខែ ${cur}`, prevName: `ខែ ${prev}` };
+                const prevDef = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}`;
+                const prev = document.getElementById('dashCompareMonthInput')?.value || prevDef;
+                return { curScope: { mode: 'prefix', prefix: cur }, prevScope: { mode: 'prefix', prefix: prev }, curPrefix: cur, prevPrefix: prev, label: `ខែ ${cur}`, prevName: `ខែ ${prev}` };
+            }
+            if (period === 'range') {
+                const startA = document.getElementById('dashRangeStartA')?.value || '';
+                const endA = document.getElementById('dashRangeEndA')?.value || '';
+                const startB = document.getElementById('dashRangeStartB')?.value || '';
+                const endB = document.getElementById('dashRangeEndB')?.value || '';
+                return { curScope: { mode: 'range', start: startA, end: endA }, prevScope: { mode: 'range', start: startB, end: endB }, curPrefix: '', prevPrefix: '', label: `ចន្លោះ ${startA || '...'} → ${endA || '...'}`, prevName: `ចន្លោះ ${startB || '...'} → ${endB || '...'}` };
             }
             const yearEl = document.getElementById('dashYearInput');
             const cur = (yearEl && yearEl.value) ? yearEl.value : `${now.getFullYear()}`;
-            const prev = `${Number(cur) - 1}`;
-            return { curPrefix: cur, prevPrefix: prev, label: `ឆ្នាំ ${cur}`, prevName: `ឆ្នាំ ${prev}` };
+            const prev = document.getElementById('dashCompareYearInput')?.value || `${Number(cur) - 1}`;
+            return { curScope: { mode: 'prefix', prefix: cur }, prevScope: { mode: 'prefix', prefix: prev }, curPrefix: cur, prevPrefix: prev, label: `ឆ្នាំ ${cur}`, prevName: `ឆ្នាំ ${prev}` };
         }
 
         function getCategoryForProduct(productId, fallbackName) {
@@ -4312,9 +5724,245 @@
             return (p && p.category) ? p.category : 'ផ្សេងៗ';
         }
 
+        
+        function matchesDateScope(dateStr, scope) {
+            const d = String(dateStr || '');
+            if (!d) return false;
+            if (scope && scope.mode === 'range') {
+                if (scope.start && d < scope.start) return false;
+                if (scope.end && d > scope.end) return false;
+                return true;
+            }
+            return d.startsWith((scope && scope.prefix) || '');
+        }
+
+        window.onPrimaryPeriodChanged = () => {
+            if (typeof window.autoDefaultCompareTarget === 'function') window.autoDefaultCompareTarget();
+            renderDashboard();
+        };
+
+        window.autoDefaultCompareTarget = () => {
+            initDashDateInputs();
+            const pad = (n) => String(n).padStart(2, '0');
+            if (dashPeriod === 'day') {
+                const cur = document.getElementById('dashDateInput')?.value || '';
+                const cEl = document.getElementById('dashCompareDateInput');
+                if (cur && cEl) {
+                    const [yy, mm, dd] = cur.split('-').map(Number);
+                    const dt = new Date(yy, mm - 1, dd - 1);
+                    cEl.value = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+                }
+            } else if (dashPeriod === 'month') {
+                const cur = document.getElementById('dashMonthInput')?.value || '';
+                const cEl = document.getElementById('dashCompareMonthInput');
+                if (cur && cEl) {
+                    const [yy, mm] = cur.split('-').map(Number);
+                    const dt = new Date(yy, mm - 2, 1);
+                    cEl.value = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}`;
+                }
+            } else if (dashPeriod === 'year') {
+                const cur = Number(document.getElementById('dashYearInput')?.value || new Date().getFullYear());
+                const cEl = document.getElementById('dashCompareYearInput');
+                if (cEl) cEl.value = String(cur - 1);
+            } else if (dashPeriod === 'range') {
+                const sA = document.getElementById('dashRangeStartA')?.value;
+                const eA = document.getElementById('dashRangeEndA')?.value;
+                const sB = document.getElementById('dashRangeStartB');
+                const eB = document.getElementById('dashRangeEndB');
+                if (sA && eA && sB && eB) {
+                    const [sy, sm, sd] = sA.split('-').map(Number);
+                    const [ey, em, ed] = eA.split('-').map(Number);
+                    const d1 = new Date(sy, sm - 1, sd);
+                    const d2 = new Date(ey, em - 1, ed);
+                    const spanDays = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1);
+                    const bEnd = new Date(sy, sm - 1, sd - 1);
+                    const bStart = new Date(bEnd.getFullYear(), bEnd.getMonth(), bEnd.getDate() - (spanDays - 1));
+                    sB.value = `${bStart.getFullYear()}-${pad(bStart.getMonth() + 1)}-${pad(bStart.getDate())}`;
+                    eB.value = `${bEnd.getFullYear()}-${pad(bEnd.getMonth() + 1)}-${pad(bEnd.getDate())}`;
+                }
+            }
+        };
+
+        function renderAbComparisons(curScope, label) {
+            const pLbl = document.getElementById('dashAbComparePeriodLbl');
+            if (pLbl) pLbl.textContent = label || '';
+            const scopeUse = curScope || getPeriodKeys(dashPeriod).curScope;
+
+            const prodBox = document.getElementById('compareProdResultBox');
+            const prodAId = document.getElementById('compareProdA')?.value;
+            const prodBId = document.getElementById('compareProdB')?.value;
+            if (prodBox && prodAId && prodBId) {
+                const pAObj = products.find(p => p.id === prodAId);
+                const pBObj = products.find(p => p.id === prodBId);
+                const calcProd = (pid) => {
+                    let qty = 0, amt = 0;
+                    sales.filter(s => s.status !== 'voided' && matchesDateScope(s.dateStr, scopeUse)).forEach(s => {
+                        (s.items || []).forEach(it => {
+                            if (it.id === pid) {
+                                const q = Number(it.qty || 0);
+                                qty += q;
+                                amt += Number(it.subtotal) || (Number(it.price || 0) * q);
+                            }
+                        });
+                    });
+                    return { qty, amt };
+                };
+                const rA = calcProd(prodAId);
+                const rB = calcProd(prodBId);
+                const diffAmt = rA.amt - rB.amt;
+                prodBox.innerHTML = `
+                    <div class="bg-white rounded-lg p-2 border border-purple-200">
+                        <p class="text-[10px] font-bold text-gray-800 truncate">${pAObj?.name || 'A'}</p>
+                        <p class="font-bold text-purple-800 mt-0.5">${formatKHR(rA.amt)}</p>
+                        <p class="text-[10px] text-gray-500">${rA.qty} ឯកតា</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-2 border border-purple-200">
+                        <p class="text-[10px] font-bold text-gray-800 truncate">${pBObj?.name || 'B'}</p>
+                        <p class="font-bold text-purple-800 mt-0.5">${formatKHR(rB.amt)}</p>
+                        <p class="text-[10px] text-gray-500">${rB.qty} ឯកតា</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-2 border border-purple-200">
+                        <p class="text-[10px] font-bold text-gray-600">ភាពខុសគ្នា (A - B)</p>
+                        <p class="font-bold ${diffAmt >= 0 ? 'text-emerald-700' : 'text-red-600'} mt-0.5">${diffAmt >= 0 ? '+' : ''}${formatKHR(diffAmt)}</p>
+                        <p class="text-[10px] text-gray-500">${rA.qty - rB.qty >= 0 ? '+' : ''}${rA.qty - rB.qty} ឯកតា</p>
+                    </div>
+                `;
+            }
+
+            const shopBox = document.getElementById('compareShopResultBox');
+            const shopAName = document.getElementById('compareShopA')?.value;
+            const shopBName = document.getElementById('compareShopB')?.value;
+            if (shopBox && shopAName && shopBName) {
+                const calcShop = (shName) => {
+                    let qty = 0, amt = 0, orders = 0, cur = 'KHR';
+                    sales.filter(s => s.status !== 'voided' && matchesDateScope(s.dateStr, scopeUse) && String(s.shopName || '').trim() === shName).forEach(s => {
+                        orders += 1;
+                        qty += Number(s.totalQty || 0);
+                        amt += Number(s.totalAmount || 0);
+                        cur = s.currency || cur;
+                    });
+                    return { qty, amt, orders, cur };
+                };
+                const sResA = calcShop(shopAName);
+                const sResB = calcShop(shopBName);
+                const diffShop = sResA.amt - sResB.amt;
+                shopBox.innerHTML = `
+                    <div class="bg-white rounded-lg p-2 border border-blue-200">
+                        <p class="text-[10px] font-bold text-gray-800 truncate">${shopAName}</p>
+                        <p class="font-bold text-blue-800 mt-0.5">${formatMoneyByCurrency(sResA.amt, sResA.cur)}</p>
+                        <p class="text-[10px] text-gray-500">${sResA.orders} វិក្កយ. • ${sResA.qty} ឯកតា</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-2 border border-blue-200">
+                        <p class="text-[10px] font-bold text-gray-800 truncate">${shopBName}</p>
+                        <p class="font-bold text-blue-800 mt-0.5">${formatMoneyByCurrency(sResB.amt, sResB.cur)}</p>
+                        <p class="text-[10px] text-gray-500">${sResB.orders} វិក្កយ. • ${sResB.qty} ឯកតា</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-2 border border-blue-200">
+                        <p class="text-[10px] font-bold text-gray-600">ភាពខុសគ្នា (A - B)</p>
+                        <p class="font-bold ${diffShop >= 0 ? 'text-emerald-700' : 'text-red-600'} mt-0.5">${diffShop >= 0 ? '+' : ''}${formatKHR(diffShop)}</p>
+                        <p class="text-[10px] text-gray-500">${sResA.qty - sResB.qty >= 0 ? '+' : ''}${sResA.qty - sResB.qty} ឯកតា</p>
+                    </div>
+                `;
+            }
+        }
+
+        let dashKpiProfitGoalKHR = Number(localStorage.getItem('skhf_dash_kpi_goal_khr') || 0) || 0;
+
+        window.saveDashKpiGoal = () => {
+            const val = Number(document.getElementById('dashKpiProfitGoalInput')?.value || 0);
+            dashKpiProfitGoalKHR = (!isNaN(val) && val >= 0) ? val : 0;
+            localStorage.setItem('skhf_dash_kpi_goal_khr', String(dashKpiProfitGoalKHR));
+            renderDashboard();
+        };
+
+        function renderStockValuationAndKpi(periodRevKHR, periodExpKHR, periodNetKHR, label) {
+            let totalUnits = 0;
+            let wholesaleVal = 0;
+            let retailVal = 0;
+            (products || []).forEach(p => {
+                const st = Number(p.stock || 0);
+                const retP = Number(p.price || 0);
+                const whP = Number(p.wholesalePrice || 0) > 0 ? Number(p.wholesalePrice) : retP;
+                totalUnits += st;
+                wholesaleVal += st * whP;
+                retailVal += st * retP;
+            });
+
+            const unitsEl = document.getElementById('dashStockTotalUnits');
+            const whEl = document.getElementById('dashStockWholesaleValue');
+            const retEl = document.getElementById('dashStockRetailValue');
+            if (unitsEl) unitsEl.textContent = `${totalUnits.toLocaleString('en-US')} ដប/ឯកតា`;
+            if (whEl) whEl.textContent = formatKHR(Math.round(wholesaleVal));
+            if (retEl) retEl.textContent = formatKHR(Math.round(retailVal));
+
+            const kpiInp = document.getElementById('dashKpiProfitGoalInput');
+            if (kpiInp && document.activeElement !== kpiInp) {
+                kpiInp.value = dashKpiProfitGoalKHR > 0 ? String(dashKpiProfitGoalKHR) : '';
+            }
+
+            const breakEvenSalesKHR = Math.max(0, Math.round(periodExpKHR));
+            const gapToBreakEven = periodRevKHR - breakEvenSalesKHR; // < 0 means still short, >= 0 means break-even / profit
+            const pctBreakEven = breakEvenSalesKHR > 0 ? Math.min(999, (periodRevKHR / breakEvenSalesKHR) * 100) : (periodRevKHR > 0 ? 100 : 0);
+
+            const beTargetEl = document.getElementById('dashBreakEvenTarget');
+            const curRevEl = document.getElementById('dashCurrentRevForKpi');
+            const gapLblEl = document.getElementById('dashBreakEvenGapLabel');
+            const gapAmtEl = document.getElementById('dashBreakEvenGapAmount');
+            const pctEl = document.getElementById('dashBreakEvenPct');
+            const badgeEl = document.getElementById('dashKpiStatusBadge');
+
+            if (beTargetEl) beTargetEl.textContent = formatKHR(breakEvenSalesKHR);
+            if (curRevEl) curRevEl.textContent = formatKHR(Math.round(periodRevKHR));
+            if (pctEl) pctEl.textContent = `${pctBreakEven.toFixed(1)}% (${label || ''})`;
+
+            if (gapLblEl && gapAmtEl) {
+                if (gapToBreakEven < 0) {
+                    gapLblEl.textContent = 'នៅខ្វះរួចខ្លួន';
+                    gapAmtEl.textContent = `-${formatKHR(Math.abs(Math.round(gapToBreakEven)))}`;
+                    gapAmtEl.className = 'text-xs font-bold text-red-600 mt-0.5';
+                } else {
+                    gapLblEl.textContent = 'លើសរួចខ្លួន';
+                    gapAmtEl.textContent = `+${formatKHR(Math.round(gapToBreakEven))}`;
+                    gapAmtEl.className = 'text-xs font-bold text-emerald-700 mt-0.5';
+                }
+            }
+
+            const totalSalesForKpi = Math.max(0, Math.round(periodExpKHR + dashKpiProfitGoalKHR));
+            const remainingForKpi = totalSalesForKpi - periodRevKHR;
+            const kpiSalesEl = document.getElementById('dashKpiSalesNeeded');
+            const kpiRemLblEl = document.getElementById('dashKpiRemainingLabel');
+            const kpiRemAmtEl = document.getElementById('dashKpiRemainingAmount');
+
+            if (kpiSalesEl) kpiSalesEl.textContent = formatKHR(totalSalesForKpi);
+            if (kpiRemLblEl && kpiRemAmtEl) {
+                if (remainingForKpi > 0) {
+                    kpiRemLblEl.textContent = 'ត្រូវលក់បន្ថែមទៀត៖';
+                    kpiRemAmtEl.textContent = formatKHR(Math.round(remainingForKpi));
+                    kpiRemAmtEl.className = 'text-amber-700 font-bold';
+                } else {
+                    kpiRemLblEl.textContent = 'លើសគោលដៅ KPI៖';
+                    kpiRemAmtEl.textContent = `+${formatKHR(Math.abs(Math.round(remainingForKpi)))}`;
+                    kpiRemAmtEl.className = 'text-emerald-700 font-bold';
+                }
+            }
+
+            if (badgeEl) {
+                if (dashKpiProfitGoalKHR > 0 && remainingForKpi <= 0) {
+                    badgeEl.textContent = '🎯 ដល់ KPI';
+                    badgeEl.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                } else if (periodNetKHR >= 0 && breakEvenSalesKHR > 0) {
+                    badgeEl.textContent = '✅ រួចខ្លួន / ចំណេញ';
+                    badgeEl.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                } else {
+                    badgeEl.textContent = '⏳ មិនទាន់រួចខ្លួន';
+                    badgeEl.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+                }
+            }
+        }
+
         function renderDashboard() {
             populateDashFilterOptions();
-            const { curPrefix, prevPrefix, label, prevName } = getPeriodKeys(dashPeriod);
+            const { curScope, prevScope, curPrefix, prevPrefix, label, prevName } = getPeriodKeys(dashPeriod);
             const catFilter = document.getElementById('dashCategoryFilter')?.value || 'ទាំងអស់';
             const prodFilter = document.getElementById('dashProductFilter')?.value || 'ទាំងអស់';
 
@@ -4327,7 +5975,7 @@
                 const byProduct = {};
                 const byCategory = {};
 
-                saleList.filter(s => s.status !== 'voided' && (s.dateStr || '').startsWith(prefix)).forEach(s => {
+                saleList.filter(s => s.status !== 'voided' && matchesDateScope(s.dateStr, prefix)).forEach(s => {
                     let saleMatchedAmount = 0;
                     let saleMatchedQty = 0;
 
@@ -4370,7 +6018,9 @@
                 return { totalSales, totalOrders: orderIds.size, totalItems, cash, aba, toanchet, lolc, homeTotal, expoTotal, byStaff, byProduct, byCategory };
             };
 
-            const cur = filterSaleItems(sales, curPrefix);
+            const cur = filterSaleItems(sales, curScope);
+            renderAbComparisons(curScope, label);
+            renderShopSalesReport(curPrefix, label);
 
             const rateDash = getExpenseRate();
             const periodRevKHR = sales
@@ -4394,6 +6044,7 @@
             }
             const periodExpKHR = periodVarExpKHR + periodFixedAllocKHR;
             const periodNetKHR = periodRevKHR - periodExpKHR;
+            renderStockValuationAndKpi(periodRevKHR, periodExpKHR, periodNetKHR, label);
 
             const pnlRevEl = document.getElementById('dashPnlRevenue');
             const pnlExpEl = document.getElementById('dashPnlExpense');
@@ -4522,7 +6173,7 @@
                 }
             }
 
-            const prev = filterSaleItems(sales, prevPrefix);
+            const prev = filterSaleItems(sales, prevScope);
 
             document.getElementById('dashTotalSales').textContent = formatKHR(cur.totalSales);
             document.getElementById('dashTotalOrders').textContent = cur.totalOrders;
@@ -4555,12 +6206,91 @@
                 }
             }
 
-            // Staff list
+            // Staff list (click any staff name to expand/collapse detailed items & invoices)
             const staffListEl = document.getElementById('dashStaffList');
             const staffEntries = Object.entries(cur.byStaff).sort((a, b) => b[1] - a[1]);
-            staffListEl.innerHTML = staffEntries.length
-                ? staffEntries.map(([name, amt]) => `<div class="flex justify-between py-1.5 border-b border-gray-100 last:border-0"><span class="font-medium text-gray-700">${name}</span><span class="font-bold text-emerald-700">${formatKHR(amt)}</span></div>`).join('')
-                : `<p class="text-gray-400 text-center py-2">មិនទាន់មានទិន្នន័យលក់ក្នុងរយៈពេលនេះ</p>`;
+            if (!window._expandedDashStaff) window._expandedDashStaff = {};
+
+            if (staffEntries.length) {
+                staffListEl.innerHTML = staffEntries.map(([name, amt], idx) => {
+                    const rowKey = encodeURIComponent(name);
+                    const isOpen = Boolean(window._expandedDashStaff[name]);
+                    const staffSales = sales.filter(s =>
+                        s && s.status !== 'voided' &&
+                        (s.dateStr || '').startsWith(curPrefix) &&
+                        (s.sellerName || '') === name
+                    );
+                    const itemAgg = {};
+                    let totalBottles = 0;
+                    staffSales.forEach(s => {
+                        (s.items || []).forEach(it => {
+                            const cat = getCategoryForProduct(it.id, it.name);
+                            if (catFilter !== 'ទាំងអស់' && cat !== catFilter) return;
+                            if (prodFilter !== 'ទាំងអស់' && it.id !== prodFilter) return;
+                            const iName = it.name || 'ផ្សេងៗ';
+                            const q = Number(it.qty || 0);
+                            const sub = Number(it.subtotal) || (Number(it.price || 0) * q);
+                            totalBottles += q;
+                            if (!itemAgg[iName]) itemAgg[iName] = { qty: 0, amt: 0, cur: s.currency || 'KHR' };
+                            itemAgg[iName].qty += q;
+                            itemAgg[iName].amt += sub;
+                        });
+                    });
+                    const itemRowsHtml = Object.entries(itemAgg)
+                        .sort((a, b) => b[1].amt - a[1].amt)
+                        .map(([iName, info]) => `
+                            <div class="flex justify-between items-center py-1 border-b border-emerald-100/70 last:border-0 text-[11px]">
+                                <span class="text-gray-800 font-medium">${iName} <strong class="text-emerald-800">× ${info.qty}</strong></span>
+                                <span class="font-bold text-gray-900">${formatMoneyByCurrency(info.amt, info.cur)}</span>
+                            </div>
+                        `).join('');
+
+                    const invRowsHtml = staffSales.map(s => {
+                        const tStr = s.localTime ? new Date(s.localTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
+                        const locTxt = s.shopName ? `${s.location || 'ដឹកឱ្យហាង'} • ${s.shopName}` : (s.location || '—');
+                        return `
+                            <div class="flex items-center justify-between gap-2 py-1 px-2 rounded-lg bg-white border border-gray-200 text-[10px]">
+                                <div class="min-w-0 flex-1">
+                                    <span class="font-bold text-gray-800">${s.txId || s.id}</span>
+                                    <span class="text-gray-400 ml-1">${tStr}</span>
+                                    <span class="ml-1.5 px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 font-semibold">${s.paymentMethod || 'សាច់ប្រាក់'}</span>
+                                    <p class="text-gray-500 truncate mt-0.5">${locTxt}</p>
+                                </div>
+                                <span class="font-bold text-emerald-700 shrink-0">${formatMoneyByCurrency(s.totalAmount || 0, s.currency || 'KHR')}</span>
+                            </div>
+                        `;
+                    }).join('');
+
+                    return `
+                        <div class="border-b border-gray-100 last:border-0 py-1">
+                            <button type="button" onclick="toggleDashStaffDetail('${rowKey}')" class="w-full flex items-center justify-between gap-2 py-1.5 px-1 rounded-xl hover:bg-emerald-50/60 transition text-left">
+                                <span class="font-bold text-gray-800 flex items-center gap-1.5">
+                                    <i class="fa-solid ${isOpen ? 'fa-chevron-down' : 'fa-chevron-right'} text-[10px] text-emerald-600"></i>
+                                    <span>${name}</span>
+                                    <span class="text-[10px] font-semibold text-gray-500">(${staffSales.length} វិក្កយ. • ${totalBottles} ឯកតា)</span>
+                                </span>
+                                <span class="font-bold text-emerald-700 shrink-0">${formatKHR(amt)}</span>
+                            </button>
+                            <div id="dash-staff-detail-${idx}" class="${isOpen ? '' : 'hidden'} mt-1.5 mb-2 p-2.5 rounded-xl bg-emerald-50/40 border border-emerald-200 space-y-2">
+                                <div>
+                                    <p class="text-[10px] font-bold text-emerald-950 mb-1">មុខទំនិញដែលបានលក់៖</p>
+                                    <div class="bg-white/90 rounded-lg px-2 py-1 border border-emerald-100">
+                                        ${itemRowsHtml || '<p class="text-[10px] text-gray-400">គ្មានមុខទំនិញ</p>'}
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] font-bold text-gray-700 mb-1">វិក្កយបត្រ (${staffSales.length})៖</p>
+                                    <div class="space-y-1 max-h-40 overflow-y-auto">
+                                        ${invRowsHtml || '<p class="text-[10px] text-gray-400">គ្មានវិក្កយបត្រ</p>'}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                staffListEl.innerHTML = `<p class="text-gray-400 text-center py-2">មិនទាន់មានទិន្នន័យលក់ក្នុងរយៈពេលនេះ</p>`;
+            }
 
             // Overdue / Unpaid Shops Reminder (7+ days amber, 14+ days red alert)
             const unpaidSales = sales.filter(s => s.status !== 'voided' && (s.paymentMethod === 'ជំពាក់' || s.paymentStatus === 'unpaid'));
@@ -4925,16 +6655,21 @@
             document.getElementById('invViewItemsBody').innerHTML = rows.map((it, idx) => {
                 const ordQ = Number(it.qty || 0);
                 const spQ = Number(it.spoiledQty || 0);
+                const prQ = Number(it.promoQty || 0);
                 const up = Number(it.price || 0);
-                const sub = it.subtotal !== undefined ? Number(it.subtotal) : (up * Math.max(0, ordQ - spQ));
+                const sub = it.subtotal !== undefined ? Number(it.subtotal) : (up * ordQ);
                 const pCode = it.code || lookupProductCode(it.id, it.name) || '—';
+                const freeParts = [];
+                if (spQ > 0) freeParts.push(`ដូរ +${spQ}`);
+                if (prQ > 0) freeParts.push(`ប្រូម៉ូសិន +${prQ}`);
+                const freeTxt = freeParts.join(' • ');
                 return `
                     <tr>
                         <td class="border border-gray-400 px-1.5 py-1 text-center text-gray-900">${idx + 1}</td>
                         <td class="border border-gray-400 px-1.5 py-1 text-center text-gray-800">${pCode}</td>
                         <td class="border border-gray-400 px-1.5 py-1 font-medium text-gray-900">${it.name}</td>
                         <td class="border border-gray-400 px-1.5 py-1 text-center text-gray-900 font-bold">${ordQ}</td>
-                        <td class="border border-gray-400 px-1.5 py-1 text-center ${spQ > 0 ? 'text-red-600 font-bold bg-red-50/50' : 'text-gray-400'}">${spQ > 0 ? spQ : ''}</td>
+                        <td class="border border-gray-400 px-1.5 py-1 text-center ${freeTxt ? 'text-amber-800 font-bold bg-amber-50/50' : 'text-gray-400'}">${freeTxt}</td>
                         <td class="border border-gray-400 px-1.5 py-1 text-right text-gray-900">${formatMoneyByCurrency(up, cur)}</td>
                         <td class="border border-gray-400 px-1.5 py-1 text-right font-bold text-gray-900">${formatMoneyByCurrency(sub, cur)}</td>
                     </tr>
